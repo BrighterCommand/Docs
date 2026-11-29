@@ -1,7 +1,7 @@
 # Bugfix: The documentation is pinned to Brighter 10.8.1, and 10.8.2 has shipped
 
 **Linked release**: Brighter **10.8.2** (published 2026-11-23)
-**Status**: Pins, tools and claims fixed in this change. **The tutorial replays (checklist steps 3–4) have not been run**; the follow-ups are listed below
+**Status**: Pins, tools and claims fixed in this change; all four tutorial rungs replayed against 10.8.2 with no page change. The follow-ups are listed below
 **Source baseline**: Brighter tags `10.8.1` and `10.8.2`; Docs `5aff5c8`
 **Procedure**: `RELEASE_CHECKLIST.md`, steps 1–2 and 5–6, plus the two `blockcheck` pins and `symbolcheck`'s release tag, as `bugfixes/0003-brighter-10.8.1/` did
 
@@ -51,12 +51,15 @@ After the repairs: **0 mismatches across 59 tables, 538 rows**.
 
 **Read from source, not run:** the SQS requeue-delay range (`SqsMessageConsumer.cs:407` at 10.8.2, which needs an AWS queue), the per-topic counts by outbox (`git grep IAmATopicCountingOutbox 10.8.2`, which lists the implementers), and the MS SQL fan-out names.
 
+## Tutorial replays (checklist steps 3–4)
+
+All four rungs replayed from the pages' own blocks, extracted by script: SDK 9.0.100 pinned by `global.json`, all four NuGet caches redirected under a scratch directory and verified empty, the feed at ~20 MB/s, Docker running. Each rung did what its page says: rung 1 prints the greeting and exits `0`; rung 2 delivers and acknowledges, leaving the queue at 0 messages and 1 consumer; rung 3 commits, sweeps in 10.1 s and rolls back under `--fail` leaving no new row; rung 4 lands the three keys on partitions 0, 1 and 2, rebalances to two instances, keeps order per key, shows lag 3 and then 0, and replays a whole batch after `kill -9`. Rung 4's rebalance split came out the other way round from the page's listing, which the page says it may. The page timings all stayed above the measured ones. The run table in `RELEASE_CHECKLIST.md` is updated. **Docker:** a stopped `kafka` container from the Brighter dev stack held the name the rung's compose file wants; it was renamed aside for the run and renamed back.
+
 ## Gates
 
 `versioncheck` 0 of 18; `optioncheck` 0 / 59 / 538; `blockcheck --report` **997 / 892 / 76 / 29, 0 findings**, 579 assemblies on the main pin and **580** on the v4 pin (it read 579 at 10.8.1; the cause is not established); `pagelint` 0 / 89; `linkcheck` 169 / 0; `symbolcheck` 25 / 14; shape and redirects clean.
 
 ## Follow-ups
 
-- **Tutorial replays, checklist steps 3 and 4: not run.** The four pages' pins moved, nothing else was tested.
 - **New features with no page**, not in scope here: SQLite and SQL Server outbox `MessageId` uniqueness and the V9 provisioning migration; the MS SQL consumer purge change; `RMQ.Sync` pool recovery; the SQS FIFO deferral behaviour; `IAmAMongoDbConfiguration.OutstandingCountTimeout` as a source-breaking interface member.
 - **The v4 pin's extra assembly** — establish what it is.

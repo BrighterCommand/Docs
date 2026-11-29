@@ -76,10 +76,10 @@ state than not having the tutorial at all. Add a row when a rung ships.
 
 | Rung | Page | Sample | Against | Last run | Machine time |
 |---|---|---|---|---|---|
-| 1 | `contents/TutorialFirstCommand.md` | `samples/CommandProcessor/HelloWorld` | 10.8.1 | 2026-10-23 | 8.6s (SDK 9.0.100; create and restore 5.8s, build 1.9s, run 0.8s; 24 MB restored at ~17 MB/s) |
-| 2 | `contents/TutorialFirstMessage.md` | `samples/Tutorials/02-FirstMessage` | 10.8.1 | 2026-10-23 | 19s create-restore-build for three projects (27 MB restored at ~17 MB/s); sender runs in under 1s, receiver ready in ~2s |
-| 3 | `contents/TutorialDurableOutbox.md` | `samples/Tutorials/03-DurableOutbox` | 10.8.1 | 2026-10-23 | 10.0s package add, five builds 13.2s; sweep delay 10.0–10.3s |
-| 4 | `contents/TutorialStreamingWithKafka.md` | `samples/Tutorials/04-Kafka` | 10.8.1 | 2026-10-23 | 7.0s package swap, seven builds 9.9s |
+| 1 | `contents/TutorialFirstCommand.md` | `samples/CommandProcessor/HelloWorld` | 10.8.2 | 2026-11-29 | 8s (SDK 9.0.100; create and restore 6s, build 1s, run 1s; feed at ~20 MB/s) |
+| 2 | `contents/TutorialFirstMessage.md` | `samples/Tutorials/02-FirstMessage` | 10.8.2 | 2026-11-29 | 16s create-restore-build for three projects (28 MB downloaded at ~20 MB/s); receiver first, then sender: delivered, acknowledged, queue drained to 0 with 1 consumer |
+| 3 | `contents/TutorialDurableOutbox.md` | `samples/Tutorials/03-DurableOutbox` | 10.8.2 | 2026-11-29 | 7s package add, three builds 3s; sweep delay 10.1s; `--fail` left one greeting and no new Outbox row |
+| 4 | `contents/TutorialStreamingWithKafka.md` | `samples/Tutorials/04-Kafka` | 10.8.2 | 2026-11-29 | 5s package swap, builds 2s; keys land on partitions 0, 1 and 2 as printed; rebalance, per-key order and offsets as printed; `kill -9` before a commit replays the batch (9 of 9) |
 
 **Machine time is create-restore-build-run**, not the duration the page quotes a reader. The
 page's figure is mostly reading and typing; this column is the part a slow feed or a broken
