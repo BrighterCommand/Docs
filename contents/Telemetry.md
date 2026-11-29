@@ -559,7 +559,6 @@ A `dotnet.thread_pool.queue.length` that keeps growing, together with a `dotnet.
 
 A message that stays undispatched in the outbox is invisible until someone queries the store. The stale message monitor counts those messages on a timer and reports the counts as metrics, so you can alert when messages get stuck. It is opt-in.
 
-<!-- blockcheck: skip available from Brighter 10.8.2, after the pins' 10.8.1; remove this skip when the pins move to 10.8.2 -->
 ```csharp
 using System;
 using Microsoft.Extensions.DependencyInjection;
@@ -652,18 +651,15 @@ An instance that has stopped reporting may also lose the series, so pair this al
 
 ### Which Outboxes Offer the Count per Topic
 
-The count per topic is an optional capability, `IAmATopicCountingOutbox`. `InMemoryOutbox` implements it. Every other outbox reports the overall count only, until its own follow-up lands:
+The count per topic is an optional capability, `IAmATopicCountingOutbox`. From Brighter 10.8.2, `InMemoryOutbox`, `MongoDbOutbox`, `DynamoDbOutbox` and `DynamoDbOutbox` V4, and the relational outboxes (`MsSqlOutbox`, `PostgreSqlOutbox`, `MySqlOutbox`, `SqliteOutbox` and `SpannerOutbox`) implement it. `FirestoreOutbox` reports the overall count only, until [BrighterCommand/Brighter#4689](https://github.com/BrighterCommand/Brighter/issues/4689) lands.
 
-- relational outboxes (MsSql, PostgreSql, MySql, Sqlite, Spanner): [BrighterCommand/Brighter#4686](https://github.com/BrighterCommand/Brighter/issues/4686)
-- MongoDb: [BrighterCommand/Brighter#4687](https://github.com/BrighterCommand/Brighter/issues/4687)
-- DynamoDB and DynamoDB V4: [BrighterCommand/Brighter#4688](https://github.com/BrighterCommand/Brighter/issues/4688)
-- Firestore: [BrighterCommand/Brighter#4689](https://github.com/BrighterCommand/Brighter/issues/4689)
+Each matches the topic exactly, as `RoutingKey` does, with two exceptions: `MsSqlOutbox` ignores trailing spaces, and `MySqlOutbox` does not match a topic with non-ASCII characters in a `latin1` column. DynamoDB counts each topic with a query per shard on the `Outstanding` index, so it reads only the stale messages of that topic.
 
 A decorator around an outbox hides the capability, see [Known Limitations](#known-limitations).
 
 ### Tripped Topics
 
-A topic whose outbox circuit breaker is open holds its messages back, and its stale count grows while other topics flow. Where the outbox offers the count per topic, which today is `InMemoryOutbox` only, that topic shows as its own series at the age its publications ask for. Topics are tripped only when your application registers an outbox circuit breaker.
+A topic whose outbox circuit breaker is open holds its messages back, and its stale count grows while other topics flow. Where the outbox offers the count per topic, that topic shows as its own series at the age its publications ask for. Topics are tripped only when your application registers an outbox circuit breaker.
 
 ### Stale Count Traces
 
@@ -676,6 +672,7 @@ Each count goes through the outbox, so it records the outbox's usual database sp
 T bounds how long the monitor waits for a count. Some outboxes also have a timeout of their own, and the shorter of the two ends the count first.
 
 - The relational outboxes (MsSql, PostgreSql, MySql, Sqlite and Spanner) use `RelationalDatabaseConfiguration.OutstandingCountTimeout`, 15 seconds by default. That is above the default T of 10 seconds, so T applies first.
+- MongoDb and Firestore use `OutstandingCountTimeout` on `MongoDbConfiguration` and `FirestoreConfiguration`, 15 seconds by default, from Brighter 10.8.2. That is above the default T of 10 seconds, so T applies first.
 - DynamoDB and DynamoDB V4 use `DynamoDbConfiguration.Timeout`, 500 milliseconds by default. That is below the default T, so DynamoDB fails first, and the due time is recorded as `failed` with the exception, not `abandoned`.
 
 If you want `abandoned` to mean "the outbox ignored its own timeout", set T a little above the outbox's timeout. If you want T to always be the bound, set it below.
@@ -692,10 +689,9 @@ Keep T well below `HostOptions.ShutdownTimeout`, which every hosted service shar
 
 ### Known Limitations
 
-- Every outbox other than `InMemoryOutbox` reports the overall count only, until its own follow-up lands: relational outboxes in [BrighterCommand/Brighter#4686](https://github.com/BrighterCommand/Brighter/issues/4686), MongoDb in [BrighterCommand/Brighter#4687](https://github.com/BrighterCommand/Brighter/issues/4687), DynamoDB and DynamoDB V4 in [BrighterCommand/Brighter#4688](https://github.com/BrighterCommand/Brighter/issues/4688), and Firestore in [BrighterCommand/Brighter#4689](https://github.com/BrighterCommand/Brighter/issues/4689).
-- DynamoDB and DynamoDB V4: the age is a filter applied after the read, so the overall count also reads outstanding items that are not stale yet. The scan runs in `ScanConcurrency` segments, and each segment stops once it has found C stale messages, so a segment with fewer than C stale messages reads all of its part of the index ([BrighterCommand/Brighter#4684](https://github.com/BrighterCommand/Brighter/issues/4684)). Its outstanding index is also eventually consistent, so a message that was just added may not be counted yet.
-- The relational outboxes and MongoDb load up to C whole rows or documents for each overall count ([BrighterCommand/Brighter#4685](https://github.com/BrighterCommand/Brighter/issues/4685)). In one measurement of a relational count, counting 100 rows of 200 KB allocated about 60 MB, so keep C low when messages are large.
-- Sqlite: Microsoft.Data.Sqlite waits on a locked database synchronously, so when the overall count passes T while the database is locked, the monitor stops waiting, but the read keeps a thread pool thread until the lock is released or `OutstandingCountTimeout` passes, 15 seconds by default.
+- Firestore reports the overall count only, until [BrighterCommand/Brighter#4689](https://github.com/BrighterCommand/Brighter/issues/4689) lands. On Firestore the count the mediator runs ignores `maxCount` and counts every undispatched message, so an outbox large enough that the count takes longer than `OutstandingCountTimeout` makes the `MaxOutStandingMessages` limit fail open; set a longer timeout if that happens.
+- DynamoDB and DynamoDB V4: the age is a filter applied after the read, so the overall count also reads outstanding items that are not stale yet. The scan runs in `ScanConcurrency` segments, and each segment stops once it has found C stale messages, so a segment with fewer than C stale messages reads all of its part of the index, and the segments together can count up to `ScanConcurrency` times C before the total is capped at C ([BrighterCommand/Brighter#4684](https://github.com/BrighterCommand/Brighter/issues/4684)). Its outstanding index is also eventually consistent, so a message that was just added may not be counted yet.
+- Sqlite: Microsoft.Data.Sqlite waits on a locked database synchronously, so from Brighter 10.8.2 an async read that is given a token that can be cancelled runs on a thread pool thread of its own. When the overall count passes T while the database is locked, the monitor stops waiting, but the abandoned read keeps that thread until the lock is released or `OutstandingCountTimeout` passes, 15 seconds by default. A later async read of the same `SqliteOutbox` with a cancellable token waits for it.
 - MongoDb narrows the overall count to the topic in the outbox bag when the bag sets one. The monitor passes the bag to the count, so with a bag topic set the overall value is for that topic. Every other outbox, `InMemoryOutbox` included, ignores the bag.
 - A message whose header topic differs from its publication's topic is in the count per topic only if a publication in this process uses that header topic. It is always in the overall count.
 - A decorator around an outbox hides the count per topic unless the decorator implements it too, so the monitor measures the overall count only.

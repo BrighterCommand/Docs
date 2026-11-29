@@ -281,7 +281,7 @@ Not every transport requeues a deferred message the same way. Some hold back the
 **The same message, held on the broker (AWS SQS, PostgreSQL, RocketMQ, GCP Pub/Sub):**
 
 - No scheduler is involved, and no new message is sent
-- AWS SQS changes the visibility of the message in flight. AWS allows up to [12 hours from the message's first receive](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_ChangeMessageVisibility.html), so the delay you can use is 12 hours less the time the message has already been in flight. The 15-minute limit applies only to a delay on send
+- AWS SQS changes the visibility of the message in flight. AWS allows up to [12 hours from the message's first receive](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_ChangeMessageVisibility.html), so the delay you can use is 12 hours less the time the message has already been in flight. From Brighter 10.8.2 the SQS consumers throw `ArgumentOutOfRangeException` for a requeue delay below zero or above 12 hours, where earlier releases could round it into range; `null` means zero, and a valid delay is still rounded to whole seconds. The 15-minute limit applies only to a delay on send
 - PostgreSQL updates the row's `visible_timeout`
 - RocketMQ changes the message's invisible duration, and cuts a delay above 12 hours to 12 hours
 - GCP Pub/Sub returns the message at once, and the subscription's retry policy decides when it comes back

@@ -42,6 +42,8 @@ When a topic fails to publish:
 5. **Recovery**: The sweep after the counter reaches zero removes the topic from the tripped list, so a topic sits out `CooldownCount` sweeps
 6. **Retry**: That same sweep publishes the topic's messages again
 
+From Brighter 10.8.2, a trip also ends after `MaximumTripDuration` (default 5 minutes), whatever the counter says. The breaker checks the time whenever the sweeper trips, cools down or reads the tripped topics, so a sweeper that stopped obtaining the distributed lock no longer holds a topic's messages back for ever once it obtains the lock again.
+
 ### Benefits
 
 - **Prevents blocking**: Healthy topics continue to be processed even when some topics fail
@@ -92,6 +94,7 @@ The `OutboxCircuitBreakerOptions` class provides the following configuration:
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `CooldownCount` | `int` | `10` | Sweeper iterations a tripped topic waits before it is retried. |
+| `MaximumTripDuration` | `TimeSpan` | `300000 ms` | From Brighter 10.8.2, the longest a topic stays tripped, whatever the cooldown count. Must be greater than zero and at most 24 hours, or the `InMemoryOutboxCircuitBreaker` constructor throws `ArgumentOutOfRangeException`. |
 
 ### Calculating Cooldown Time
 
@@ -99,13 +102,17 @@ The actual cooldown time depends on how often the Outbox Sweeper runs, which you
 
 **Formula**: `Time until retry = (CooldownCount + 1) × TimerInterval`
 
+From Brighter 10.8.2 that is a ceiling you can only reach if `MaximumTripDuration` allows it. The topic is retried on the first sweep after whichever comes first, the cooldown or `MaximumTripDuration`. The default `MaximumTripDuration` of 5 minutes is longer than the default cooldown of about 50 seconds (`CooldownCount` 10 and `TimerInterval` 5), so you notice it only when you raise either of them.
+
 **Example**:
 
 - `CooldownCount = 10`
 - `TimerInterval = 60`, so the Sweeper runs every 60 seconds
-- **Time until retry = (10 + 1) × 60s = 11 minutes**
+- The cooldown alone gives **(10 + 1) × 60s = 11 minutes**, but the default `MaximumTripDuration` ends the trip after 5, so the topic is retried on the sweep at about 5 minutes
+- To wait the full 11 minutes, raise `MaximumTripDuration` above it, as below
 
 ```csharp
+using System;
 using Microsoft.Extensions.DependencyInjection;
 using Paramore.Brighter.CircuitBreaker;
 using Paramore.Brighter.Extensions.DependencyInjection;
@@ -121,11 +128,13 @@ services.AddBrighter()
         options.TimerInterval = 60;  // Sweep every 60 seconds
     });
 
-// A tripped topic sits out 10 sweeps and is retried on the 11th: (10 + 1) × 60s = 11 minutes
+// A tripped topic sits out 10 sweeps and is retried on the 11th: (10 + 1) × 60s = 11 minutes,
+// because MaximumTripDuration (15 minutes here, 5 by default) is longer than the cooldown
 services.AddSingleton<IAmAnOutboxCircuitBreaker>(
     new InMemoryOutboxCircuitBreaker(new OutboxCircuitBreakerOptions
     {
-        CooldownCount = 10
+        CooldownCount = 10,
+        MaximumTripDuration = TimeSpan.FromMinutes(15)
     })
 );
 ```
@@ -371,7 +380,7 @@ Regularly test circuit breaker behavior:
 **Solutions**:
 
 1. Verify Outbox Sweeper is running
-2. Check cooldown count is not excessively high
+2. Check `CooldownCount` and `MaximumTripDuration` are not excessively high: from Brighter 10.8.2 a trip ends after `MaximumTripDuration` (default 5 minutes) even when the cooldown has not run out
 3. Ensure the Sweeper's `TimerInterval` is appropriate
 4. Confirm circuit breaker is properly registered
 

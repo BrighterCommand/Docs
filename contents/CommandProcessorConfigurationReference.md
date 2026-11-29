@@ -912,6 +912,7 @@ ones you meet first.
 | `MakeChannels` | `OnMissingChannel` | `Create` | Whether Brighter creates missing infrastructure, validates it, or assumes it. |
 | `RequestType` | `Type?` | `null` | The request type published on this channel. |
 | `Source` | `Uri` | `http://goparamore.io/` | The CloudEvents source that identifies where an event happened. |
+| `StaleMessageAge` | `TimeSpan?` | `null` | The age at which this topic's undispatched Outbox messages count as stale, from Brighter 10.8.2. Only the [stale message monitor](/contents/Telemetry.md#outbox-stale-message-metrics) reads it, once, when measurement starts; a topic with several publications uses the smallest age, and a publication without one contributes the monitor's own. |
 | `Subject` | `string?` | `null` | The CloudEvents subject of the event within its source. |
 | `Topic` | `RoutingKey?` | `null` | The topic or routing key messages are published to. |
 | `Type` | `CloudEventsType` | `empty` | The CloudEvents type used for routing and policy. |
