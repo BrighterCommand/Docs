@@ -116,6 +116,7 @@ the property you set.
 | `SqlFilter` | `string` | `""` | Obsolete — use `Rule`. A SQL filter expression, applied to the subscription as a SQL rule named `sqlFilter`. |
 | `Rule` | `CreateRuleOptions?` | `null` | The rule that filters, and can act on, the messages the subscription receives. Setting both `Rule` and `SqlFilter` throws `ConfigurationException` when the subscription is constructed. |
 | `UseServiceBusQueue` | `bool` | `false` | Reads a Service Bus queue instead of a topic subscription. |
+| `PrefetchCount` | `int` | `0` | How many messages the receiver asks the broker for in advance and holds in a local buffer; `0` fetches each batch on demand. A negative value throws `ConfigurationException` when the consumer is created. With `PeekLock` the lock timer starts when a message enters the buffer, so a large value can let locks expire before dispatch; a small multiple of the subscription's performers is a sensible start. It is independent of the channel's buffer size, which only caps a single receive call. |
 | `ForwardTo` | `string?` | `null` | A queue in the same namespace that the topic subscription forwards its messages to, and that the consumer reads instead. `null` reads the topic subscription directly. Cannot be combined with `UseServiceBusQueue`. |
 
 `MaxDeliveryCount` is the transport's own count and is not Brighter's `requeueCount`: it fires

@@ -28,8 +28,11 @@ applies here too.
 **A queue table beats a broker in one situation and loses in most others.** It wins when you
 cannot add infrastructure — a customer's estate you do not control — and the message volume is
 low: the queue is transactional with the work that produced it, it survives a reboot, and
-several producers and consumers can share a topic. It loses on throughput, on fan-out, and on
-everything a broker gives you for free, because every read is a query and every consumer polls.
+several producers and consumers can share a topic. It loses on throughput and on everything a
+broker gives you for free, because every read is a query and every consumer polls. Fan-out is
+possible from Brighter 10.8.2: an `MsSqlPublication` lists `SubscriberChannels` and writes one
+copy to each, and every fan-out receiver sets `MsSqlSubscription.IsIndependentSubscriber`. Each
+copy is a row of its own, and workers that share a channel still compete for it.
 
 Brighter does not create the queue table. Create it before you start, with the columns the
 transport expects:

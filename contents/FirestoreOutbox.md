@@ -84,6 +84,7 @@ carries the rest as properties.
 | `Credential` | `ICredential?` | `null` | Authenticates to Firestore; Application Default Credentials apply when it is null. |
 | `Instrumentation` | `InstrumentationOptions` | `All` | Sets how much telemetry detail the Outbox emits. |
 | `Configure` | `Action<FirestoreClientBuilder>?` | `null` | Customises the `FirestoreClientBuilder` before the client is built. |
+| `OutstandingCountTimeout` | `TimeSpan?` | `null` | How long the Outbox's outstanding message count waits before it gives up, from Brighter 10.8.2; `null` keeps 15 seconds. Zero or less, or more than 2147483 seconds, throws `ArgumentOutOfRangeException` when you set it. A count that times out fails like any other failed count: the mediator logs the error and reads the count as 0, so while it keeps timing out `MaxOutStandingMessages` does not stop posts. On Firestore the timeout is the deadline of the call, so a timed-out count throws an `RpcException` with `StatusCode.DeadlineExceeded`. |
 
 **`projectId` and `database` are constructor parameters, not properties you can set.** They
 surface as the get-only `ProjectId` and `Database`, and the derived `DatabasePath` composes

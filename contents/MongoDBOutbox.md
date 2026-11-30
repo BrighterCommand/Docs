@@ -62,6 +62,7 @@ instance can configure all three.
 | `Outbox` | `MongoDbCollectionConfiguration?` | `null` | Configures the collection this Outbox writes messages to. |
 | `Inbox` | `MongoDbCollectionConfiguration?` | `null` | Configures the collection the [MongoDB Inbox](/contents/MongoDBInbox.md) writes to. |
 | `Locking` | `MongoDbCollectionConfiguration?` | `null` | Configures the collection the [MongoDB distributed lock](/contents/MongoDbDistributedLock.md) writes its lock documents to. |
+| `OutstandingCountTimeout` | `TimeSpan?` | `null` | How long the Outbox's outstanding message count waits before it gives up, from Brighter 10.8.2; `null` keeps 15 seconds. Zero or less, or more than 2147483 seconds, throws `ArgumentOutOfRangeException` when you set it. A count that times out fails like any other failed count: the mediator logs the error and reads the count as 0, so while it keeps timing out `MaxOutStandingMessages` does not stop posts. On MongoDB a timed-out count throws an `OperationCanceledException`. |
 
 **`databaseName` is a constructor parameter, not a property you can set.** It surfaces as the
 get-only `DatabaseName`, and there is no default: a `MongoDbConfiguration` cannot be constructed
