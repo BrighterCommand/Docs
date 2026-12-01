@@ -1,0 +1,64 @@
+diff --git a/tools/blockcheck/Program.cs b/private/tmp/claude-501/-Users-ian-hammond-cooper-CSharpProjects-github-BrighterCommand-Docs/4cce2a3c-e7d6-49c0-8a48-e6013422f817/scratchpad/gen/docs/tools/blockcheck/Program.cs
+index 85316e4..d4c9a42 100644
+--- a/tools/blockcheck/Program.cs
++++ b/private/tmp/claude-501/-Users-ian-hammond-cooper-CSharpProjects-github-BrighterCommand-Docs/4cce2a3c-e7d6-49c0-8a48-e6013422f817/scratchpad/gen/docs/tools/blockcheck/Program.cs
+@@ -79,6 +79,7 @@ using System.Reflection.Metadata;
+ using System.Reflection.PortableExecutable;
+ using Microsoft.CodeAnalysis;
+ using Microsoft.CodeAnalysis.CSharp;
++using Microsoft.CodeAnalysis.Diagnostics;
+ 
+ internal static class Program
+ {
+@@ -339,6 +340,33 @@ internal static class Program
+ 
+     // Latest, matching what a reader's own project would use; the pin that
+     // decides the API surface is the package set in refs/refs.csproj.
++    private sealed class Loader : IAnalyzerAssemblyLoader
++    {
++        public void AddDependencyLocation(string fullPath) { }
++        public System.Reflection.Assembly LoadFromPath(string fullPath) => System.Reflection.Assembly.LoadFrom(fullPath);
++    }
++
++    private static readonly ISourceGenerator[] Generators = LoadGenerators();
++
++    private static ISourceGenerator[] LoadGenerators()
++    {
++        var list = Environment.GetEnvironmentVariable("BLOCKCHECK_ANALYZERS");
++        if (string.IsNullOrEmpty(list)) return new ISourceGenerator[0];
++        var found = new List<ISourceGenerator>();
++        foreach (var path in File.ReadAllLines(list).Where(l => l.Length > 0))
++        {
++            try
++            {
++                var reference = new AnalyzerFileReference(path, new Loader());
++                var gens = reference.GetGenerators(LanguageNames.CSharp);
++                foreach (var g in gens) found.Add(g);
++                if (gens.Length > 0) Console.Error.WriteLine($"generators: {Path.GetFileName(path)} x{gens.Length}");
++            }
++            catch (Exception e) { Console.Error.WriteLine($"analyzer load failed: {Path.GetFileName(path)}: {e.GetType().Name}"); }
++        }
++        return found.Where(g => g != null).ToArray();
++    }
++
+     private static readonly CSharpParseOptions Parse =
+         new CSharpParseOptions(LanguageVersion.Latest);
+ 
+@@ -538,7 +566,16 @@ internal static class Program
+                     references: references,
+                     options: HasTopLevelStatements(tree) ? ExeOptions : Options);
+ 
+-                var all = compilation.GetDiagnostics()
++                Compilation checkedCompilation = compilation;
++                if (Generators.Length > 0)
++                {
++                    GeneratorDriver driver = CSharpGeneratorDriver.Create(Generators);
++                    driver.RunGeneratorsAndUpdateCompilation(compilation, out var generated, out var genDiags);
++                    checkedCompilation = generated;
++                    var genErrors = genDiags.Where(d => d.Severity == DiagnosticSeverity.Error).ToList();
++                    if (genErrors.Count > 0) Console.Error.WriteLine($"generator error in {id}: {genErrors[0].Id} {genErrors[0].GetMessage()}");
++                }
++                var all = checkedCompilation.GetDiagnostics()
+                     .Where(d => d.Severity == DiagnosticSeverity.Error)
+                     .ToList();
+ 
