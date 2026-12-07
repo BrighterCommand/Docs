@@ -153,7 +153,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     package whose `roslyn`/`dotnet` folder is missing ends the run with **exit 2** and "nothing was checked"
   - Notes: the opt-in claim is re-derived from the package's `.targets`, with the command, not copied from the design
 
-- [ ] **Task 2.3:** Run the generators in `Program.cs`, one compilation per block
+- [x] **Task 2.3:** Run the generators in `Program.cs`, one compilation per block
   - Input: `tools/blockcheck/Program.cs`; `probe/analyzers/blockcheck-generators.patch`
   - Output: `Program.cs` reads `<blocksDir>/analyzers.txt` when present, loads each generator once, runs
     `CSharpGeneratorDriver.RunGeneratorsAndUpdateCompilation` on each block's own compilation, and a generator
@@ -429,6 +429,51 @@ and a `cs` folder, so nothing can be included twice.
 
 `python3 tools/blockcheck.py --explain Logging_5` still prints `CS8795` at `10:32`; `pagelint` 0 errors /
 89 warnings / 162 pages; `linkcheck` 170 files. Ledger rows 3 and 4 are from this task.
+
+### Task 2.3 — the generators in `Program.cs`
+
+`Program.cs` reads `<blocksDir>/analyzers.txt` when it is present and loads each generator once, before the
+block loop. Each block gets a new `CSharpGeneratorDriver` (parse options `Parse`), and
+`RunGeneratorsAndUpdateCompilation` runs on that block's own compilation. The verdict reads the compilation
+that comes back. The header's one-compilation-per-block section is kept, and a paragraph now says why the
+generators keep the rule. Three places go further than `probe/analyzers/blockcheck-generators.patch`:
+
+- **A generator that throws** is reported by Roslyn as a warning (`CS8784`/`CS8785`), not raised, so the
+  patch's error filter never saw it. The tool reads `GetRunResult().Results[].Exception` and prints
+  `generator failed: <id>\t<generator>\t<exception>` to stderr. The verdict comes from the compilation.
+- **Errors a generator reports** count in the verdict, as they would in a reader's build. Errors located in a
+  generated tree count against the block, not the scaffold unit. At this pin neither changes a row (see the
+  diff below).
+- **A listed assembly that is missing or that Roslyn cannot load** ends the run with **exit 2** and *NOTHING
+  WAS CHECKED*, the same as a missing reference. With no `analyzers.txt` the tool prints *no analyzers.txt: no
+  source generators run*, so a run without generators never passes for one with them.
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| `--report` after | `python3 tools/blockcheck.py --report after23.txt` (scratch), the three builds first, exit **1**: `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`; `1 findings, 29 skipped`; `baseline: 892 blocks required to build` | per verdict `grep -cE '^<V>\s' after23.txt` → 893 / 75 / 29 / 0 | yes |
+| Rows that moved | `diff <(grep -E '^(BUILT\|FAILED\|SKIPPED\|NOT_COMPILABLE)\s' probe/before.txt) <(… after23.txt)` → one changed row, `FAILED contents/Logging.md 5 Logging_5 1 CS8795` → `BUILT … 0`. Error counts and codes are part of the row, so no other block's codes moved either | the tool run directly on one staged main pin, with and without `analyzers.txt`: `969 blocks, 865 built` → `866 built`, and `diff` of the two row files → only `Logging_5` | yes |
+| The one finding | `----- builds and is not baselined (1) -----`: `contents/Logging.md:121 block 5 -- BUILT, not in the baseline. Add: contents/Logging.md 5 LoggingContext.cs <ref>`. This is expected until task 2.6 writes the row | — | — |
+| Generators loaded | stderr: `27 analyzer assemblies, 7 source generators` (main), `29 analyzer assemblies, 7 source generators` (v4 pin) | a scratch lister (Roslyn 4.11, the same loader) over `main/analyzers.txt` → 7: `Dapper.AOT`'s `DapperInterceptorGenerator` and `TypeAccessorInterceptorGenerator`, `LoggerMessageGenerator`, `OptionsValidatorGenerator`, `ModelReaderWriterContextGenerator`, `JsonSourceGenerator`, `TickerQIncrementalSourceGenerator`. That is design's six, less Binder (opt-in), plus `Dapper.AOT`'s two (ledger row 4) | yes |
+
+**Sanity control, obligation 11** (the full red-proofs are task 2.5). `Logging_5` with `analyzers.txt`:
+`--explain` → `0 diagnostics`. With the file moved aside: `CS8795 10:32 Partial method
+'Log.BuildingSendPipelineForCommand(ILogger, Type, string)' must have an implementation part…`.
+
+**The throw path, two-way.** A scratch `IIncrementalGenerator` that always throws, appended to a copy of
+`main/analyzers.txt`: exit 0, `28 analyzer assemblies, 8 source generators`, and **969** `generator failed:`
+lines, one per block, including `Logging_5`. The row file is **identical** to the run without it
+(`866 built`, `Logging_5 BUILT`), because the verdict stands. Control, without it: **0** `generator failed:`
+lines.
+
+**The load path, two-way.** `analyzers.txt` plus `/nonexistent/Missing.Generator.dll` → exit **2**, `1
+analyzer load failure(s) … missing`, *NOTHING WAS CHECKED*, no row file. Plus a text file named
+`Bad.Generator.dll` → exit **2**, `UnableToLoadAnalyzer: PE image doesn't contain managed metadata`. The
+control is the intact list: exit 0.
+
+**The header's rule is still true.** `tools/blockcheck/plants` with no `analyzers.txt`, and a copy with
+`main/analyzers.txt`, give the same seven rows. `Plant_Leak_B` is **FAILED `CS0246`** in both, so a type
+declared in one block still cannot reach another. `python3 tools/blockcheck.py --explain Logging_5` → `0
+diagnostics`; `--explain TutorialFirstCommand_2` → 3 × `CS0246`, unchanged; `--classify` exit 0.
 
 ## Phase 3 as executed
 
