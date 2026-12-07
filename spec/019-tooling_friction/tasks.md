@@ -171,15 +171,18 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
   - Input: standing obligation 3; AC3; `design.md` § *Phase 2* red-proof
   - Output: § *Phase 2 as executed* records: a scratch page with a `[LoggerMessage]` partial is **BUILT**; the
     same page with `analyzers.txt` emptied is **FAILED `CS8795`**; a scratch page carrying that partial plus a
-    deliberate `CS0103` is still **FAILED**; and a scratch page using the Binder generator's output is
-    unchanged by the opt-in drop
+    deliberate `CS0103` is still **FAILED**; with the Binder generator added to `analyzers.txt` by hand, the three
+    scaffold units named in `design.md` § *Experiment A* report `CS9137` (known present), and with it dropped
+    by `OPT_IN_GENERATORS` they report none (known absent); and `analyzer_list` run against a pin whose package
+    folder has been renamed exits **2** with "nothing was checked", while the intact pin exits 0
   - Notes: the scratch pages are staged outside `contents/` and deleted
 
 - [ ] **Task 2.6:** Run `--report` after, diff against *before*, and write the baseline row
   - Input: `before.txt`; `tools/blockcheck/baseline.tsv`; `design.md` § *Experiment A*
   - Output: `after.txt`; `diff <(grep -E '^(BUILT|FAILED|SKIPPED)\s' before.txt) <(… after.txt)` prints exactly
     **one** changed row, `Logging.md` #5 FAILED → BUILT, with **0 findings**; `baseline.tsv` gains
-    `contents/Logging.md	5	LoggingContext.cs	<commit>` and its count reads **893**; D7 is recorded in
+    one row for `contents/Logging.md` ordinal 5, its scaffold written as `Block.name` records it (not copied from the
+    design) and its ref the commit and its count reads **893**; D7 is recorded in
     § *Defect ledger* as *said FAILED; measured BUILT*, with 018's closed `tasks.md` left unedited
   - Notes: any other moved block is a finding, listed here by page and ordinal before anything is changed
 
@@ -268,9 +271,9 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
 
 - [ ] **Task 4.4:** Run the backwards check
   - Input: the ref the spec started from (`2735b4d`)
-  - Output: `git diff --stat 2735b4d -- contents/` lists **only** `contents/ReactorAndProactor.md`; the same for
-    `git diff --stat 2735b4d -- ../Brighter ../Darker`, which prints nothing, and every other changed file is
-    one the design names
+  - Output: `git diff --stat 2735b4d -- contents/` lists **only** `contents/ReactorAndProactor.md`; `git -C ../Brighter status --short`
+    and `git -C ../Darker status --short` print nothing, and every other changed file in
+    `git diff --stat 2735b4d` is one the design names
   - Notes: anything else is recorded in § *Defect ledger*, not tidied away
 
 - [ ] **Task 4.5:** Write the defect ledger
