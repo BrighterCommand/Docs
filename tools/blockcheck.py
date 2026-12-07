@@ -1031,8 +1031,15 @@ BASELINE_REL = os.path.relpath(BASELINE, ROOT)
 # `analyzers.txt` naming the assemblies to load, built from that pin's
 # `obj/project.assets.json` by the rule MSBuild applies -- per package, the
 # highest `analyzers/dotnet/roslynX.Y/cs` folder whose X.Y is not above the
-# compiler this tool runs, else `analyzers/dotnet/cs`.
+# compiler this tool runs, else `analyzers/dotnet/cs`; plus, in every case, the
+# assemblies directly in `analyzers/dotnet/`, which carry no language and so
+# load in a C# project too (`Dapper.AOT`'s generator lives there). The `vb`
+# folders are never loaded. Of the packages that ship analyzers at Brighter
+# 10.8.2 (18 on the main pin, 19 on v4), only `Dapper.AOT` uses
+# `analyzers/dotnet/`; none uses both it and a `cs` folder, nor a `roslynX.Y/`
+# folder with no language under it.
 ROSLYN = (4, 11)   # Microsoft.CodeAnalysis.CSharp in tools/blockcheck/blockcheck.csproj
+AGNOSTIC_FOLDER = 'analyzers/dotnet'
 # A package whose own build targets REMOVE its analyzer unless the project
 # opts in. A reader's project does not run it by default, so neither does this
 # tool: running it would give a verdict no reader sees (Experiment A: the
@@ -1100,32 +1107,43 @@ def analyzer_list(pin):
         if entry.get('type') != 'package' or name in OPT_IN_GENERATORS:
             continue
         dirs = {}
+        agnostic = []
         for f in entry.get('files', []):
             folder = os.path.dirname(f)
             if not (f.startswith('analyzers/') and f.endswith('.dll')
-                    and '.resources.' not in f and '/cs' in folder):
+                    and '.resources.' not in f):
+                continue
+            if folder == AGNOSTIC_FOLDER:
+                agnostic.append(f)
+                continue
+            if not folder.endswith('/cs'):
                 continue
             m = re.search(r'roslyn(\d+)\.(\d+)', folder)
             version = (int(m[1]), int(m[2])) if m else (0, 0)
             dirs.setdefault((version, folder), []).append(f)
         usable = [key for key in dirs if key[0] <= ROSLYN]
-        if not usable:
+        chosen = [max(usable)] if usable else []
+        if not chosen and not agnostic:
             continue
-        chosen = max(usable)
         home = next((root for root in roots
                      if os.path.isdir(os.path.join(root, entry['path']))), None)
         if home is None:
             raise AnalyzerError(
                 f'{lib}: its package folder {entry["path"]} is in none of the '
                 f'{pin} pin\'s package folders ({", ".join(roots)})')
-        folder = os.path.join(home, entry['path'], chosen[1])
-        if not os.path.isdir(folder):
-            raise AnalyzerError(f'{lib}: its analyzer folder {folder} is missing')
-        for f in sorted(dirs[chosen]):
-            path = os.path.join(home, entry['path'], f)
-            if not os.path.isfile(path):
-                raise AnalyzerError(f'{lib}: {path} is missing')
-            paths.append(path)
+        groups = [(key[1], dirs[key]) for key in chosen]
+        if agnostic:
+            groups.append((AGNOSTIC_FOLDER, agnostic))
+        for rel, files in groups:
+            folder = os.path.join(home, entry['path'], rel)
+            if not os.path.isdir(folder):
+                raise AnalyzerError(
+                    f'{lib}: its analyzer folder {folder} is missing')
+            for f in sorted(files):
+                path = os.path.join(home, entry['path'], f)
+                if not os.path.isfile(path):
+                    raise AnalyzerError(f'{lib}: {path} is missing')
+                paths.append(path)
     return paths
 
 
