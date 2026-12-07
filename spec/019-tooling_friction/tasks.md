@@ -351,6 +351,23 @@ exit 0
 `git diff --stat tools/pagelint.py` → empty afterwards.
 
 
+### Task 1.8 — reconciliation against prediction row 1
+
+| Gate | Predicted | Measured | Reconciled |
+|---|---|---|---|
+| `linkcheck` | 170, unchanged | 170 files, 0 broken (`find` over the walked roots → 170) | yes |
+| `pagelint` | 0 / 89 / 162 | 0 errors, 89 warnings, 162 pages, 1 `attr-mismatch-intended` block | yes |
+| `pagelint --plant` | 5 → 9 of 9 | 9 of 9 | yes |
+| `blockcheck --report` | none | 997 blocks: 892 BUILT, 76 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE; 0 findings | yes |
+| shape | none | 0 failures, 161 pages | yes |
+| redirects | none | 0 failures, 77 entries | yes |
+| `symbolcheck` | none | 25 entries, 161 pages, 14 silenced, none found | yes |
+| `versioncheck` | none | 0 stale of 18 | yes |
+| `optioncheck` | none | 0 mismatches, 59 tables, 538 rows | yes |
+| `--verify` | none | 161 predicted = 161 published | yes |
+
+Nothing moved that was not predicted.
+
 ## Phase 2 as executed
 
 *(filled during phase 2)*
@@ -367,7 +384,8 @@ exit 0
 
 | # | Said | Measured | Found by |
 |---|---|---|---|
-| | | | |
+| 1 | `tools/README.md` row 1: **169 files** (design D2) | `python3 tools/linkcheck.py` → **170**; bugfix 0004's record is a file it walks | re-derivation (task 1.1 gate run) |
+| 2 | `tools/README.md:241`: the *five in-memory plants* prose (design D9, as first written) | the sentence is at line **248** | re-derivation (design review) |
 
 ## Friction ledger
 
