@@ -128,7 +128,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     line 248 states **nine** plants and *rules 8's and 9's*; row 2's figures unchanged
   - Notes: depends on 1.4
 
-- [ ] **Task 1.8:** Reconcile, then open the phase's pull request
+- [x] **Task 1.8:** Reconcile, then open the phase's pull request
   - Input: § *Predicted gate movement*; `tools/README.md` § *One phase is one pull request*
   - Output: § *Phase 1 as executed* has the nine gates' output against the prediction row 1, every difference
     explained; the PR is open with `Closes #211`; the sign-off asked is for merge only (no page changed)
@@ -366,7 +366,7 @@ exit 0
 | `optioncheck` | none | 0 mismatches, 59 tables, 538 rows | yes |
 | `--verify` | none | 161 predicted = 161 published | yes |
 
-Nothing moved that was not predicted.
+Nothing moved that was not predicted. PR #223 is open with `Closes #211`.
 
 ## Phase 2 as executed
 
