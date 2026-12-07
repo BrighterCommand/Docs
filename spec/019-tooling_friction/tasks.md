@@ -146,7 +146,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     package cache), and `Logging.md` #5's ordinal re-measured with the command
   - Notes: standing obligation 9
 
-- [ ] **Task 2.2:** Build the analyzer list in `blockcheck.py`
+- [x] **Task 2.2:** Build the analyzer list in `blockcheck.py`
   - Input: `tools/blockcheck.py` staging code; `probe/analyzers/select.py`; `design.md` § *Phase 2*
   - Output: `analyzer_list(pin)` and `OPT_IN_GENERATORS = ('Microsoft.Extensions.Configuration.Binder',)` with
     its re-derivation recipe in the comment; `analyzers.txt` written into each pin's staged directory; a
@@ -402,6 +402,26 @@ library set as the repo's `obj/`, which was restored under SDK 11.0.100.
 
 Nothing differs from `design.md`. The defect ledger gains no row from this task.
 
+### Task 2.2 — the analyzer list
+
+`tools/blockcheck.py` gains `ROSLYN = (4, 11)`, `OPT_IN_GENERATORS`, `AnalyzerError` and
+`analyzer_list(pin)`. `stage_by_pin` writes each pin's `analyzers.txt` beside its `index.tsv`, and an
+`AnalyzerError` is a staging failure, so `--report`, `--explain` and `--classify` exit **2** with
+*nothing was checked*. The exit-2 inventory gains state **12**. `analyzer_list` searches every
+`packageFolders` entry and joins each library's `path` field (defect ledger row 3).
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| Opt-in generator packages, both pins | the recipe in `OPT_IN_GENERATORS`'s comment (the targets of every package that ships `analyzers/`, an `<Analyzer Remove` guarded by `'$(…)' != 'true'`) → **1** line per pin, `Microsoft.Extensions.Configuration.Binder.targets:'$(EnableConfigurationBindingGenerator)' != 'true'` | `python3` over the same targets, every `<Analyzer Remove` per package: only Binder, Logging.Abstractions, Options and System.Text.Json have one; `grep -oE "Condition=\"'\$\((Disable\|Enable)[A-Za-z]+\)' (==\|!=) 'true'\""` on their `netstandard2.0` targets → Logging, Options and STJ `Disable… == 'true'` (opt-out), Binder `Enable… != 'true'` (opt-in) | yes |
+| `analyzers.txt`, main pin | `analyzer_list('main')` → **25** paths from **16** packages (the 18, less Binder, less `Dapper.AOT`, row 4) | `select.py`'s rule run against the same `project.assets.json`, both lowercased and sorted, then `diff` → no difference | yes |
+| `analyzers.txt`, v4 pin | `analyzer_list('v4')` → **27** paths from **17** packages (`AWSSDK.Core` 4.x ships analyzers too) | `stage_by_pin` into a scratch root: `wc -l v4/analyzers.txt` → 27, `sort -u \| wc -l` → 27, every path `test -f` | yes |
+| Written per pin | `stage_by_pin(enumerate_blocks(), <scratch>)` → `['main', 'v4']`, `main/analyzers.txt` 25 lines | `grep -ci binder */analyzers.txt` → 0 and 0; `grep -c Logging.Generators */analyzers.txt` → 1 and 1 | yes |
+| Missing folder → exit 2 | a copy of the main pin's `project.assets.json` whose first package folder is renamed, `PINS['main']` pointed at it: `blockcheck.main(['--report', out])` → **exit 2**, *AWSSDK.DynamoDBv2/3.7.513.4: its package folder awssdk.dynamodbv2/3.7.513.4 is in none of the main pin's package folders (…): nothing was checked*, no report file | control, the same copy intact: `analyzer_list('main')` → 25 paths | yes |
+| `--report` unchanged (`Program.cs` reads `analyzers.txt` from task 2.3) | `python3 tools/blockcheck.py --report after22.txt`, exit **0**: `997 blocks: 892 BUILT, 76 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, `0 findings, 29 skipped`, `baseline: 892 blocks required to build` | `diff <(grep -E '^(BUILT\|FAILED\|SKIPPED\|NOT_COMPILABLE)\s' probe/before.txt) <(… after22.txt)` → no difference; per verdict `grep -cE '^<V>\s'` → 892 / 76 / 29 / 0 | yes |
+
+`python3 tools/blockcheck.py --explain Logging_5` still prints `CS8795` at `10:32`; `pagelint` 0 errors /
+89 warnings / 162 pages; `linkcheck` 170 files. Ledger rows 3 and 4 are from this task.
+
 ## Phase 3 as executed
 
 *(filled during phase 3)*
@@ -416,6 +436,8 @@ Nothing differs from `design.md`. The defect ledger gains no row from this task.
 |---|---|---|---|
 | 1 | `tools/README.md` row 1: **169 files** (design D2) | `python3 tools/linkcheck.py` → **170**; bugfix 0004's record is a file it walks | re-derivation (task 1.1 gate run) |
 | 2 | `tools/README.md:241`: the *five in-memory plants* prose (design D9, as first written) | the sentence is at line **248** | re-derivation (design review) |
+| 3 | `probe/analyzers/select.py`, which `design.md` § *Phase 2* names as the rule: a path is `packageFolders[0]` joined to the `libraries` key (`AWSSDK.DynamoDBv2/3.7.513.4/…`) | NuGet's folders on disk are lowercase: `ls ~/.nuget/packages \| grep -c '[A-Z]'` → **0** of 667, and **23** of `select.py`'s 25 paths name a package directory missing from `os.listdir` of that folder. They resolve only on a case-insensitive file system, and CI is `ubuntu-latest`. The library's `path` field (`awssdk.dynamodbv2/3.7.513.4`) is the on-disk name | task 2.2 |
+| 4 | `design.md` § *Experiment A*: *"Six are source generators the tool loads"*, and the consequence *"every pinned generator except the opt-in one"* | `select.py`'s `'/cs' in dirname` filter drops the language-agnostic `analyzers/dotnet/` folder. `Dapper.AOT` 1.0.48 ships its generator `analyzers/dotnet/Dapper.AOT.Analyzers.dll` there (interceptors, gated by `[DapperAot]`), and MSBuild loads that folder in a C# project, so a reader's project loads it and `blockcheck` does not. `grep -rn 'DapperAot\|Dapper.AOT' contents` → **0**, so no verdict depends on it at this pin | task 2.2 |
 
 ## Friction ledger
 

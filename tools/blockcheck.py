@@ -86,6 +86,7 @@ Every state that exits 2 is listed in one place, above `mode_report`.
 """
 import glob
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -965,6 +966,7 @@ def mode_show(blocks, args):
 #   9. the staged index is missing or malformed
 #  10. refs.txt was written by a DIFFERENT refs.csproj -- a stale pin
 #  11. baseline.tsv is absent or malformed     -- nothing to hold the corpus to
+#  12. a package that ships analyzers has no folder on disk -- see analyzer_list
 #
 # 10 is phase 2's, and it is the one that had already happened. Adding Darker's
 # packages for Q3 left an XML error in refs.csproj, so the project failed to LOAD
@@ -978,7 +980,11 @@ def mode_show(blocks, args):
 # would say `0 findings` about a corpus nobody had admitted. So the file must
 # exist, every row must have four fields, and no block may be listed twice.
 #
-# 3 to 11 are enforced across the two halves: 3, 4, 6, 7, 10 and 11 here, 5, 8
+# 12 is spec 019's. Without it a pin whose generators cannot be found would
+# compile every block with none, and `Logging.md` #5 would fail as it did
+# before #212 -- a believable red, not a measurement.
+#
+# 3 to 12 are enforced across the two halves: 3, 4, 6, 7, 10, 11 and 12 here, 5, 8
 # and 9 in tools/blockcheck/Program.cs, which returns 2 for each and is
 # propagated.
 # The prefix the Roslyn tool writes before each error it reports against a
@@ -1017,6 +1023,110 @@ BUILD_HINT = ('  dotnet build tools/blockcheck/refs/refs.csproj -c Release\n'
 # list can be silenced (design Constraint 6).
 BASELINE = os.path.join(ROOT, 'tools', 'blockcheck', 'baseline.tsv')
 BASELINE_REL = os.path.relpath(BASELINE, ROOT)
+
+# THE ANALYZERS A READER'S PROJECT RUNS (spec 019, design § Phase 2, #212).
+# A reader who installs the pinned packages gets their source generators too:
+# `[LoggerMessage]` on a partial method compiles in their project because the
+# Logging generator writes the body. So each pin's staged directory carries an
+# `analyzers.txt` naming the assemblies to load, built from that pin's
+# `obj/project.assets.json` by the rule MSBuild applies -- per package, the
+# highest `analyzers/dotnet/roslynX.Y/cs` folder whose X.Y is not above the
+# compiler this tool runs, else `analyzers/dotnet/cs`.
+ROSLYN = (4, 11)   # Microsoft.CodeAnalysis.CSharp in tools/blockcheck/blockcheck.csproj
+# A package whose own build targets REMOVE its analyzer unless the project
+# opts in. A reader's project does not run it by default, so neither does this
+# tool: running it would give a verdict no reader sees (Experiment A: the
+# Binder generator's interceptors add three `CS9137` scaffold findings).
+# Re-derive the list from the targets of the packages that ship analyzers, for
+# each pin; a package is opt-in when an `<Analyzer Remove` in its targets is
+# guarded by `'$(Property)' != 'true'` (the `SupportsRoslynComponentVersioning`
+# guard is the Roslyn-folder choice above, not an opt-in). Run from the root:
+#
+#   for pin in refs refs-v4; do python3 -c "import json,os,sys; \
+#     a=json.load(open(sys.argv[1])); [print(os.path.join(r, v['path'])) \
+#     for v in a['libraries'].values() if any(f.startswith('analyzers/') \
+#     for f in v.get('files', [])) for r in a['packageFolders'] \
+#     if os.path.isdir(os.path.join(r, v['path']))]" \
+#     tools/blockcheck/$pin/obj/project.assets.json \
+#   | xargs -I{} grep -rl '<Analyzer Remove' --include='*.targets' {} \
+#   | xargs grep -oE "'\$\([A-Za-z]+\)' != 'true'" \
+#   | grep -v SupportsRoslynComponentVersioning; done
+#
+# At Brighter 10.8.2 it prints one line per pin, both
+# `microsoft.extensions.configuration.binder/10.0.12/.../
+# Microsoft.Extensions.Configuration.Binder.targets:
+# '$(EnableConfigurationBindingGenerator)' != 'true'`. The Logging, Options and
+# System.Text.Json targets guard theirs with `'$(Disable…)' == 'true'`: opt-out,
+# so they run.
+OPT_IN_GENERATORS = ('Microsoft.Extensions.Configuration.Binder',)
+ANALYZERS_FILE = 'analyzers.txt'
+
+
+class AnalyzerError(Exception):
+    """A pin's analyzer list cannot be built as a reader's would be: nothing was checked."""
+
+
+def analyzer_list(pin):
+    """The analyzer assemblies a reader's project on `pin` would load, as paths.
+
+    Every `packageFolders` entry is searched, not only the first: the pin
+    resolves from more than one (the user cache and the SDK's fallback folder),
+    and a lookup in one alone would miss packages that are present. The path
+    joined is the library's `path` field, which NuGet lowercases on disk; the
+    `libraries` key keeps the package's own casing and resolves only on a
+    case-insensitive file system.
+
+    A package that ships analyzers and whose chosen folder, or any assembly in
+    it, is not on disk raises AnalyzerError. A silent no-generator run would
+    look like a measurement and not be one: every block that needs a generator
+    would fail, believably.
+    """
+    project = PINS[pin][0]
+    assets_path = os.path.join(os.path.dirname(project), 'obj',
+                               'project.assets.json')
+    if not os.path.exists(assets_path):
+        raise AnalyzerError(f'no {assets_path}: the {pin} pin has not been '
+                            'restored')
+    try:
+        with open(assets_path, encoding='utf-8') as fh:
+            assets = json.load(fh)
+        roots = list(assets['packageFolders'])
+        libraries = assets['libraries']
+    except (ValueError, KeyError) as exc:
+        raise AnalyzerError(f'{assets_path} cannot be read: {exc}') from exc
+    paths = []
+    for lib, entry in sorted(libraries.items()):
+        name = lib.split('/')[0]
+        if entry.get('type') != 'package' or name in OPT_IN_GENERATORS:
+            continue
+        dirs = {}
+        for f in entry.get('files', []):
+            folder = os.path.dirname(f)
+            if not (f.startswith('analyzers/') and f.endswith('.dll')
+                    and '.resources.' not in f and '/cs' in folder):
+                continue
+            m = re.search(r'roslyn(\d+)\.(\d+)', folder)
+            version = (int(m[1]), int(m[2])) if m else (0, 0)
+            dirs.setdefault((version, folder), []).append(f)
+        usable = [key for key in dirs if key[0] <= ROSLYN]
+        if not usable:
+            continue
+        chosen = max(usable)
+        home = next((root for root in roots
+                     if os.path.isdir(os.path.join(root, entry['path']))), None)
+        if home is None:
+            raise AnalyzerError(
+                f'{lib}: its package folder {entry["path"]} is in none of the '
+                f'{pin} pin\'s package folders ({", ".join(roots)})')
+        folder = os.path.join(home, entry['path'], chosen[1])
+        if not os.path.isdir(folder):
+            raise AnalyzerError(f'{lib}: its analyzer folder {folder} is missing')
+        for f in sorted(dirs[chosen]):
+            path = os.path.join(home, entry['path'], f)
+            if not os.path.isfile(path):
+                raise AnalyzerError(f'{lib}: {path} is missing')
+            paths.append(path)
+    return paths
 
 
 class BaselineError(Exception):
@@ -1129,7 +1239,9 @@ def stage_by_pin(blocks, root):
 
     Returns `{pin: (directory, reference list, blocks)}` for the pins that have
     blocks, or None when staging failed. The Roslyn tool takes one reference
-    list per run, so a pin is a run.
+    list per run, so a pin is a run. Each pin's directory also gets that pin's
+    `analyzers.txt` (`analyzer_list`); a list that cannot be built is a staging
+    failure, so every mode that compiles exits 2 on it.
     """
     scaffolds = load_scaffold()
     groups = {}
@@ -1140,6 +1252,14 @@ def stage_by_pin(blocks, root):
         directory = os.path.join(root, pin)
         if mode_stage(group, [directory], quiet=True) != 0:
             return None
+        try:
+            analyzers = analyzer_list(pin)
+        except AnalyzerError as exc:
+            print(f'{exc}: nothing was checked', file=sys.stderr)
+            return None
+        with open(os.path.join(directory, ANALYZERS_FILE), 'w',
+                  encoding='utf-8') as fh:
+            fh.write(''.join(path + '\n' for path in analyzers))
         staged[pin] = (directory, PINS[pin][1], group)
     units = sum(1 for block in blocks
                 if block.rel in scaffolds and scaffolds[block.rel].unit)
