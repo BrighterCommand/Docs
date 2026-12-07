@@ -72,7 +72,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
 
 ## Phase 1 — `pagelint`: #211, the fence rule, the plant count *(8 tasks, one PR, no page changes)*
 
-- [ ] **Task 1.1:** Take the phase's baseline and re-derive the figures it rests on
+- [x] **Task 1.1:** Take the phase's baseline and re-derive the figures it rests on
   - Input: `design.md` § *Experiments* B and C, § *What changed since the requirements*;
     `tools/pagelint.py:178–184`
   - Output: § *Phase 1 as executed* holds, each with its command and a second method that agrees:
@@ -296,7 +296,20 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
 
 ## Phase 1 as executed
 
-*(filled during phase 1)*
+Branch `spec/019-phase-1-pagelint`, from `a239daa`. Brighter tag `10.8.2`.
+
+### Task 1.1 — baseline re-derived
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| Sync-only handler attribute | `git -C ../Brighter grep -hE 'class [A-Za-z]+Attribute *: *RequestHandlerAttribute' 10.8.2 -- src`, 23 handler attributes, none `…Async` without a sync twin, one sync without an async twin: `TimeoutPolicy` | `git grep -c 'class TimeoutPolicyAttribute'` → 1, `'class TimeoutPolicyAsyncAttribute'` → 0 | yes |
+| Attribute pairs | the `PAIRED` recipe over all 52 `…Attribute` classes → **13** | `len(pagelint.PAIRED)` → **13**; the direct-subclass filter lists 11, and the other two (`BulkDepositCallSite`, `DepositCallSite`) derive through another base | yes |
+| Indented fences at 4+ spaces or a tab | `grep -rnE '^ {4,}(```\|~~~)' contents/ \| wc -l` → **0**; `grep -rnP '^\t+(```\|~~~)'` → **0** | indent histogram over every fence line → `Counter({3: 24})` | yes |
+| `[TimeoutPolicy` attribute sites | `grep -rnE '^\s*\[TimeoutPolicy' contents/` → **4**: `MigratingToPollyV8.md:77` and `:278`, `FAQ.md:578`, `V10MigrationGuide.md:287` | `grep -rn 'TimeoutPolicy(' contents` → 5, the fifth being a comment, `PolicyRetryAndCircuitBreaker.md:169` | yes |
+| Plants | `python3 tools/pagelint.py --plant` → **5 of 5** | — | design says 5 |
+
+Nothing differs from `design.md`. The defect ledger gains no row from this task.
+
 
 ## Phase 2 as executed
 
