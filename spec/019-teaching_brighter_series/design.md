@@ -3,7 +3,7 @@
 **Created:** 2026-12-07
 **Status:** Draft — awaiting `/spec:review`. **Series restructured 2026-12-07 (Ian, option A):**
 an in-process arc, a MediatR comparison, a messaging arc, and a MassTransit/Wolverine comparison —
-twelve episodes (§4.1). **Execution waits** for Ian's docs work — Darker V5 (Docs #222) and the
+thirteen episodes (§4.1), Kafka at 7 as the stream to RabbitMQ's queue. **Execution waits** for Ian's docs work — Darker V5 (Docs #222) and the
 Sweeper/Archiver changes — and the mapping does not (§8)
 
 > Derived on **2026-12-07** on branch `spec/019-teaching-brighter-series` at **`5d45b67`**
@@ -37,7 +37,7 @@ and one new dependency.
 | Δ4 | §3 order: outline → agreed → **slides → code** | A slide that shows code needs the code to be final first; otherwise AC5 fails on the deck the moment the code changes | **Changed shape.** The order is **outline → agreed → code → slides → clips → script and post → check**. AC3a (slides only after the outline is agreed) is unaffected |
 | Δ5 | P0-3 lists six commands; code has no command | Building, pinning, running and controlling the code is a step with its own refusals (§5.3) | **Grew.** A seventh command, **`/series:code`** (D3c) |
 | Δ6 | D7: `slides.pptx` drafted from the outline | A deck generated straight into `.pptx` cannot be diffed or reviewed, and regenerating it would overwrite Ian's edits (Q13) | **Grew.** A committed **`slides.md`** (the slide spec) is rendered to `slides.pptx` by a new **`tools/makedeck.py`** (D8a). `slides.md` is reviewable text; the `.pptx` is Ian's once edited |
-| Δ8 | §7.1's eleven candidates; P1-1 *"episodes 2–5, completing the tutorial ladder"*; P2-1/P2-2; Q4 *"two dedicated episodes late"* | **Ruled 2026-12-07, option A**: in-process (1–4), *Coming from MediatR* (5), messaging (6–11), *Coming from MassTransit or Wolverine* (12). Kafka is not in Ian's list | **Changed shape.** §4.1 carries the twelve. The approved words are left standing and mapped in §12; Kafka is DQ5 |
+| Δ8 | §7.1's eleven candidates; P1-1 *"episodes 2–5, completing the tutorial ladder"*; P2-1/P2-2; Q4 *"two dedicated episodes late"* | **Ruled 2026-12-07, option A**: in-process (1–4), *Coming from MediatR* (5), messaging (6–11), *Coming from MassTransit or Wolverine* (13). Then, the same day: *"Let's make Kafka 7. We can focus on RMQ as an example of a queue and Kafka as an example of a stream"* | **Changed shape.** §4.1 carries the thirteen. The approved words are left standing and mapped in §12 |
 | Δ9 | P0 starts once requirements and design are approved | Ian: *"I will complete the docs work, Darker and the Sweeper/Archiver changes, before tackling the plan, but that doesn't stop us mapping it out"* | **New dependency.** Implementation starts after Docs #222 and the Sweeper/Archiver docs work have closed, so episodes link to docs that describe Darker V5 and the current sweeper. Design, review and tasks proceed now |
 | Δ7 | AC6: AI-tell scan reports **0** hits | Ian's own corpus hits the candidate list at **0.0–0.6 per 1,000 words** (probe 2): *"it's worth noting"* ×2, *"empowering"* ×2, *"leverage"*. A 2,000-word script in his voice would be expected to carry about one | **Defect against approved text.** "0 hits" would make the pipeline rewrite genuine Ian. Recorded here, words left standing, a ruling proposed in §13 (DQ1) |
 
@@ -188,7 +188,7 @@ goal, and what each points on to. **About 150 lines.**
 | `## Competitor Claims Register` | Every competitor fact any episode relies on: claim, source URL, checked-on date, version. Seeded with Δ1 and the requirements' §4 facts. A brief's claims table copies rows from here, so a fact is checked once and re-checked in one place |
 | `## Series Plan Rulings` | Episodes added, removed or reordered, with the ruling — AC1's *"or a recorded ruling removing it"* |
 
-**Seed content — option A, ruled 2026-12-07:**
+**Seed content — option A with Kafka at 7, ruled 2026-12-07:**
 
 | # | Slug | Working title | Goal | Mode | Prereq | Next | Draws on |
 |---|---|---|---|---|---|---|---|
@@ -197,21 +197,28 @@ goal, and what each points on to. **About 150 lines.**
 | 3 | lifetime-efcore | Lifetime, scope and EF Core, with streaming queries | 2 | Tutorial | 1 | 4 | Darker's README § *Lifetime and scope rules*, `EFCoreQueryIntegration.md`, `DarkerConfigurationReference.md`. **Docs gap:** no Brighter page on handler lifetime and scope — `grep -rlE 'HandlerLifetime\|ServiceLifetime\.Scoped\|CreateScope' contents/` finds 8 pages, none about it |
 | 4 | agreement-dispatcher | The Agreement Dispatcher | 2 | Explanation | 1 | 5 | `AgreementDispatcher.md` |
 | 5 | from-mediatr | Coming from MediatR | 3 | How-to | — | 1, 6 | MediatR 15.0.0's own docs; the claims register |
-| 6 | sending | Sending a message | 1 | Tutorial | 1 | 7 | `TutorialFirstMessage.md` (sender), `ImplementingExternalBus.md`, `MessageMappers.md`, `Routing.md` |
-| 7 | receiving | Receiving a message: the Dispatcher, Reactor and Proactor | 1 | Tutorial | 6 | 8, 9 | `TutorialFirstMessage.md` (receiver), `ReactorAndProactor.md` |
-| 8 | failure | When handling fails: requeue with delay, reject, don't-ack | 2 | How-to | 7 | 9 | `HandlerFailure.md` |
-| 9 | outbox-inbox | Outbox and Inbox | 1, 2 | Tutorial | 7 | 10 | `TutorialDurableOutbox.md`, `OutboxPattern.md`, `BrighterInboxSupport.md` |
-| 10 | running-it | Running it: sweeper, archiver, health checks, deployment | 2 | How-to | 9 | 11 | `OutboxArchiver.md`, `SweeperCircuitBreaking.md`, `HealthChecks.md` — **after Ian's Sweeper/Archiver docs work.** **Docs gap:** no deployment page — `grep -rliE '^#+ .*deploy' contents/` finds 3 pages, none about deploying |
-| 11 | observability | Observability | 2 | How-to | 7 | 12 | `Telemetry.md`, `ConfiguringOpenTelemetry.md` |
-| 12 | from-masstransit-wolverine | Coming from MassTransit or Wolverine | 3 | How-to | — | 6, 9 | MassTransit 9.3.0's and WolverineFx 6.67.1's own docs; the claims register |
+| 6 | sending | Sending a message: RabbitMQ, a queue | 1 | Tutorial | 1 | 7 | `TutorialFirstMessage.md` (sender), `ImplementingExternalBus.md`, `MessageMappers.md`, `Routing.md`, `RabbitMQConfiguration.md` |
+| 7 | kafka | Kafka: a stream, not a queue | 1, 2 | Tutorial | 6 | 8 | `TutorialStreamingWithKafka.md` and its compiled sample `../Brighter/samples/Tutorials/04-Kafka`, `KafkaConfiguration.md`; Ian's *Kafka for .NET Developers* talk, already in the voice corpus |
+| 8 | receiving | Receiving a message: the Dispatcher, Reactor and Proactor | 1 | Tutorial | 6 | 9, 10 | `TutorialFirstMessage.md` (receiver), `ReactorAndProactor.md` |
+| 9 | failure | When handling fails: requeue with delay, reject, don't-ack | 2 | How-to | 8 | 10 | `HandlerFailure.md` |
+| 10 | outbox-inbox | Outbox and Inbox | 1, 2 | Tutorial | 8 | 11 | `TutorialDurableOutbox.md`, `OutboxPattern.md`, `BrighterInboxSupport.md` |
+| 11 | running-it | Running it: sweeper, archiver, health checks, deployment | 2 | How-to | 10 | 12 | `OutboxArchiver.md`, `SweeperCircuitBreaking.md`, `HealthChecks.md` — **after Ian's Sweeper/Archiver docs work.** **Docs gap:** no deployment page — `grep -rliE '^#+ .*deploy' contents/` finds 3 pages, none about deploying |
+| 12 | observability | Observability | 2 | How-to | 8 | 13 | `Telemetry.md`, `ConfiguringOpenTelemetry.md` |
+| 13 | from-masstransit-wolverine | Coming from MassTransit or Wolverine | 3 | How-to | — | 6, 10 | MassTransit 9.3.0's and WolverineFx 6.67.1's own docs; the claims register |
 
 The two comparison episodes have no prerequisite and point *into* the arcs: a reader coming from
 another framework starts at their comparison and is sent on from there. **Option A's trade**, ruled
 by Ian over separate MassTransit and Wolverine episodes: those two audiences share the messaging
-vocabulary episodes 6–11 build, so one comparison serves both without repeating itself, and episodes
-8 and 10 keep room to breathe.
+vocabulary episodes 6–12 build, so one comparison serves both without repeating itself, and the
+failure and production episodes keep room to breathe.
 
-**The two docs gaps are recorded, not fixed here** (requirements §8). Episodes 3 and 10 are
+**Queue, then stream.** Episode 6 sends over RabbitMQ as *the* example of a queue; episode 7 swaps
+the transport for Kafka as *the* example of a stream — partitions, consumer groups, per-key ordering,
+offsets. The pairing is the tutorial ladder's own: rung 4 is written as a delta from rung 2, so the
+contrast is already in compiled code. Episode 7 therefore depends only on 6, and the receiving
+episode (8) goes deeper on what both transports share.
+
+**The two docs gaps are recorded, not fixed here** (requirements §8). Episodes 3 and 11 are
 researched from source, and what they find goes to a docs bugfix — which is how this series feeds
 back into the docs it depends on.
 
@@ -454,7 +461,7 @@ Sweeper/Archiver docs work have merged. The tasks phase can be written and appro
 | 6 | Ian edits, reads, records; the measured wpm and his edits go into `VoiceGuide.md`; commands revised from the friction ledger | AC8, AC11 |
 | 7 | Acceptance walk | `.accepted` |
 
-Episodes 2–12 run through the commands after phase 7, without a spec each (Q8). §12 maps them onto the requirements' P1 and P2.
+Episodes 2–13 run through the commands after phase 7, without a spec each (Q8). §12 maps them onto the requirements' P1 and P2.
 
 ---
 
@@ -497,8 +504,8 @@ A category error for a process spec. `series/` is not published by GitBook, and 
 | # | Approved text | Measured | Status |
 |---|---|---|---|
 | D-AC6 | AC6: *"AI-tell scan reports **0** hits on post and script"* | Ian's own text: 0.0–0.6 hits / 1k (probe 2) | Words left standing; DQ1 proposes the ruling |
-| D-SCOPE | P1-1 *"Episodes 2–5, completing the tutorial ladder"*; P2-1 *"Deeper episodes for goal 2 (§7.1, 6–9)"*; P2-2 *"Dedicated comparison episodes (§7.1, 10–11)"* | Ruled 2026-12-07, option A (Δ8) | Words left standing. **Mapping:** P1-1 → episodes 2–5 of §4.1 (the in-process arc and *Coming from MediatR*); P2-1 → episodes 6–11; P2-2 → episode 12. AC1 reads §4.1's twelve, not §7.1's eleven |
-| D-Q4 | Q4 ruling: *"asides early, two dedicated episodes late"* | Ruled 2026-12-07: the MediatR comparison is episode **5**, mid-series; one comparison for MassTransit and Wolverine at 12 | Superseded by the later ruling. Asides survive as one-line pointers to the comparison episode (DQ4) |
+| D-SCOPE | P1-1 *"Episodes 2–5, completing the tutorial ladder"*; P2-1 *"Deeper episodes for goal 2 (§7.1, 6–9)"*; P2-2 *"Dedicated comparison episodes (§7.1, 10–11)"* | Ruled 2026-12-07, option A (Δ8) | Words left standing. **Mapping:** P1-1 → episodes 2–5 of §4.1 (the in-process arc and *Coming from MediatR*); P2-1 → episodes 6–12; P2-2 → episode 13. AC1 reads §4.1's thirteen, not §7.1's eleven |
+| D-Q4 | Q4 ruling: *"asides early, two dedicated episodes late"* | Ruled 2026-12-07: the MediatR comparison is episode **5**, mid-series; one comparison for MassTransit and Wolverine at 13 | Superseded by the later ruling. Asides survive as one-line pointers to the comparison episode (DQ4) |
 
 ## 13. Design questions
 
@@ -518,11 +525,15 @@ A category error for a process spec. `series/` is not published by GitBook, and 
    episode, so episode 1 carries one sentence pointing to it, not an aside. The claims machinery is
    first exercised in episode 5; `--claims` is still red-proofed in phase 2 with a fixture, so it is
    tested before it is needed
-5. **DQ5 — Kafka.** Ian's list does not include it, and the old plan had a Kafka episode built on
-   `TutorialStreamingWithKafka.md` and its compiled sample. *Recommendation:* episode 6 names the
-   transport choice and uses RabbitMQ, as the tutorial does; Kafka becomes a **13th, optional**
-   episode outside the twelve, cheap to make because the tutorial rung and its sample exist. Depends
-   on whether Ian wants the series to stop at twelve
+5. **DQ5 — Kafka.** *Resolved:* episode 7, the stream beside RabbitMQ's queue (Δ8)
+6. **DQ6 — Kafka before receiving.** Episode 7 follows the Kafka tutorial, whose Step 4 is *"Consume
+   as a Reactor"* and whose Steps 5–8 are consumer groups and offsets — receiving, before episode 8
+   explains the Dispatcher and the Reactor/Proactor choice. *Recommendation:* keep Ian's order, and
+   make episode 6 **send and receive** over RabbitMQ, as `TutorialFirstMessage.md` already does
+   (two processes, sender and receiver). Episode 7 is then a clean delta, queue → stream, with
+   "Reactor" introduced in a sentence and pointed at episode 8, which becomes *Receiving in depth*.
+   The alternative is moving Kafka after receiving, to 8, which Ian's ruling rules out. Depends on
+   Ian
 
 ## 14. Friction ledger — added at design
 
