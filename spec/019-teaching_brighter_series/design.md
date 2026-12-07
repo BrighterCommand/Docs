@@ -197,9 +197,9 @@ goal, and what each points on to. **About 150 lines.**
 | 3 | lifetime-efcore | Lifetime, scope and EF Core, with streaming queries | 2 | Tutorial | 1 | 4 | Darker's README § *Lifetime and scope rules*, `EFCoreQueryIntegration.md`, `DarkerConfigurationReference.md`. **Docs gap:** no Brighter page on handler lifetime and scope — `grep -rlE 'HandlerLifetime\|ServiceLifetime\.Scoped\|CreateScope' contents/` finds 8 pages, none about it |
 | 4 | agreement-dispatcher | The Agreement Dispatcher | 2 | Explanation | 1 | 5 | `AgreementDispatcher.md` |
 | 5 | from-mediatr | Coming from MediatR | 3 | How-to | — | 1, 6 | MediatR 15.0.0's own docs; the claims register |
-| 6 | sending | Sending a message: RabbitMQ, a queue | 1 | Tutorial | 1 | 7 | `TutorialFirstMessage.md` (sender), `ImplementingExternalBus.md`, `MessageMappers.md`, `Routing.md`, `RabbitMQConfiguration.md` |
+| 6 | first-message | Your first message: sending and receiving over RabbitMQ, a queue | 1 | Tutorial | 1 | 7 | `TutorialFirstMessage.md` (sender and receiver, both processes), `../Brighter/samples/Tutorials/02-FirstMessage`, `ImplementingExternalBus.md`, `MessageMappers.md`, `Routing.md`, `RabbitMQConfiguration.md` |
 | 7 | kafka | Kafka: a stream, not a queue | 1, 2 | Tutorial | 6 | 8 | `TutorialStreamingWithKafka.md` and its compiled sample `../Brighter/samples/Tutorials/04-Kafka`, `KafkaConfiguration.md`; Ian's *Kafka for .NET Developers* talk, already in the voice corpus |
-| 8 | receiving | Receiving a message: the Dispatcher, Reactor and Proactor | 1 | Tutorial | 6 | 9, 10 | `TutorialFirstMessage.md` (receiver), `ReactorAndProactor.md` |
+| 8 | receiving | Receiving in depth: the Dispatcher, Reactor and Proactor | 2 | Explanation | 7 | 9, 10 | `ReactorAndProactor.md`, `DispatcherConfigurationReference.md` |
 | 9 | failure | When handling fails: requeue with delay, reject, don't-ack | 2 | How-to | 8 | 10 | `HandlerFailure.md` |
 | 10 | outbox-inbox | Outbox and Inbox | 1, 2 | Tutorial | 8 | 11 | `TutorialDurableOutbox.md`, `OutboxPattern.md`, `BrighterInboxSupport.md` |
 | 11 | running-it | Running it: sweeper, archiver, health checks, deployment | 2 | How-to | 10 | 12 | `OutboxArchiver.md`, `SweeperCircuitBreaking.md`, `HealthChecks.md` — **after Ian's Sweeper/Archiver docs work.** **Docs gap:** no deployment page — `grep -rliE '^#+ .*deploy' contents/` finds 3 pages, none about deploying |
@@ -212,11 +212,12 @@ by Ian over separate MassTransit and Wolverine episodes: those two audiences sha
 vocabulary episodes 6–12 build, so one comparison serves both without repeating itself, and the
 failure and production episodes keep room to breathe.
 
-**Queue, then stream.** Episode 6 sends over RabbitMQ as *the* example of a queue; episode 7 swaps
-the transport for Kafka as *the* example of a stream — partitions, consumer groups, per-key ordering,
-offsets. The pairing is the tutorial ladder's own: rung 4 is written as a delta from rung 2, so the
-contrast is already in compiled code. Episode 7 therefore depends only on 6, and the receiving
-episode (8) goes deeper on what both transports share.
+**Queue, then stream.** Episode 6 sends and receives over RabbitMQ as *the* example of a queue — two
+processes, as `TutorialFirstMessage.md` builds them. Episode 7 swaps the transport for Kafka as *the*
+example of a stream — partitions, consumer groups, per-key ordering, offsets — and names the Reactor
+in a sentence, pointing on to 8. The pairing is the tutorial ladder's own: rung 4 is written as a
+delta from rung 2, so the contrast is already in compiled code. Episode 8 then goes deeper on what
+both transports share: the Dispatcher, and the Reactor/Proactor choice (DQ6).
 
 **The two docs gaps are recorded, not fixed here** (requirements §8). Episodes 3 and 11 are
 researched from source, and what they find goes to a docs bugfix — which is how this series feeds
@@ -526,7 +527,8 @@ A category error for a process spec. `series/` is not published by GitBook, and 
    first exercised in episode 5; `--claims` is still red-proofed in phase 2 with a fixture, so it is
    tested before it is needed
 5. **DQ5 — Kafka.** *Resolved:* episode 7, the stream beside RabbitMQ's queue (Δ8)
-6. **DQ6 — Kafka before receiving.** Episode 7 follows the Kafka tutorial, whose Step 4 is *"Consume
+6. **DQ6 — Kafka before receiving.** *Ruled 2026-12-07 as recommended:* episode 6 sends and receives;
+   episode 8 is *Receiving in depth*. Episode 7 follows the Kafka tutorial, whose Step 4 is *"Consume
    as a Reactor"* and whose Steps 5–8 are consumer groups and offsets — receiving, before episode 8
    explains the Dispatcher and the Reactor/Proactor choice. *Recommendation:* keep Ian's order, and
    make episode 6 **send and receive** over RabbitMQ, as `TutorialFirstMessage.md` already does
