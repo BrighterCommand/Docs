@@ -21,6 +21,8 @@ Rules, and what each is for:
                       one on Handle: it compiles, and Brighter rejects it when
                       it builds the pipeline
   ATTRIBUTE KIND MARKER   an attr-mismatch-intended marker that binds nothing
+  INDENTED FENCE      a fence indented four spaces or a tab: it is read as an
+                      indented code block, so no rule or gate sees its code
   SUMMARY MISSING     no prose after the banner to summarise the page with
   SUMMARY TOO LONG    an opening sentence over 200 characters, rendered
   SUMMARY ENDS IN COLON   an opening sentence promising a list an index drops
@@ -631,6 +633,50 @@ def check_attribute_kind(page):
                 f'{why}, or mark the block {ATTR_OPT_OUT_EXAMPLE} if the '
                 'mismatch is the point'))
     return findings, honoured
+
+
+# --------------------------------------------------------------------------
+# Rule 9 — a fence indented too far to be a fence
+# --------------------------------------------------------------------------
+#
+# FENCE_RE accepts up to three spaces of indent, which is CommonMark's limit. At
+# four spaces, or a tab, the line is not a fence: it opens an indented code block
+# whose content happens to start with backticks. Page._parse() then never sees a
+# block there, so rules 4, 6 and 8 -- and blockcheck downstream -- have nothing to
+# read, and the "block" is ungated while looking exactly like one.
+#
+# It reads page.prose only, the lines outside any open fence, so a four-space
+# ``` line inside a legitimate fence is content and never a finding. The risk it
+# accepts: an indented code block that *shows* a fence would be reported, and
+# its author unindents or restructures. Spec 019 Experiment C measured none.
+
+INDENTED_FENCE_RE = re.compile(r'^( {4,}|\t)(`{3,}|~{3,})[ \t]*(\S*)')
+
+
+def check_indented_fence(page):
+    """Rule 9. An error repo-wide and under --changed alike.
+
+    One finding per fence, at its opening line: the line that closes it is
+    paired the way Page._parse() pairs a real fence -- same character, at least
+    as long, no info string -- and not reported again.
+    """
+    findings, opener = [], None
+    for lineno, line in page.prose:
+        match = INDENTED_FENCE_RE.match(line)
+        if not match:
+            continue
+        marker, info = match.group(2), match.group(3)
+        if (opener is not None and not info and marker[0] == opener[0]
+                and len(marker) >= len(opener)):
+            opener = None
+            continue
+        opener = marker
+        findings.append(error(
+            page.rel, lineno, 'INDENTED FENCE',
+            'a fence takes at most three spaces of indent; at four, or a '
+            'tab, it is read as an indented code block and no gate sees '
+            'the code in it'))
+    return findings
 
 
 def plant():
@@ -1457,6 +1503,7 @@ def main(argv):
         kind, marks = check_attribute_kind(page)
         findings += kind
         honoured += [(rel, lineno, reason) for lineno, reason in marks]
+        findings += check_indented_fence(page)
     findings += check_headings(pages, [r for r in reported if not pages[r].is_root])
     findings += check_summaries(pages, reported)
 

@@ -91,7 +91,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     and does not name `TimeoutPolicyAsync`
   - Notes: for a `SYNC_ONLY` name the only wrong position is above `HandleAsync`
 
-- [ ] **Task 1.3:** Add rule 9, `INDENTED FENCE`
+- [x] **Task 1.3:** Add rule 9, `INDENTED FENCE`
   - Input: `tools/pagelint.py` (`FENCE_RE`, `Page.prose`, the rule table); `design.md` § *Experiment C*
   - Output: a rule reporting a **prose** line matching `^( {4,}|\t)(`{3,}|~{3,})` as an error named
     `INDENTED FENCE`; `python3 tools/pagelint.py` reports **0** of them on the corpus
