@@ -1,7 +1,10 @@
 # Spec 019: Teaching Brighter — Blog and Video Series — Design
 
 **Created:** 2026-12-07
-**Status:** Draft — awaiting `/spec:review`
+**Status:** Draft — awaiting `/spec:review`. **Series restructured 2026-12-07 (Ian, option A):**
+an in-process arc, a MediatR comparison, a messaging arc, and a MassTransit/Wolverine comparison —
+twelve episodes (§4.1). **Execution waits** for Ian's docs work — Darker V5 (Docs #222) and the
+Sweeper/Archiver changes — and the mapping does not (§8)
 
 > Derived on **2026-12-07** on branch `spec/019-teaching-brighter-series` at **`5d45b67`**
 > (Docs `master` at `9c23145`), `../Brighter` at `db2f5abf6`. Every figure carries the command
@@ -22,17 +25,20 @@
 
 ## 1. The requirements, re-verified
 
-Each deliverable re-read against what the probes found. Seven deltas: one already done, three that
-changed shape, two that grew, and one defect against approved text.
+Each deliverable re-read against what the probes found and what Ian ruled on 2026-12-07. Nine
+deltas: one already done, four that changed shape, two that grew, one defect against approved text,
+and one new dependency.
 
 | # | Requirement said | Measured | Delta |
 |---|---|---|---|
 | Δ1 | §4: Wolverine's core licence *"not yet verified"* | **MIT**. `curl -s https://raw.githubusercontent.com/JasperFx/wolverine/main/LICENSE \| head -1` → `The MIT License (MIT)`. Current releases: MediatR **15.0.0**, MassTransit **9.3.0**, WolverineFx **6.67.1** (NuGet flat-container index, stable only) | **Already done.** Recorded in `SeriesPlan.md`'s claims register (§4.1) with source and date. CritterWatch, the add-on, stays BSL, and an aside that mentions it says so |
 | Δ2 | P0-4: *"reuse a Brighter sample"* first | `samples/CommandProcessor/HelloWorld/HelloWorld.csproj` builds with **`ProjectReference`** into `../Brighter/src`. Under `CLAUDE.md` § *Compiling an example*, that is code nobody can install | **Changed shape.** "Reuse" means **copy the sample's or the tutorial page's code and re-pin it to `PackageReference` 10.8.2** in the episode's `code/`. A Brighter samples PR is needed only when an episode's code would be useful beyond the episode — not for the pilot |
-| Δ3 | P0-4: the pilot's code source | `contents/TutorialFirstCommand.md`'s three blocks, extracted verbatim, **build against 10.8.2 and run** (probe 1). The page was replayed against 10.8.2 by bugfix 0004 (`7f9e083`) | **Changed shape.** The pilot's code is the **tutorial page's code**, not the sample's: it is the one already replayed against the released package, and the episode then teaches exactly what the docs teach |
+| Δ3 | P0-4: the pilot's code source | Episode 1 is now command **and** event **and** query (Δ8). No docs page or sample shows all three together. Probe 5 builds them in one app against Brighter 10.8.2 and **Darker 5.0.0** and runs them; probe 1 shows the tutorial's command code does the same | **Changed shape.** The pilot's code is **new**, in its own `code/`, seeded from probe 5 (Appendix A). Its command half matches `TutorialFirstCommand.md`, so the episode and the docs teach the same first step |
 | Δ4 | §3 order: outline → agreed → **slides → code** | A slide that shows code needs the code to be final first; otherwise AC5 fails on the deck the moment the code changes | **Changed shape.** The order is **outline → agreed → code → slides → clips → script and post → check**. AC3a (slides only after the outline is agreed) is unaffected |
 | Δ5 | P0-3 lists six commands; code has no command | Building, pinning, running and controlling the code is a step with its own refusals (§5.3) | **Grew.** A seventh command, **`/series:code`** (D3c) |
 | Δ6 | D7: `slides.pptx` drafted from the outline | A deck generated straight into `.pptx` cannot be diffed or reviewed, and regenerating it would overwrite Ian's edits (Q13) | **Grew.** A committed **`slides.md`** (the slide spec) is rendered to `slides.pptx` by a new **`tools/makedeck.py`** (D8a). `slides.md` is reviewable text; the `.pptx` is Ian's once edited |
+| Δ8 | §7.1's eleven candidates; P1-1 *"episodes 2–5, completing the tutorial ladder"*; P2-1/P2-2; Q4 *"two dedicated episodes late"* | **Ruled 2026-12-07, option A**: in-process (1–4), *Coming from MediatR* (5), messaging (6–11), *Coming from MassTransit or Wolverine* (12). Kafka is not in Ian's list | **Changed shape.** §4.1 carries the twelve. The approved words are left standing and mapped in §12; Kafka is DQ5 |
+| Δ9 | P0 starts once requirements and design are approved | Ian: *"I will complete the docs work, Darker and the Sweeper/Archiver changes, before tackling the plan, but that doesn't stop us mapping it out"* | **New dependency.** Implementation starts after Docs #222 and the Sweeper/Archiver docs work have closed, so episodes link to docs that describe Darker V5 and the current sweeper. Design, review and tasks proceed now |
 | Δ7 | AC6: AI-tell scan reports **0** hits | Ian's own corpus hits the candidate list at **0.0–0.6 per 1,000 words** (probe 2): *"it's worth noting"* ×2, *"empowering"* ×2, *"leverage"*. A 2,000-word script in his voice would be expected to carry about one | **Defect against approved text.** "0 hits" would make the pipeline rewrite genuine Ian. Recorded here, words left standing, a ruling proposed in §13 (DQ1) |
 
 **Carried forward and re-derived:** Brighter **10.8.2** (`grep -m1 'Paramore.Brighter"'
@@ -102,6 +108,21 @@ session scratchpad and are not committed; each probe is re-runnable from what is
   Tape rule: every path quoted, and relative to the episode directory (§4.6)
 - **Limit.** Monochrome: `bat` is not installed (`which bat` finds nothing). DQ3
 
+### Probe 5 — command, event and query together, on the released packages
+
+- **Method.** A `net9.0` console app with `Paramore.Brighter` and
+  `Paramore.Brighter.Extensions.DependencyInjection` 10.8.2, `Paramore.Darker` and
+  `Paramore.Darker.Extensions.DependencyInjection` 5.0.0, `Microsoft.Extensions.Hosting` 9.0.0. An
+  `AddGreeting` command whose handler stores the name and `Publish`es `GreetingAdded`; two event
+  handlers; a `GetGreetings` query through Darker. Source in Appendix A
+- **Output.** One `Send` prints `Logged: Ian`, `Welcome, Ian`, then the query's `Hello Ian`
+- **Control.** Remove `WelcomeGreetingAdded`: counts 1 / **0** / 1 — only that handler's line goes.
+  Restored: 1. So the run proves an event reaches *every* handler, which is the point episode 1 makes
+- **Found on the way.** The first attempt added no packages: in `zsh`, `set -- $pkg` does not split
+  an unquoted variable, so `dotnet add package` got one malformed argument, and a `grep` filter hid
+  the error. **`/series:code` checks the `.csproj` for every pin after adding them**, rather than
+  trusting the command's exit
+
 ### Measured later, and how
 
 **Ian's narration rate** is the one number the design cannot measure now. The pilot measures it:
@@ -128,10 +149,10 @@ series/
 ├── VoiceGuide.md                           D2  voice rules with citations, AI-tell list, wpm
 ├── voice/                                  D7a gitignored transcripts (Q14), local only
 └── episodes/
-    └── 01-first-command/                   D7  the pilot
+    └── 01-first-cqrs/                      D7  the pilot
         ├── brief.md                        the outline, with machine-read front matter
         ├── .outline-agreed                 Ian's agreement: date + sha256 of brief.md
-        ├── code/HelloWorld/                net9.0 console, PackageReference 10.8.2
+        ├── code/Greetings/                 net9.0 console; Brighter 10.8.2, Darker 5.0.0
         ├── slides.md                       slide spec — rendered by tools/makedeck.py
         ├── slides.pptx                     Ian's once edited (Q13)
         ├── .slides-generated               sha256 of the deck makedeck last wrote
@@ -167,24 +188,32 @@ goal, and what each points on to. **About 150 lines.**
 | `## Competitor Claims Register` | Every competitor fact any episode relies on: claim, source URL, checked-on date, version. Seeded with Δ1 and the requirements' §4 facts. A brief's claims table copies rows from here, so a fact is checked once and re-checked in one place |
 | `## Series Plan Rulings` | Episodes added, removed or reordered, with the ruling — AC1's *"or a recorded ruling removing it"* |
 
-**Seed content — §7.1 of the requirements, with `next` filled in:**
+**Seed content — option A, ruled 2026-12-07:**
 
-| # | Slug | Goal | Mode | Prereq | Next |
-|---|---|---|---|---|---|
-| 1 | first-command | 1 | Tutorial | — | 2, 3 |
-| 2 | pipeline | 1, 2 | Tutorial | 1 | 3, 6 |
-| 3 | first-message | 1 | Tutorial | 1 | 4, 5 |
-| 4 | outbox | 1, 2 | Tutorial | 3 | 5, 6 |
-| 5 | kafka | 2 | Tutorial | 3 | 7 |
-| 6 | inbox-and-failure | 2 | Explanation | 2, 4 | 7 |
-| 7 | reactor-proactor | 2 | Explanation | 3 | 9 |
-| 8 | darker | 2 | Tutorial | 1 | 9 — **blocked on Docs #222** |
-| 9 | observability | 2 | How-to | 3 | 10, 11 |
-| 10 | from-mediatr | 3 | How-to | 1, 2 | 1 |
-| 11 | from-masstransit-wolverine | 3 | How-to | 3, 4 | 3 |
+| # | Slug | Working title | Goal | Mode | Prereq | Next | Draws on |
+|---|---|---|---|---|---|---|---|
+| 1 | first-cqrs | First command, first query, first event: CQRS in 15 minutes | 1 | Tutorial | — | 2, 6 | `TutorialFirstCommand.md`, `DispatchingARequest.md`, `ImplementAQueryHandler.md`, `CQRSWithBrighterAndDarker.md` |
+| 2 | pipeline | The pipeline: resilience and validation, Brighter and Darker | 1, 2 | Tutorial | 1 | 3 | `BuildingAPipeline.md`, `PolicyRetryAndCircuitBreaker.md`, `RequestValidation.md`, `QueryPipelinePolicies.md`, `QueryObjectValidation.md` |
+| 3 | lifetime-efcore | Lifetime, scope and EF Core, with streaming queries | 2 | Tutorial | 1 | 4 | Darker's README § *Lifetime and scope rules*, `EFCoreQueryIntegration.md`, `DarkerConfigurationReference.md`. **Docs gap:** no Brighter page on handler lifetime and scope — `grep -rlE 'HandlerLifetime\|ServiceLifetime\.Scoped\|CreateScope' contents/` finds 8 pages, none about it |
+| 4 | agreement-dispatcher | The Agreement Dispatcher | 2 | Explanation | 1 | 5 | `AgreementDispatcher.md` |
+| 5 | from-mediatr | Coming from MediatR | 3 | How-to | — | 1, 6 | MediatR 15.0.0's own docs; the claims register |
+| 6 | sending | Sending a message | 1 | Tutorial | 1 | 7 | `TutorialFirstMessage.md` (sender), `ImplementingExternalBus.md`, `MessageMappers.md`, `Routing.md` |
+| 7 | receiving | Receiving a message: the Dispatcher, Reactor and Proactor | 1 | Tutorial | 6 | 8, 9 | `TutorialFirstMessage.md` (receiver), `ReactorAndProactor.md` |
+| 8 | failure | When handling fails: requeue with delay, reject, don't-ack | 2 | How-to | 7 | 9 | `HandlerFailure.md` |
+| 9 | outbox-inbox | Outbox and Inbox | 1, 2 | Tutorial | 7 | 10 | `TutorialDurableOutbox.md`, `OutboxPattern.md`, `BrighterInboxSupport.md` |
+| 10 | running-it | Running it: sweeper, archiver, health checks, deployment | 2 | How-to | 9 | 11 | `OutboxArchiver.md`, `SweeperCircuitBreaking.md`, `HealthChecks.md` — **after Ian's Sweeper/Archiver docs work.** **Docs gap:** no deployment page — `grep -rliE '^#+ .*deploy' contents/` finds 3 pages, none about deploying |
+| 11 | observability | Observability | 2 | How-to | 7 | 12 | `Telemetry.md`, `ConfiguringOpenTelemetry.md` |
+| 12 | from-masstransit-wolverine | Coming from MassTransit or Wolverine | 3 | How-to | — | 6, 9 | MassTransit 9.3.0's and WolverineFx 6.67.1's own docs; the claims register |
 
-Episodes 10 and 11 point *back* into the arc on purpose: a reader coming from another framework
-starts at their comparison episode and is sent to the tutorial episodes from there.
+The two comparison episodes have no prerequisite and point *into* the arcs: a reader coming from
+another framework starts at their comparison and is sent on from there. **Option A's trade**, ruled
+by Ian over separate MassTransit and Wolverine episodes: those two audiences share the messaging
+vocabulary episodes 6–11 build, so one comparison serves both without repeating itself, and episodes
+8 and 10 keep room to breathe.
+
+**The two docs gaps are recorded, not fixed here** (requirements §8). Episodes 3 and 10 are
+researched from source, and what they find goes to a docs bugfix — which is how this series feeds
+back into the docs it depends on.
 
 **Machine-read:** the episodes table, by `episodecheck --plan` (§6) — every row has goal, mode and
 at least one `next`. That the graph makes sense is AC1's reading, Ian's.
@@ -214,29 +243,31 @@ YAML front matter is what the tools read. The body is what Ian agrees.
 ```yaml
 ---
 episode: 1
-slug: first-command
-title: "Your first command"
+slug: first-cqrs
+title: "First command, first query, first event"
 goals: [1]
 mode: Tutorial
 prerequisites: []
-next: [2, 3]
+next: [2, 6]
 brighter: "10.8.2"
+darker: "5.0.0"
 code:
-  project: code/HelloWorld
-  derived_from: "contents/TutorialFirstCommand.md blocks 1-3"
-  run: "dotnet run --project code/HelloWorld"
-  expect: ["Hello Ian"]
-  control: {file: "code/HelloWorld/GreetingCommandHandler.cs",
-            find: 'Console.WriteLine($"Hello {greetingCommand.Name}");', replace: ""}
-claims:
-  - {claim: "MediatR is commercially licensed from v13", register: "mediatr-commercial"}
+  project: code/Greetings
+  derived_from: "probe 5 (design Appendix A); command half as contents/TutorialFirstCommand.md"
+  run: "dotnet run --project code/Greetings"
+  expect: ["Logged: Ian", "Welcome, Ian", "Hello Ian"]
+  control: {file: "code/Greetings/Greetings.cs",
+            find: 'Console.WriteLine($"Welcome, {@event.Name}");', replace: "",
+            vanishes: ["Welcome, Ian"]}
+claims: []
 ---
 ```
 
 Body sections: **Concepts** (the list AC10 reads against), **Slide Sequence** (one line per slide,
 marking which slides play a clip), **Demo Beats** (what each clip shows), **Competitor Aside**,
-**Where Next**. The `control` is executable: `/series:check` applies it to a temporary copy and
-expects every `expect` line to vanish — probe 1's control, written down so it runs every time.
+**Where Next**. The `control` is executable: `/series:check` applies it to a temporary copy and expects
+the `vanishes` lines to go **and every other `expect` line to stay** — probe 5's two-way control,
+written down so it runs every time. Without `vanishes`, every `expect` line must go.
 
 ### 4.4 `slides.md` — the slide spec
 
@@ -313,8 +344,8 @@ naming the next command.
 ### 6.1 `tools/episodecheck.py` — D8
 
 ```bash
-python3 tools/episodecheck.py series/episodes/01-first-command            # every check
-python3 tools/episodecheck.py series/episodes/01-first-command --runtime  # one
+python3 tools/episodecheck.py series/episodes/01-first-cqrs            # every check
+python3 tools/episodecheck.py series/episodes/01-first-cqrs --runtime  # one
 python3 tools/episodecheck.py --plan                                      # SeriesPlan.md only
 ```
 
@@ -327,19 +358,19 @@ Exit 1 on any error, 0 clean, **2 when nothing was checked** (no episode, no `ff
 | `--plan` | AC1 (columns) | `SeriesPlan.md` | a row lacks goal, mode or `next` |
 | `--runtime` | AC4 | `script.md`, `durations.tsv`, `wpm` | Σ max(words ÷ wpm, clip) > 900 s; a beat names an unknown slide or clip; a clip is stale. Prints the wpm and whether it is *assumed* or *measured* |
 | `--fences` | AC5, AC5b | C# fences in `post.md`, `script.md`, `slides.md`; `code:*` and monospace text frames in `slides.pptx`; `Type` lines and `cat` targets in tapes | a block's lines are not a contiguous run of lines in some file under `code/`, after normalising `\x0b` and trailing whitespace. Curled quotes in a code frame are their own error |
-| `--run` | AC5, AC5a | `code` in front matter | build fails; any `expect` line is absent; **the control leaves any `expect` line present** |
+| `--run` | AC5, AC5a | `code` in front matter | build fails; any `expect` line is absent; **under the control, a `vanishes` line survives or another `expect` line goes** |
 | `--voice` | AC6 | `post.md`, `script.md` narration; the `ai-tells` block | per DQ1. Every hit is printed, always, with its line |
 | `--claims` | AC7 (presence) | `claims`; the register | a claim has no register row, or its row lacks source, date or version |
 | `--next` | AC9 | `post.md` `## Where Next` | no link that is a GitBook URL `urlmap` knows, or a published episode URL from the plan; any `/contents/` link |
 
 **Red-proofs, one per check**, each a two-way control the tasks phase builds: a fixture episode that
 passes, and for each check a copy with one planted defect that it must report. The `--fences`
-control is probe 3's one-character change; `--run`'s is probe 1's removed `WriteLine`; `--voice`'s
+control is probe 3's one-character change; `--run`'s is probe 5's removed event handler; `--voice`'s
 is probe 2's control text.
 
 ### 6.2 `tools/makedeck.py` — D8a
 
-`python3 tools/makedeck.py series/episodes/01-first-command` → `slides.pptx`. 16:9, a plain theme,
+`python3 tools/makedeck.py series/episodes/01-first-cqrs` → `slides.pptx`. 16:9, a plain theme,
 titles from `## [S<n>]`, bullets, code in Menlo one paragraph per line (probe 3's verbatim form) in
 shapes named `code:<n>`, and a placeholder with the clip's name on clip slides, for Ian to swap for
 the video. Writes `.slides-generated`. Deterministic: the same `slides.md` gives the same text, so a
@@ -347,45 +378,48 @@ re-render can be compared.
 
 ---
 
-## 7. The pilot — episode 1, *Your first command*
+## 7. The pilot — episode 1, *First command, first query, first event*
 
 Not the outline — `/series:brief` writes that and Ian agrees it. This is enough for the tasks
 phase to size it, and for the review to object to the shape now rather than later.
 
-- **Mode** Tutorial · **Goal** 1 · **Next** 2 (the pipeline), 3 (your first message)
-- **Code** `TutorialFirstCommand.md` blocks 1–3, as probe 1 built them; expect `Hello Ian`
-- **Concepts**: a command is an instruction (`BasicConcepts.md`); a handler does the work; the
-  command processor finds the handler; the pipeline wraps it — and `[RequestLogging]` is there to
-  show it, which is why the run's log lines are worth having on screen; `Send` versus `Publish`,
-  named and deferred to episode 3
+- **Mode** Tutorial · **Goal** 1 · **Next** 2 (the pipeline), 6 (sending a message)
+- **Code** new, seeded from probe 5 (Appendix A); expect `Logged: Ian`, `Welcome, Ian`,
+  `Hello Ian`; control: remove one event handler, and its line goes
+- **Concepts**: a command is an instruction with exactly one handler; an event is a fact with any
+  number of handlers, zero included; a query asks and changes nothing, and Darker answers it; the
+  command processor and query processor find the handlers; that split *is* CQRS, at its smallest
+  (`BasicConcepts.md`, `CQRSWithBrighterAndDarker.md`)
 - **Shape against Q5** — code inside three minutes:
 
   | Time | Beat |
   |---|---|
-  | 0:00–1:00 | What Brighter is for, in one problem |
-  | 1:00–3:00 | **C1**: the command and handler on screen, then run — `Hello Ian` |
-  | 3:00–8:00 | What just happened: command, handler, processor, the pipeline in the log lines |
-  | 8:00–10:00 | The wiring: `AddBrighter().AutoFromAssemblies()` |
-  | 10:00–12:00 | *"If you're coming from MediatR"* — the aside |
-  | 12:00–13:30 | Where next |
+  | 0:00–1:00 | One problem: code that changes things and code that asks questions, tangled together |
+  | 1:00–3:30 | **C1**: a command and its handler, run — the name is stored |
+  | 3:30–6:30 | **C2**: an event, two handlers, both fire; then remove one — the control, shown on screen |
+  | 6:30–9:00 | **C3**: a query through Darker — `Hello Ian` |
+  | 9:00–11:30 | Why separate them: Command Query Separation, and where it leads |
+  | 11:30–12:45 | The wiring: `AddBrighter().AutoFromAssemblies()`, `AddDarker().AddHandlersFromAssemblies(…)` |
+  | 12:45–13:30 | One line for MediatR users — *"episode 5 is for you"* — and where next |
 
-  ≈ 13:30 of narration at 140 wpm ≈ **1,900 words**, leaving 1:30 of margin
-- **The aside**, kept fair: MediatR's `IRequest`/`IRequestHandler` and `Send` map closely onto
-  Brighter's `Command`/`RequestHandler<T>` and `Send`; Brighter's pipeline is attributes on the
-  handler where MediatR's is registered `IPipelineBehavior`s; MediatR is commercially licensed from
-  v13 with a free Community edition. **Every MediatR API named is verified against MediatR 15.0.0
-  before the outline is agreed** — the design names the mapping, the brief proves it. It exercises
-  the claims register once, which is what Q8 asks of the pilot
+  ≈ 13:30 at 140 wpm ≈ **1,900 words**, with 1:30 of margin; three clips of roughly probe 4's
+  14 s each, talked over
 - **Two routes (Q2)**: route A, `/series:script` drafts and Ian edits; route B, Ian rambles through
   the agreed outline, the ramble is transcribed (DQ2), and `/series:script --from-ramble` tidies it.
   Compared by the number of edits Ian then makes, recorded in `VoiceGuide.md`
 
 ### 7.1 The API this episode prints — verified
 
-Probe 1 compiled every one of these against the **released** 10.8.2 packages, which is stronger
-than a source grep: `Command`, `Id.Random()`, `RequestHandler<T>`, `Handle`, `RequestLogging`,
-`HandlerTiming.Before`, `AddBrighter()`, `AutoFromAssemblies()`, `IAmACommandProcessor`, `Send`.
-**All live.** `Publish` is named but not shown:
+Probes 1 and 5 compiled and ran every one of these against the **released** packages, which is
+stronger than a source grep. **All live.**
+
+- **Brighter 10.8.2**: `Command`, `Event`, `Id.Random()`, `RequestHandler<T>`, `Handle`, `Send`,
+  `Publish`, `IAmACommandProcessor`, `AddBrighter()`, `AutoFromAssemblies()`, `RequestLogging`,
+  `HandlerTiming.Before`
+- **Darker 5.0.0**: `IQuery<TResult>`, `QueryHandler<TQuery, TResult>`, `Execute`, `IQueryProcessor`,
+  `AddDarker()`, `AddHandlersFromAssemblies(…)`
+
+For the reader who greps rather than builds:
 
 ```bash
 git -C ../Brighter grep -n 'void Publish<TRequest>' -- src/Paramore.Brighter/IAmACommandProcessor.cs
@@ -396,11 +430,19 @@ The implementation names its type parameter `T`, not `TRequest`
 (`CommandProcessor.cs:474`). A grep for the interface's spelling against the implementation finds
 nothing, and that zero is about the pattern, not the API.
 
----
+**Episode 3's streaming API, verified now so the plan does not promise a feature that is missing:**
+`IAsyncEnumerable<TResult> ExecuteStream<TResult>(IStreamQuery<TResult> …)`
+(`git -C ../Darker grep -n ExecuteStream -- src/Paramore.Darker/IQueryProcessor.cs` → line 17) and
+`IStreamQueryHandler<in TQuery, TResult>` (`src/Paramore.Darker/IStreamQueryHandler.cs:9`). Read from
+the local `../Darker` clone at `1cfe835` (2026-12-06), not compiled against 5.0.0. Episode 3's
+`/series:code` compiles it.
 
 ## 8. Phases
 
 The tasks phase owns the detail; this is the shape it should take, **one PR per phase**.
+
+**Phase 0 is a gate, not work (Δ9):** implementation starts when Docs #222 (Darker V5) and Ian's
+Sweeper/Archiver docs work have merged. The tasks phase can be written and approved before then.
 
 | Phase | Delivers | Ends with |
 |---|---|---|
@@ -412,7 +454,7 @@ The tasks phase owns the detail; this is the shape it should take, **one PR per 
 | 6 | Ian edits, reads, records; the measured wpm and his edits go into `VoiceGuide.md`; commands revised from the friction ledger | AC8, AC11 |
 | 7 | Acceptance walk | `.accepted` |
 
-Episodes 2–5 (P1) and 6–11 (P2) run through the commands after phase 7, without a spec each (Q8).
+Episodes 2–12 run through the commands after phase 7, without a spec each (Q8). §12 maps them onto the requirements' P1 and P2.
 
 ---
 
@@ -455,6 +497,8 @@ A category error for a process spec. `series/` is not published by GitBook, and 
 | # | Approved text | Measured | Status |
 |---|---|---|---|
 | D-AC6 | AC6: *"AI-tell scan reports **0** hits on post and script"* | Ian's own text: 0.0–0.6 hits / 1k (probe 2) | Words left standing; DQ1 proposes the ruling |
+| D-SCOPE | P1-1 *"Episodes 2–5, completing the tutorial ladder"*; P2-1 *"Deeper episodes for goal 2 (§7.1, 6–9)"*; P2-2 *"Dedicated comparison episodes (§7.1, 10–11)"* | Ruled 2026-12-07, option A (Δ8) | Words left standing. **Mapping:** P1-1 → episodes 2–5 of §4.1 (the in-process arc and *Coming from MediatR*); P2-1 → episodes 6–11; P2-2 → episode 12. AC1 reads §4.1's twelve, not §7.1's eleven |
+| D-Q4 | Q4 ruling: *"asides early, two dedicated episodes late"* | Ruled 2026-12-07: the MediatR comparison is episode **5**, mid-series; one comparison for MassTransit and Wolverine at 12 | Superseded by the later ruling. Asides survive as one-line pointers to the comparison episode (DQ4) |
 
 ## 13. Design questions
 
@@ -470,10 +514,15 @@ A category error for a process spec. `series/` is not published by GitBook, and 
 3. **DQ3 — colour in clips.** *Recommendation:* `brew install bat` for syntax-highlighted `cat`
    output. Probe 4 shows monochrome is legible; colour is easier to follow. Cheap, and optional:
    tapes fall back to `cat` when `bat` is absent, so a clip regenerates either way
-4. **DQ4 — the MediatR aside in the pilot.** *Recommendation:* keep it (§7). It is the only way the
-   claims machinery gets tested before episodes 2–4 need it, and it serves goal 3 from episode 1.
-   The risk is spending two of fifteen minutes of a newcomer's first episode on a framework they may
-   not use; the aside is cut first if the script runs long
+4. **DQ4 — the MediatR aside in the pilot.** *Resolved by the restructure:* episode 5 is the MediatR
+   episode, so episode 1 carries one sentence pointing to it, not an aside. The claims machinery is
+   first exercised in episode 5; `--claims` is still red-proofed in phase 2 with a fixture, so it is
+   tested before it is needed
+5. **DQ5 — Kafka.** Ian's list does not include it, and the old plan had a Kafka episode built on
+   `TutorialStreamingWithKafka.md` and its compiled sample. *Recommendation:* episode 6 names the
+   transport choice and uses RabbitMQ, as the tutorial does; Kafka becomes a **13th, optional**
+   episode outside the twelve, cheap to make because the tutorial rung and its sample exist. Depends
+   on whether Ian wants the series to stop at twelve
 
 ## 14. Friction ledger — added at design
 
@@ -481,3 +530,84 @@ A category error for a process spec. `series/` is not published by GitBook, and 
   stdout silently deletes code (probe 1)
 - VHS's tape parser rejects an unquoted absolute path with a misleading error, `Invalid command`
   (probe 4)
+
+- `zsh` does not word-split an unquoted variable, so a loop of `set -- $pkg` lines added no packages,
+  and a `grep` filter hid the failure (probe 5)
+
+## Appendix A — probe 5's source, the seed for episode 1's `code/`
+
+Not yet the episode's code: `/series:code` writes that from the agreed outline. Kept so that probe 5
+is re-runnable, and so the outline can be argued against something that runs.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Paramore.Brighter;
+using Paramore.Darker;
+
+namespace Greetings;
+
+public sealed class GreetingStore { public List<string> Names { get; } = new(); }
+
+public sealed class AddGreeting(string name) : Command(Id.Random()) { public string Name { get; } = name; }
+public sealed class GreetingAdded(string name) : Event(Id.Random()) { public string Name { get; } = name; }
+public sealed class GetGreetings : IQuery<IReadOnlyList<string>> { }
+
+public sealed class AddGreetingHandler(GreetingStore store, IAmACommandProcessor commandProcessor) : RequestHandler<AddGreeting>
+{
+    public override AddGreeting Handle(AddGreeting command)
+    {
+        store.Names.Add(command.Name);
+        commandProcessor.Publish(new GreetingAdded(command.Name));
+        return base.Handle(command);
+    }
+}
+
+public sealed class LogGreetingAdded : RequestHandler<GreetingAdded>
+{
+    public override GreetingAdded Handle(GreetingAdded @event)
+    {
+        Console.WriteLine($"Logged: {@event.Name}");
+        return base.Handle(@event);
+    }
+}
+
+public sealed class WelcomeGreetingAdded : RequestHandler<GreetingAdded>
+{
+    public override GreetingAdded Handle(GreetingAdded @event)
+    {
+        Console.WriteLine($"Welcome, {@event.Name}");
+        return base.Handle(@event);
+    }
+}
+
+public sealed class GetGreetingsHandler(GreetingStore store) : QueryHandler<GetGreetings, IReadOnlyList<string>>
+{
+    public override IReadOnlyList<string> Execute(GetGreetings query) => store.Names.Select(n => $"Hello {n}").ToList();
+}
+```
+
+```csharp
+using System;
+using Greetings;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Paramore.Brighter;
+using Paramore.Brighter.Extensions.DependencyInjection;
+using Paramore.Darker;
+using Paramore.Darker.Extensions.DependencyInjection;
+
+var builder = Host.CreateApplicationBuilder();
+builder.Services.AddSingleton<GreetingStore>();
+builder.Services.AddBrighter().AutoFromAssemblies();
+builder.Services.AddDarker().AddHandlersFromAssemblies(typeof(GetGreetingsHandler).Assembly);
+var host = builder.Build();
+
+var commandProcessor = host.Services.GetRequiredService<IAmACommandProcessor>();
+var queryProcessor = host.Services.GetRequiredService<IQueryProcessor>();
+
+commandProcessor.Send(new AddGreeting("Ian"));
+foreach (var greeting in queryProcessor.Execute(new GetGreetings()))
+    Console.WriteLine(greeting);
+```
