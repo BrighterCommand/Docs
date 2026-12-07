@@ -1,7 +1,7 @@
 # Spec 019: Tooling Friction — Design
 
 **Created:** 2026-12-01
-**Status:** Design Phase — awaiting `/spec:review`
+**Status:** **APPROVED 2026-12-07** — `.design-approved`
 
 > Every figure carries the command that produced it, measured 2026-12-01 against Docs `master`
 > `2735b4d` (which contains bugfix 0004), Brighter `10.8.2`, Darker `4.1.1`. Gate figures are
@@ -34,7 +34,8 @@ Re-derived at `2735b4d`. Each row is *said → measured*, with the command.
 | D6 | Ledger 92: *"will cause runtime errors"* is vague | Run (§ *Experiment D*): every mix throws `ConfigurationException`, **at first dispatch**, not at startup | P1-6 becomes a one-sentence rewording with a measured subject |
 | D7 | P0-2 removes `Logging.md` #5 from 018's *Blocks that stay FAILED* | That list is in `spec/018-compile_residual/tasks.md`, a **closed** spec | Not edited. Recorded here and in 019's ledger as *said FAILED; measured BUILT*. **Needs a ruling** (§ *Questions for the design review*) |
 | D8 | AC1: *"`--plant` prints one more OK line than the 5"* | The design adds **two** plants for #211 (the case and its control) and **two** for fences: 5 → **9** | AC1's words are satisfied, strictly exceeded. **Needs a ruling** |
-| D9 | Open question 6: literal or derived plant count | `tools/README.md:241` is prose, not machine-readable (`sed -n 241p tools/README.md`) | A literal `EXPECTED_PLANTS`, beside the table. § *Phase 1* |
+| D9 | Open question 6: literal or derived plant count | `tools/README.md:248` is a command line with a trailing comment, not machine-readable (`sed -n 248p tools/README.md`) | A literal `EXPECTED_PLANTS`, beside the table. § *Phase 1* |
+| D10 | P1-7 and AC10: `--explain` prints the second compile | `--explain` exists (`tools/blockcheck.py:48`) and prints only the first compile's errors | `--explain` is extended; no new flag. Phase 3 cites `--explain` |
 
 ## Experiments
 
@@ -178,7 +179,7 @@ No page is created, so no page type is declared. Each phase is one pull request.
 |---|---|
 | `tools/pagelint.py` | **`SYNC_ONLY`** beside `PAIRED`, with the Experiment-B recipe in its comment, including its limit. `ATTR_KIND_RE` and `scan()` take both tuples; for a `SYNC_ONLY` name the only wrong position is above `HandleAsync`, and the message says *"`[TimeoutPolicy]` has no async form; use `[UseResiliencePipelineAsync]`"* rather than *"use `[TimeoutPolicyAsync]`"*, which does not exist. **Rule 9, `INDENTED FENCE`**: an error for a prose line matching `^( {4,}\|\t)(`{3,}\|~{3,})`. **`PLANTS`** becomes a module-level tuple with **`EXPECTED_PLANTS`** beside it; `plant()` returns 1, printing both numbers, when they differ |
 | `CLAUDE.md` | § *Handler attributes match their handler*: names `SYNC_ONLY`. § *Heading qualification* is untouched. The § *The ledger* table gains the two rows below and *Fenced blocks* text gains the sentence that a fence needs at most three spaces of indent. Cited, not restated, by `tools/README.md` |
-| `tools/README.md` | Row 1 → **170** (D2). Line 241's *"five in-memory plants"* → the real count, and *"rule 8's"* → *"rules 8's and 9's"*. A paragraph in the same form as the existing *"Rows … moved at …"* ones |
+| `tools/README.md` | Row 1 → **170** (D2). Line 248's *"five in-memory plants"* → the real count, and *"rule 8's"* → *"rules 8's and 9's"*. A paragraph in the same form as the existing *"Rows … moved at …"* ones |
 
 The two new ledger rows:
 
@@ -207,11 +208,11 @@ The two new ledger rows:
 | `pagelint --plant` | 5 of 5 → **9 of 9** | four plants added |
 | `blockcheck`, `symbolcheck`, `versioncheck`, `optioncheck`, shape, redirects, `--verify` | **none** | no page, no pin, no `SUMMARY.md` change |
 
-### Phase 2 — `blockcheck`: #212, and `--classify`'s second compile
+### Phase 2 — `blockcheck`: #212, and `--explain`'s second compile
 
 | File | Change |
 |---|---|
-| `tools/blockcheck.py` | `analyzer_list(pin)` builds the list from that pin's `obj/project.assets.json` with `select.py`'s rule (highest `roslynX.Y` not above 4.11, else `dotnet/cs`), drops names in **`OPT_IN_GENERATORS = ('Microsoft.Extensions.Configuration.Binder',)`**, and writes `analyzers.txt` into the pin's staged directory. The recipe that re-derives the opt-in list goes in the comment. If a package's folder is missing the run is *nothing was checked*, exit 2, not a silent no-generator run. `--classify --diagnostics <id>…` prints the second compile's rows for the ids named: `id<TAB>code<TAB>line:col<TAB>message` |
+| `tools/blockcheck.py` | `analyzer_list(pin)` builds the list from that pin's `obj/project.assets.json` with `select.py`'s rule (highest `roslynX.Y` not above 4.11, else `dotnet/cs`), drops names in **`OPT_IN_GENERATORS = ('Microsoft.Extensions.Configuration.Binder',)`**, and writes `analyzers.txt` into the pin's staged directory. The recipe that re-derives the opt-in list goes in the comment. If a package's folder is missing the run is *nothing was checked*, exit 2, not a silent no-generator run. `--explain <id>…` prints, after the first compile's errors, the second compile's rows (the `using`s supplied) for the ids named: `id<TAB>code<TAB>line:col<TAB>message` |
 | `tools/blockcheck/Program.cs` | Reads `<blocksDir>/analyzers.txt` when present; loads each generator once; runs `CSharpGeneratorDriver` **on each block's own compilation**; verdicts and `--explain` read the post-generator compilation. A generator that throws is printed and the block's verdict stands. The header's one-compilation-per-block rule is kept and cited |
 | `tools/blockcheck/baseline.tsv` | `contents/Logging.md	5	LoggingContext.cs	<commit>` |
 | `tools/README.md` | Row 9 → 997 / **893** / 75 / 29; a paragraph on what the analyzers do and the opt-in |
@@ -241,7 +242,7 @@ alongside it is still FAILED, so the generator cannot rescue an unrelated error.
 Verify the placement against `grep -n -i 'obligation' .claude/commands/spec/tasks.md` (`:40`) and
 `implement.md:15`. `CLAUDE.md` is **not** edited in this phase, so the *citation rule runs one way*
 check is *no change to look for*; Phase 1 and 2 edit it, and each greps `.claude/` for what it changed
-(`grep -rn 'ATTRIBUTE KIND\|plant\|--classify' .claude/`).
+(`grep -rn 'ATTRIBUTE KIND\|plant\|--explain' .claude/`).
 
 **Gates this phase moves.** `pagelint` **0 / 89** (the edited page keeps every banner and heading rule;
 the opening sentence is not touched); `linkcheck` **170**; `blockcheck` **997 / 893 / 75 / 29**
@@ -256,14 +257,14 @@ re-runs all nine gates, writes the friction and defect ledgers, and records D7 a
 ## Phases and pull requests
 
 ```text
-Phase 1  pagelint                     closes #211            1 PR   moves: plant count, README rows 1 and 241
+Phase 1  pagelint                     closes #211            1 PR   moves: plant count, README row 1 and line 248
 Phase 2  blockcheck                   closes #212            1 PR   moves: baseline 892 → 893, row 9
 Phase 3  readings + one sentence      ledger 86, 92, 94      1 PR   moves: none
 Phase 4  acceptance                                          1 PR   moves: none
 ```
 
 Phases 1 and 2 are independent and can be written in either order. Phase 3 follows phase 2, because it
-cites `--classify --diagnostics`.
+cites `--explain`.
 
 ## Questions for the design review
 
@@ -281,7 +282,7 @@ cites `--classify --diagnostics`.
 5. **Open question 1 of the requirements** (one spec or two) stays **one spec**: the four phases are
    independent PRs, and nothing in the experiments argued for a split.
 
-Requirements questions 4, 5 and 7 are closed as written; 2 and 6 are answered above (D3, D9).
+Requirements questions 4, 5 and 7 are closed as written; 2 and 6 are answered above (D3, D9) and the rulings below.
 
 ## Quality checklist
 
@@ -291,5 +292,5 @@ Requirements questions 4, 5 and 7 are closed as written; 2 and 6 are answered ab
 - [x] Gate movement predicted per phase, including *none*
 - [x] A re-verification table of *said → measured*, with the effect on the design
 - [x] Controls are two-way: a present case and an absent one for Experiments A, B, C and D
-- [ ] **Not measured:** the exact wording of the `--classify --diagnostics` output beyond reusing
+- [ ] **Not measured:** the exact wording of the second-compile section of `--explain` beyond reusing
   `second.py`'s four columns; AC10 compares it to that script's output at implementation
