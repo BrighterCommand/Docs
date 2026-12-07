@@ -1,14 +1,13 @@
 # Spec 019: Teaching Brighter — Blog and Video Series — Design
 
 **Created:** 2026-12-07
-**Status:** Draft — awaiting `/spec:review`. **Series restructured 2026-12-07 (Ian, option A):**
-an in-process arc, a MediatR comparison, a messaging arc, and a MassTransit/Wolverine comparison —
-thirteen episodes (§4.1), Kafka at 7 as the stream to RabbitMQ's queue. **Execution waits** for Ian's docs work — Darker V5 (Docs #222) and the
-Sweeper/Archiver changes — and the mapping does not (§8)
+**Status:** In review — `/spec:review` 2026-12-07; findings in §15. Thirteen episodes in two arcs,
+each followed by a comparison (§4.1). Implementation waits for Ian's docs work, Darker V5 (Docs #222)
+and the Sweeper/Archiver changes; design, review and tasks do not (§8)
 
-> Derived on **2026-12-07** on branch `spec/019-teaching-brighter-series` at **`5d45b67`**
-> (Docs `master` at `9c23145`), `../Brighter` at `db2f5abf6`. Every figure carries the command
-> that produced it; the four probes in §2 carry their method, controls and output.
+> Derived on **2026-12-07** on branch `spec/019-teaching-brighter-series` (from Docs `master` at
+> `9c23145`), `../Brighter` at `db2f5abf6`, `../Darker` at `1cfe835`. Every figure carries the
+> command that produced it; the six probes in §2 carry their method, controls and output.
 
 **Subject: process** (requirements, subject line). What that makes N/A here:
 
@@ -37,9 +36,9 @@ and one new dependency.
 | Δ4 | §3 order: outline → agreed → **slides → code** | A slide that shows code needs the code to be final first; otherwise AC5 fails on the deck the moment the code changes | **Changed shape.** The order is **outline → agreed → code → slides → clips → script and post → check**. AC3a (slides only after the outline is agreed) is unaffected |
 | Δ5 | P0-3 lists six commands; code has no command | Building, pinning, running and controlling the code is a step with its own refusals (§5.3) | **Grew.** A seventh command, **`/series:code`** (D3c) |
 | Δ6 | D7: `slides.pptx` drafted from the outline | A deck generated straight into `.pptx` cannot be diffed or reviewed, and regenerating it would overwrite Ian's edits (Q13) | **Grew.** A committed **`slides.md`** (the slide spec) is rendered to `slides.pptx` by a new **`tools/makedeck.py`** (D8a). `slides.md` is reviewable text; the `.pptx` is Ian's once edited |
-| Δ8 | §7.1's eleven candidates; P1-1 *"episodes 2–5, completing the tutorial ladder"*; P2-1/P2-2; Q4 *"two dedicated episodes late"* | **Ruled 2026-12-07, option A**: in-process (1–4), *Coming from MediatR* (5), messaging (6–11), *Coming from MassTransit or Wolverine* (13). Then, the same day: *"Let's make Kafka 7. We can focus on RMQ as an example of a queue and Kafka as an example of a stream"* | **Changed shape.** §4.1 carries the thirteen. The approved words are left standing and mapped in §12 |
-| Δ9 | P0 starts once requirements and design are approved | Ian: *"I will complete the docs work, Darker and the Sweeper/Archiver changes, before tackling the plan, but that doesn't stop us mapping it out"* | **New dependency.** Implementation starts after Docs #222 and the Sweeper/Archiver docs work have closed, so episodes link to docs that describe Darker V5 and the current sweeper. Design, review and tasks proceed now |
 | Δ7 | AC6: AI-tell scan reports **0** hits | Ian's own corpus hits the candidate list at **0.0–0.6 per 1,000 words** (probe 2): *"it's worth noting"* ×2, *"empowering"* ×2, *"leverage"*. A 2,000-word script in his voice would be expected to carry about one | **Defect against approved text.** "0 hits" would make the pipeline rewrite genuine Ian. Recorded here, words left standing, a ruling proposed in §13 (DQ1) |
+| Δ8 | §7.1's eleven candidates; P1-1 *"episodes 2–5, completing the tutorial ladder"*; P2-1/P2-2; Q4 *"two dedicated episodes late"* | **Ruled 2026-12-07**: in-process (1–4), *Coming from MediatR* (5), messaging (6–12) with Kafka at 7 — *"RMQ as an example of a queue and Kafka as an example of a stream"* — and *Coming from MassTransit or Wolverine* (13) | **Changed shape.** §4.1 carries the thirteen. The approved words are left standing and mapped in §12 |
+| Δ9 | P0 starts once requirements and design are approved | Ian: *"I will complete the docs work, Darker and the Sweeper/Archiver changes, before tackling the plan, but that doesn't stop us mapping it out"* | **New dependency.** Implementation starts after Docs #222 and the Sweeper/Archiver docs work have closed, so episodes link to docs that describe Darker V5 and the current sweeper. Design, review and tasks proceed now |
 
 **Carried forward and re-derived:** Brighter **10.8.2** (`grep -m1 'Paramore.Brighter"'
 tools/blockcheck/refs/refs.csproj`); `TutorialFirstCommand.md` **3** C# blocks
@@ -52,7 +51,7 @@ API reports `total_posts: 5`, which closes the requirements' *"treat 5 as a floo
 
 ## 2. Probes — run before approval
 
-Four numbers the design rests on, each measured with a two-way control. Scratch files lived in the
+Six facts the design rests on, each measured with a two-way control. Scratch files lived in the
 session scratchpad and are not committed; each probe is re-runnable from what is written here.
 
 ### Probe 1 — the pilot's code builds against the released packages and runs
@@ -123,6 +122,17 @@ session scratchpad and are not committed; each probe is re-runnable from what is
   the error. **`/series:code` checks the `.csproj` for every pin after adding them**, rather than
   trusting the command's exit
 
+### Probe 6 — episode 3's streaming API is in the released Darker 5.0.0
+
+- **Method.** In probe 5's project, a `StreamGreetings : IStreamQuery<string>`, a handler implementing
+  `IStreamQueryHandler<StreamGreetings, string>` whose `ExecuteAsync` yields
+  `IAsyncEnumerable<string>`, and a call to `IQueryProcessor.ExecuteStream(…)`; `dotnet build`
+- **Output.** `Build succeeded` against `Paramore.Darker` 5.0.0 from NuGet
+- **Control.** The call misspelt `ExecuteStreamX`: the build fails with `CS1061`
+- **Found on the way.** The 5.0.0 package ships no XML documentation, so a `grep` of its docs for
+  the API returns **0** whether the API exists or not. Compiling is the instrument; the docs grep is
+  not one
+
 ### Measured later, and how
 
 **Ian's narration rate** is the one number the design cannot measure now. The pilot measures it:
@@ -135,7 +145,7 @@ assumed 140 in `VoiceGuide.md`'s `wpm` marker (§4.2), and AC4 is re-run against
 
 ```text
 .gitignore                                  + series/episodes/*/clips/*.mp4
-                                            + series/episodes/*/ramble.*     (DQ2)
+                                            + series/episodes/*/ramble.*     (DQ2; never .md)
 .claude/commands/series/
 ├── brief.md        /series:brief  <ep>     episode line → brief.md (the outline)
 ├── code.md         /series:code   <ep>     agreed outline → code/, built, run, controlled
@@ -357,14 +367,14 @@ python3 tools/episodecheck.py series/episodes/01-first-cqrs --runtime  # one
 python3 tools/episodecheck.py --plan                                      # SeriesPlan.md only
 ```
 
-Exit 1 on any error, 0 clean, **2 when nothing was checked** (no episode, no `ffprobe`, no
-`dotnet`, an unreadable deck) — `tools/README.md`'s contract, so exit 2 is never read as a pass.
+Exit 1 on any error, 0 clean, **2 when nothing was checked** (no episode, no `dotnet` for `--run`,
+an unreadable deck) — `tools/README.md`'s contract, so exit 2 is never read as a pass.
 
 | Check | AC | Reads | Fails when |
 |---|---|---|---|
 | `--brief` | — | front matter | a required field is missing; the agreement hash mismatches |
 | `--plan` | AC1 (columns) | `SeriesPlan.md` | a row lacks goal, mode or `next` |
-| `--runtime` | AC4 | `script.md`, `durations.tsv`, `wpm` | Σ max(words ÷ wpm, clip) > 900 s; a beat names an unknown slide or clip; a clip is stale. Prints the wpm and whether it is *assumed* or *measured* |
+| `--runtime` | AC4 | `script.md`, `durations.tsv`, `wpm`; an MP4 where present | Σ max(words ÷ wpm, clip) > 900 s; a beat names an unknown slide or clip; a tape's hash differs from its row (stale); a present MP4's `ffprobe` length differs from its row. Clip lengths come from `durations.tsv`, so a fresh clone without MP4s is still checked. Prints the wpm and whether it is *assumed* or *measured* |
 | `--fences` | AC5, AC5b | C# fences in `post.md`, `script.md`, `slides.md`; `code:*` and monospace text frames in `slides.pptx`; `Type` lines and `cat` targets in tapes | a block's lines are not a contiguous run of lines in some file under `code/`, after normalising `\x0b` and trailing whitespace. Curled quotes in a code frame are their own error |
 | `--run` | AC5, AC5a | `code` in front matter | build fails; any `expect` line is absent; **under the control, a `vanishes` line survives or another `expect` line goes** |
 | `--voice` | AC6 | `post.md`, `script.md` narration; the `ai-tells` block | per DQ1. Every hit is printed, always, with its line |
@@ -391,7 +401,7 @@ re-render can be compared.
 Not the outline — `/series:brief` writes that and Ian agrees it. This is enough for the tasks
 phase to size it, and for the review to object to the shape now rather than later.
 
-- **Mode** Tutorial · **Goal** 1 · **Next** 2 (the pipeline), 6 (sending a message)
+- **Mode** Tutorial · **Goal** 1 · **Next** 2 (the pipeline), 6 (your first message)
 - **Code** new, seeded from probe 5 (Appendix A); expect `Logged: Ian`, `Welcome, Ian`,
   `Hello Ian`; control: remove one event handler, and its line goes
 - **Concepts**: a command is an instruction with exactly one handler; an event is a fact with any
@@ -438,12 +448,11 @@ The implementation names its type parameter `T`, not `TRequest`
 (`CommandProcessor.cs:474`). A grep for the interface's spelling against the implementation finds
 nothing, and that zero is about the pattern, not the API.
 
-**Episode 3's streaming API, verified now so the plan does not promise a feature that is missing:**
+**Episode 3's streaming API, verified now so the plan does not promise a missing feature:**
 `IAsyncEnumerable<TResult> ExecuteStream<TResult>(IStreamQuery<TResult> …)`
 (`git -C ../Darker grep -n ExecuteStream -- src/Paramore.Darker/IQueryProcessor.cs` → line 17) and
-`IStreamQueryHandler<in TQuery, TResult>` (`src/Paramore.Darker/IStreamQueryHandler.cs:9`). Read from
-the local `../Darker` clone at `1cfe835` (2026-12-06), not compiled against 5.0.0. Episode 3's
-`/series:code` compiles it.
+`IStreamQueryHandler<in TQuery, TResult>` (`src/Paramore.Darker/IStreamQueryHandler.cs:9`), both
+**compiled against the released 5.0.0** by probe 6.
 
 ## 8. Phases
 
@@ -472,7 +481,7 @@ Episodes 2–13 run through the commands after phase 7, without a spec each (Q8)
 
 | Gate | Walks | Movement | Cause |
 |---|---|---|---|
-| `linkcheck` | every `.md` except under `.git`, `.github`, `.claude`, `.repomix`, `spec`, `node_modules` (`tools/linkcheck.py:52,108-113`) | **+1 per `.md` under `series/`**: +2 in phase 1, **+4** in phase 4–5 (`brief`, `slides`, `script`, `post`), so **+6 by the pilot's end**; +4 per later episode. Broken: 0 | `series/` is inside its walk. The commands, under `.claude/`, are not. **This is a movement the README's row 1 will need**, and its links — relative ones between series files — are checked, which is wanted. Posts' `https://` links are skipped by design (`tools/linkcheck.py:200`) |
+| `linkcheck` | every `.md` on disk except under `.git`, `.github`, `.claude`, `.repomix`, `spec`, `node_modules` (`tools/linkcheck.py:52,108-113`) — **gitignored files included**: it walks the filesystem, not the index | **+1 per `.md` under `series/`**: +2 in phase 1, **+4** in phase 4–5 (`brief`, `slides`, `script`, `post`), so **+6 by the pilot's end**; +4 per later episode. Broken: 0 | `series/` is inside its walk. The commands, under `.claude/`, are not. **This is a movement the README's row 1 will need**, and its links — relative ones between series files — are checked, which is wanted. Posts' `https://` links are skipped by design (`tools/linkcheck.py:200`) |
 | `pagelint` | `contents/` + `README.md` | **none** | no published page touched |
 | shape · redirects · `--verify` | `SUMMARY.md`, `.gitbook.yaml`, the live site | **none** | no `SUMMARY.md` change |
 | `symbolcheck` | `contents/` (`PAGES_DIR`) | **none** | |
@@ -481,8 +490,11 @@ Episodes 2–13 run through the commands after phase 7, without a spec each (Q8)
 | `blockcheck` | `pagelint`'s corpus | **none** | episode code is built by `episodecheck --run`, not `blockcheck` |
 
 **`linkcheck` is the trap this section exists for**: nothing published changes, and its count still
-moves by six. The PR for phase 1 updates row 1 of `tools/README.md` with the new count and the
-cause, as PR #224 did for bugfix 0004.
+moves by six. And because it walks the disk, a gitignored `.md` under `series/` would make the count
+differ between a working copy and CI. So every gitignored artefact under `series/` (transcripts,
+rambles, rendered clips) is `.txt`, `.mp4` or audio, never `.md`, and `/series:script --from-ramble`
+reads `ramble.txt`. The PR for phase 1 updates row 1 of `tools/README.md` with the new count and the
+cause, as PR #224 does for bugfix 0004, which must merge first, since both edit that row.
 
 ---
 
@@ -527,15 +539,11 @@ A category error for a process spec. `series/` is not published by GitBook, and 
    first exercised in episode 5; `--claims` is still red-proofed in phase 2 with a fixture, so it is
    tested before it is needed
 5. **DQ5 — Kafka.** *Resolved:* episode 7, the stream beside RabbitMQ's queue (Δ8)
-6. **DQ6 — Kafka before receiving.** *Ruled 2026-12-07 as recommended:* episode 6 sends and receives;
-   episode 8 is *Receiving in depth*. Episode 7 follows the Kafka tutorial, whose Step 4 is *"Consume
-   as a Reactor"* and whose Steps 5–8 are consumer groups and offsets — receiving, before episode 8
-   explains the Dispatcher and the Reactor/Proactor choice. *Recommendation:* keep Ian's order, and
-   make episode 6 **send and receive** over RabbitMQ, as `TutorialFirstMessage.md` already does
-   (two processes, sender and receiver). Episode 7 is then a clean delta, queue → stream, with
-   "Reactor" introduced in a sentence and pointed at episode 8, which becomes *Receiving in depth*.
-   The alternative is moving Kafka after receiving, to 8, which Ian's ruling rules out. Depends on
-   Ian
+6. **DQ6 — Kafka before receiving.** *Ruled 2026-12-07:* episode 6 sends **and** receives over
+   RabbitMQ, as `TutorialFirstMessage.md` does, and episode 8 is *Receiving in depth*. Episode 7
+   follows the Kafka tutorial, which consumes (Step 4, *"Consume as a Reactor"*; Steps 5–8, consumer
+   groups and offsets), so receiving is met in 6 before Kafka in 7; the Reactor is named in a sentence
+   in 7 and explained in 8
 
 ## 14. Friction ledger — added at design
 
@@ -543,9 +551,20 @@ A category error for a process spec. `series/` is not published by GitBook, and 
   stdout silently deletes code (probe 1)
 - VHS's tape parser rejects an unquoted absolute path with a misleading error, `Invalid command`
   (probe 4)
-
 - `zsh` does not word-split an unquoted variable, so a loop of `set -- $pkg` lines added no packages,
   and a `grep` filter hid the failure (probe 5)
+- Darker 5.0.0 ships no XML docs, so grepping the package for an API is not an instrument (probe 6)
+
+## 15. Review findings — `/spec:review`, 2026-12-07
+
+| # | Finding | Now |
+|---|---|---|
+| DR1 | Rulings were appended beside superseded text again: the status line; Δ8's *"messaging (6–11)"* after Kafka made it 6–12; Δ7 placed after Δ8 and Δ9; DQ6 carrying both its ruling and *"Depends on Ian"*; §7's *"6 (sending a message)"* | Rewritten to the current position |
+| DR2 | The header and §2 said *four* probes; there were five, and the review added a sixth | Six |
+| DR3 | `linkcheck` walks the filesystem, gitignored files included, so a gitignored `.md` under `series/`, such as a ramble transcript, would make its count differ between a working copy and CI | Gitignored artefacts under `series/` are never `.md`; `ramble.txt` (§3, §9) |
+| DR4 | Episode 3's streaming API was read from the local clone, *"not compiled against 5.0.0"* | Compiled against the released 5.0.0, with a control (probe 6) |
+| DR5 | `episodecheck` exited 2 without `ffprobe`, though MP4s are gitignored and a fresh clone has none | Clip lengths come from `durations.tsv`; `ffprobe` only confirms an MP4 that exists |
+| DR6 | The phase 1 PR edits `tools/README.md` row 1, as open PR #224 does | Ordering stated: #224 first |
 
 ## Appendix A — probe 5's source, the seed for episode 1's `code/`
 
