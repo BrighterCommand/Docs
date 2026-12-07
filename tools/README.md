@@ -294,7 +294,11 @@ about — so an empty listing is never mistaken for a clean one:
   always `--report`'s SKIPPED
 - **`--explain`** takes the ids in `--report`'s fourth column as separate arguments, and prints
   every diagnostic of those blocks, sorted, so two runs diff clean. An id matching no block is
-  exit 2
+  exit 2. After the first compile's rows come the second compile's, in the same four columns, for
+  each named block that FAILED: what `--classify` leaves once it has supplied the `using`s it can.
+  Stderr marks where that section starts and names the `using`s each block was given. Its line
+  numbers are the rewritten file's, one lower per `using` supplied. A block that builds prints no
+  second-compile row; one that does not parse is given nothing, so its rows repeat
 
 Two of them need the sibling repositories checked out beside this one:
 `--census` and `--verify-list` read `../Brighter` and `../Darker`, and **refuse rather than

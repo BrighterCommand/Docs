@@ -161,7 +161,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     still cited and still true
   - Notes: depends on 2.2
 
-- [ ] **Task 2.4:** Make `--explain` print the second compile
+- [x] **Task 2.4:** Make `--explain` print the second compile
   - Input: `tools/blockcheck.py` `--explain` (`:48`, `:1386`); `spec/018-compile_residual/probe/second.py`; D10
   - Output: `python3 tools/blockcheck.py --explain <id>…` prints, after the first compile's errors, the second
     compile's rows as `id<TAB>code<TAB>line:col<TAB>message`; usage text updated; no new flag
@@ -475,6 +475,34 @@ control is the intact list: exit 0.
 declared in one block still cannot reach another. `python3 tools/blockcheck.py --explain Logging_5` → `0
 diagnostics`; `--explain TutorialFirstCommand_2` → 3 × `CS0246`, unchanged; `--classify` exit 0.
 
+### Task 2.4 — `--explain` prints the second compile
+
+`mode_classify`'s staging, first compile and `using` rounds move into `second_compile(page_blocks,
+blocks, staged)`. `--classify` and `--explain` both call it, so the second compile `--explain` prints
+is the same one that decides a `--classify` row. The helper keeps the tool's own `--explain` lines
+from the last round that rewrote each block, so the rows are the rewritten file's, as
+`probe/second.py` explains the stage it keeps. `--explain` prints the first compile unchanged, then
+for each named block that FAILED (and is not skipped) the second compile's rows on stdout in the same
+four columns. The section start, the `using`s each block got and a diagnostics count go to stderr.
+Usage text and docstring are updated, and so is the `--explain` bullet in `tools/README.md`. No flag
+was added. `Program.cs` is not touched, so no rebuild.
+
+| Check | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| `--classify` unchanged by the refactor | `python3 tools/blockcheck.py --classify`, exit 0, 75 rows; `git show HEAD:tools/blockcheck.py` run the same way → `diff` of stdout: no difference | `diff` of stderr, the `staged in <tmpdir>` line dropped: no difference. Both read `75 FAILED … 1 parse, 0 built-by-using, 4 defect, 38 same-page, 3 values, 29 page-type`, *settled after 0 round(s)* | yes |
+| Mixed set, known present | a scratch page `contents/ZzScratchSecondCompile.md` (deleted after the run): one `types` block with `new Stopwatch()` and `int count = "text";`. `--explain ZzScratchSecondCompile_1` exit 0 → first: `CS0246 7:25 Stopwatch`, `CS0029 8:21`. Stderr `second compile: …: using System.Diagnostics`. Second: `CS0029 9:21` only | `spec/018-compile_residual/probe/second.py <scratch> contents/ZzScratchSecondCompile.md` → `ZzScratchSecondCompile_1 CS0029 9:21 Cannot implicitly convert type 'string' to 'int'`. `diff` against `--explain`'s second section: identical | yes |
+| A block that builds, known absent | `--explain Logging_5` → first `0 diagnostics`. Stderr `second compile: 0 of 1 block(s) FAILED …`, `0 diagnostics`. No stdout row | `--explain Logging_5 ProjectionQueryPatterns_3` → second-compile rows only for `ProjectionQueryPatterns_3`, none for `Logging_5` | yes |
+| A FAILED block nothing is supplied to | `--explain ParameterizedQueryPatterns_2` → stderr `no \`using\` resolves, nothing supplied`. Its 3 second rows (`CS0246 11:23`, `CS0246 21:9`, `CS0117 30:17`) repeat the first's | `ProjectionQueryPatterns_3` (`parse`) → stderr `does not parse, nothing supplied`, 3 rows repeated. That matches `second.py`, which explains every FAILED block on the kept stage | yes |
+| No corpus block is mixed | `--explain` on all 75 FAILED ids (`awk -F'\t' '$1=="FAILED"{print $4}'` over the report) → exit 0, `75 blocks explained, 249 diagnostics`, then `second compile: 75 of 75 …, settled after 0 round(s)`, `249 diagnostics`. `grep -c 'nothing supplied'` → **75** | stdout 498 lines; the first 249 and the last 249, sorted, are equal. `--classify`: *settled after 0 round(s)*, `0 built-by-using` | yes |
+| `--report` | `python3 tools/blockcheck.py --report` exit 1 → `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, `1 findings, 29 skipped`, the one finding is `Logging.md` block 5 not baselined (task 2.6) | `diff` against `probe/before.txt`'s verdict rows → only `Logging_5` FAILED → BUILT; per verdict `grep -cE` → 893 / 75 / 29 / 0 | yes |
+
+Today **no corpus block** is given a `using`. `--classify` settles after 0 rounds and has 0
+`built-by-using`. So on every corpus block, `--explain`'s second section repeats the first compile's
+rows. Only a planted block shows the two sections differ. Task 2.7's comparison needs that scratch
+block, or a block that a later change makes resolvable, because no "mixed" block exists in
+`contents/` at this commit. `pagelint` 0 errors / 89 warnings / 162 pages; `linkcheck` 170 files;
+`grep -rn -- '--explain' .claude/` → no hit, so nothing there is falsified.
+
 ## Phase 3 as executed
 
 *(filled during phase 3)*
@@ -491,6 +519,7 @@ diagnostics`; `--explain TutorialFirstCommand_2` → 3 × `CS0246`, unchanged; `
 | 2 | `tools/README.md:241`: the *five in-memory plants* prose (design D9, as first written) | the sentence is at line **248** | re-derivation (design review) |
 | 3 | `probe/analyzers/select.py`, which `design.md` § *Phase 2* names as the rule: a path is `packageFolders[0]` joined to the `libraries` key (`AWSSDK.DynamoDBv2/3.7.513.4/…`) | NuGet's folders on disk are lowercase: `ls ~/.nuget/packages \| grep -c '[A-Z]'` → **0** of 667, and **23** of `select.py`'s 25 paths name a package directory missing from `os.listdir` of that folder. They resolve only on a case-insensitive file system, and CI is `ubuntu-latest`. The library's `path` field (`awssdk.dynamodbv2/3.7.513.4`) is the on-disk name. **Ruled: accepted as implemented** — `analyzer_list` joins the `path` field | task 2.2 |
 | 4 | `design.md` § *Experiment A*: *"Six are source generators the tool loads"*, and the consequence *"every pinned generator except the opt-in one"* | `select.py`'s `'/cs' in dirname` filter drops the language-agnostic `analyzers/dotnet/` folder. `Dapper.AOT` 1.0.48 ships its generator `analyzers/dotnet/Dapper.AOT.Analyzers.dll` there (interceptors, gated by `[DapperAot]`), and MSBuild loads that folder in a C# project, so a reader's project loads it and `blockcheck` does not. `grep -rn 'DapperAot\|Dapper.AOT' contents` → **0**, so no verdict depends on it at this pin. **Ruled: include `analyzers/dotnet/`** — `analyzer_list` loads its assemblies beside the chosen `cs` folder, never the `vb` ones | task 2.2 |
+| 5 | Task 2.7's input: *"one block it [`second.py`] names as mixed"*, i.e. a corpus block whose second compile differs from its first. AC10 compares the two on such a block | At this commit **no** corpus block is given a `using`. `--classify` *settled after 0 round(s)*, `0 built-by-using`. `--explain` on all 75 FAILED ids → `nothing supplied` × **75**, and its second section equals its first (249 = 249 rows, sorted equal). A mixed block exists only planted: a scratch `Stopwatch` + `CS0029` page, where `--explain` and `second.py` agree (`CS0029 9:21`). **Awaiting ruling:** run task 2.7 on a planted scratch page, or on a corpus block where the sections are equal | task 2.4 |
 
 ## Friction ledger
 

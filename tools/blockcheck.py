@@ -45,7 +45,8 @@ Usage:
     python3 tools/blockcheck.py --verify-extraction [dir]   # is it byte-identical?
     python3 tools/blockcheck.py --classify [page...]  # what stands between FAILED and BUILT
     python3 tools/blockcheck.py --list-skips [page...]  # page<TAB>ordinal<TAB>reason
-    python3 tools/blockcheck.py --explain <id>...  # every error of those blocks, in full
+    python3 tools/blockcheck.py --explain <id>...  # every error of those blocks, in full,
+                                                   # at the first compile, then the second
 
 Exit code is 0 when the run has something to say, 1 when the corpus is wrong,
 and 2 when NOTHING WAS CHECKED -- the contract in `tools/README.md`, shared with
@@ -93,6 +94,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -1524,9 +1526,18 @@ def mode_explain(blocks, args):
     Roslyn tool's `--explain`, fronted here so that nobody has to stage the
     corpus and find `refs.txt` by hand -- and so that ids travel as arguments,
     not through a shell variable that zsh declines to word-split.
+
+    The first compile's rows come first: the blocks as the gate compiles them.
+    Then the second compile's, in the same four columns, for each named block
+    that FAILED: what is left once `--classify` has supplied the `using`s it
+    can, so a missing `using` cannot hide the defect behind it. Stderr marks
+    where the second section starts and names the `using`s each block was
+    given; stdout carries rows and nothing else. No flag selects it -- every
+    `--explain` prints both.
     """
     if not args:
-        print('usage: blockcheck.py --explain <id>...', file=sys.stderr)
+        print('usage: blockcheck.py --explain <id>...  (first compile, then second)',
+              file=sys.stderr)
         return 2
     unready = tool_unready()
     if unready is not None:
@@ -1554,9 +1565,49 @@ def mode_explain(blocks, args):
                 print(line + (f' ({pin} pin)' if pin != 'main' else ''),
                       file=sys.stderr)
             worst = max(worst, run.returncode)
-        return worst
     finally:
         shutil.rmtree(staged, ignore_errors=True)
+    if worst:
+        return worst
+
+    # THE SECOND COMPILE, as `--classify` runs it (`second_compile`): each
+    # FAILED block is given the `using`s the pinned type table resolves, and
+    # its rows are what the tool explains against that rewritten stage. That
+    # is spec 018's `probe/second.py`, promoted. Its line numbers are the
+    # rewritten file's, so they sit below the first compile's by one line per
+    # `using` supplied. A block that builds, or is skipped, has no second
+    # compile and prints no row here; a block that does not parse is given
+    # nothing, so its rows repeat the first compile's.
+    named = [by_ident[ident] for ident in dict.fromkeys(args)]
+    staged = tempfile.mkdtemp(prefix='blockcheck-explain-second-')
+    try:
+        state = second_compile(blocks, named, staged)
+    finally:
+        shutil.rmtree(staged, ignore_errors=True)
+    if state is None:
+        return 2
+    pins = sorted({state.pin_by_ident[block.ident] for block in state.failed})
+    order = sorted(state.failed,
+                   key=lambda b: pins.index(state.pin_by_ident[b.ident]))
+    sys.stdout.flush()
+    print(f'second compile: {len(order)} of {len(named)} block(s) FAILED at the '
+          f'first compile, re-compiled with their `using`s, settled after '
+          f'{state.settled} round(s)', file=sys.stderr)
+    written = 0
+    for block in order:
+        supplied = sorted(state.supplied.get(block.ident, ()))
+        print(f'second compile: {block.ident}: '
+              + ('does not parse, nothing supplied' if block.ident in state.broken
+                 else 'using ' + ', '.join(supplied) if supplied
+                 else 'no `using` resolves, nothing supplied'),
+              file=sys.stderr)
+        sys.stderr.flush()
+        for row in state.second_rows.get(block.ident, []):
+            print(row)
+            written += 1
+        sys.stdout.flush()
+    print(f'second compile: {written} diagnostics', file=sys.stderr)
+    return 0
 
 
 def mode_list_skips(blocks, args):
@@ -1780,6 +1831,181 @@ def classify_second(diagnostics, artefacts, declared_elsewhere, supplied):
     return 'page-type', names
 
 
+def second_compile(page_blocks, blocks, staged):
+    """Both compiles of `blocks`, staged under `staged`; None when the tools failed.
+
+    `page_blocks` is every block of the corpus, read for what each page
+    declares and imports, which the receiver-aware rule asks about the page
+    and not only about the blocks named. Returns a namespace holding, per
+    FAILED block, the first compile's diagnostics (`first`), the second's
+    (`second`) and the second's rows exactly as the Roslyn tool's `--explain`
+    printed them against the rewritten stage (`second_rows`), with the
+    `using`s supplied. `failed` is empty, not an error, when nothing FAILED:
+    whether that is worth exit 2 is the caller's call.
+
+    `--classify` and `--explain` both read it, so the second compile an
+    `--explain` prints is the one a `--classify` row was decided by.
+    """
+
+    def tool(*argv):
+        run = subprocess.run(['dotnet', TOOL_DLL, *argv],
+                             capture_output=True, text=True)
+        if run.returncode != 0:
+            sys.stderr.write(run.stderr)
+            return None
+        return [line for line in run.stdout.split('\n') if line]
+
+    def explain(idents):
+        """({ident: [(code, message)]}, {ident: [row]}), or None when the tool failed.
+
+        Each block is explained against its own pin, from the directory it
+        was staged into. The rows are the tool's own lines, kept whole for
+        `--explain`'s second section.
+        """
+        found, rows = {}, {}
+        for pin, (directory, refs, _) in groups.items():
+            mine = [ident for ident in idents if pin_by_ident[ident] == pin]
+            if not mine:
+                continue
+            lines = tool('--explain', directory, refs, *mine)
+            if lines is None:
+                return None
+            for line in lines:
+                fields = line.split('\t', 3)
+                found.setdefault(fields[0], []).append((fields[1], fields[3]))
+                rows.setdefault(fields[0], []).append(line)
+        return found, rows
+
+    # Declarations are read from the page's text, not the staged file, so a
+    # wrapper's own class is never mistaken for one the page shows -- and from
+    # every block of the page, named or not, since `same-page` and the
+    # receiver-aware rule both ask about the page.
+    declared = {}
+    for block in page_blocks:
+        for name in TYPE_DECL_RE.findall(block.text):
+            declared.setdefault(block.rel, {}).setdefault(name, set()).add(block.ordinal)
+    # The page's evidence for a third-party package: the roots of the
+    # namespaces its own blocks import.
+    roots = {}
+    for block in page_blocks:
+        for line in block.usings:
+            match = USING_ROOT_RE.match(line)
+            if match:
+                roots.setdefault(block.rel, set()).add(match.group(1))
+
+    groups = stage_by_pin(blocks, staged)
+    if groups is None:
+        return None
+    pin_by_ident = {block.ident: pin
+                    for pin, (_, _, group) in groups.items() for block in group}
+    verdicts, parsed, dumps = [], [], {}
+    for pin, (directory, refs, _) in groups.items():
+        ran = tool(directory, refs)
+        parses = tool('--parse', directory)
+        dumps[pin] = tool('--types', refs)
+        if ran is None or parses is None or dumps[pin] is None:
+            return None
+        verdicts += ran
+        parsed += parses
+    failed_ids = {line.split('\t')[0] for line in verdicts
+                  if line.split('\t')[1] == 'FAILED'}
+    failed = [block for block in blocks
+              if block.ident in failed_ids and not block.skip_reason]
+    state = SimpleNamespace(
+        failed=failed, declared=declared, dumps=dumps, pin_by_ident=pin_by_ident,
+        first={}, second={}, second_rows={}, broken=set(), supplied={},
+        artefacts={}, settled=0)
+    if not failed:
+        return state
+
+    explained = explain([block.ident for block in failed])
+    if explained is None:
+        return None
+    first, first_rows = explained
+    # A block nothing is supplied to keeps the first compile's rows: its
+    # staged file is unchanged, so its second compile is its first.
+    second_rows = {ident: list(rows) for ident, rows in first_rows.items()}
+    broken ={line.split('\t')[0] for line in parsed
+              if line.split('\t')[1] == 'BROKEN'}
+    # One type table per pin: a V4 page's names resolve against the V4
+    # packages, which is the point of compiling it against them.
+    table, ext_table = {}, {}
+    for pin, dump in dumps.items():
+        table[pin], ext_table[pin] = {}, {}
+        for line in dump:
+            kind, name, namespace = (line.split('\t') + ['', ''])[:3]
+            if namespace and kind in ('type', 'ext'):
+                (table if kind == 'type' else ext_table)[pin].setdefault(
+                    name, set()).add(namespace)
+    path_of = {block.ident: os.path.join(groups[pin_by_ident[block.ident]][0],
+                                         block.ident + '.cs')
+               for block in failed}
+
+    # THE SECOND COMPILE. Each round supplies the `using`s the last one's
+    # diagnostics resolve, rewrites the staged file as those directives
+    # above the first compile's text, and recompiles. A block that cannot
+    # parse is given nothing.
+    texts, supplied, artefacts = {}, {}, {}
+    for block in failed:
+        with open(path_of[block.ident], encoding='utf-8') as fh:
+            texts[block.ident] = fh.read()
+        supplied[block.ident] = set()
+        # The staged Holder has a base only when the wrapper wrote one;
+        # read from the staged text, so the rule follows the staging.
+        holder_without_base = (block.shape == 'members'
+                               and '\npublic class Holder\n' in
+                               '\n' + texts[block.ident])
+        artefacts[block.ident] = (HANDLER_BASE_MEMBERS if holder_without_base
+                                  else frozenset())
+    second = {ident: diags for ident, diags in first.items()}
+    candidates = [block for block in failed if block.ident not in broken]
+    settled = 0
+    for round_ in range(USING_ROUNDS + 1):
+        changed = []
+        for block in candidates:
+            missing, ext_missing, _ = missing_names(second.get(block.ident, []))
+            page_declared = set(declared.get(block.rel, {}))
+            pin = pin_by_ident[block.ident]
+            new = {namespace for namespace in
+                   [resolvable(n, table[pin], page_declared,
+                               artefacts[block.ident])
+                    for n in missing]
+                   + [resolvable(n, ext_table[pin], page_declared,
+                                 artefacts[block.ident])
+                      for n in ext_missing]
+                   if namespace} - supplied[block.ident]
+            first_party = {namespace for namespace in new
+                           if namespace_rank(namespace)[0] < FIRST_PARTY_TIERS}
+            new = first_party or {
+                namespace for namespace in new
+                if namespace.split('.')[0] in roots.get(block.rel, ())}
+            if new:
+                supplied[block.ident] |= new
+                changed.append(block.ident)
+                with open(path_of[block.ident], 'w', encoding='utf-8') as fh:
+                    fh.write(''.join(f'using {namespace};\n' for namespace
+                                     in sorted(supplied[block.ident]))
+                             + texts[block.ident])
+        if not changed:
+            settled = round_
+            break
+        if round_ == USING_ROUNDS:
+            print(f'the second compile had not settled after {USING_ROUNDS} '
+                  f'rounds ({len(changed)} blocks still changing): nothing '
+                  'was classified', file=sys.stderr)
+            return None
+        again = explain(changed)
+        if again is None:
+            return None
+        for ident in changed:
+            second[ident] = again[0].get(ident, [])
+            second_rows[ident] = again[1].get(ident, [])
+    state.first, state.second, state.second_rows = first, second, second_rows
+    state.broken, state.supplied, state.artefacts = broken, supplied, artefacts
+    state.settled = settled
+    return state
+
+
 def mode_classify(blocks, args):
     """Classify every FAILED block, or those of the pages named, twice.
 
@@ -1808,154 +2034,21 @@ def mode_classify(blocks, args):
             return 2
         blocks = [block for block in blocks if block.rel in wanted]
 
-    def tool(*argv):
-        run = subprocess.run(['dotnet', TOOL_DLL, *argv],
-                             capture_output=True, text=True)
-        if run.returncode != 0:
-            sys.stderr.write(run.stderr)
-            return None
-        return [line for line in run.stdout.split('\n') if line]
-
-    def explain(idents):
-        """{ident: [(code, message)]}, or None when the tool failed.
-
-        Each block is explained against its own pin, from the directory it
-        was staged into.
-        """
-        found = {}
-        for pin, (directory, refs, _) in groups.items():
-            mine = [ident for ident in idents if pin_by_ident[ident] == pin]
-            if not mine:
-                continue
-            lines = tool('--explain', directory, refs, *mine)
-            if lines is None:
-                return None
-            for line in lines:
-                fields = line.split('\t', 3)
-                found.setdefault(fields[0], []).append((fields[1], fields[3]))
-        return found
-
-    # Declarations are read from the page's text, not the staged file, so a
-    # wrapper's own class is never mistaken for one the page shows -- and from
-    # every block of the page, named or not, since `same-page` and the
-    # receiver-aware rule both ask about the page.
-    declared = {}
-    for block in page_blocks:
-        for name in TYPE_DECL_RE.findall(block.text):
-            declared.setdefault(block.rel, {}).setdefault(name, set()).add(block.ordinal)
-    # The page's evidence for a third-party package: the roots of the
-    # namespaces its own blocks import.
-    roots = {}
-    for block in page_blocks:
-        for line in block.usings:
-            match = USING_ROOT_RE.match(line)
-            if match:
-                roots.setdefault(block.rel, set()).add(match.group(1))
-
     staged = tempfile.mkdtemp(prefix='blockcheck-classify-')
     try:
-        groups = stage_by_pin(blocks, staged)
-        if groups is None:
-            return 2
-        pin_by_ident = {block.ident: pin
-                        for pin, (_, _, group) in groups.items() for block in group}
-        verdicts, parsed, dumps = [], [], {}
-        for pin, (directory, refs, _) in groups.items():
-            ran = tool(directory, refs)
-            parses = tool('--parse', directory)
-            dumps[pin] = tool('--types', refs)
-            if ran is None or parses is None or dumps[pin] is None:
-                return 2
-            verdicts += ran
-            parsed += parses
-        failed_ids = {line.split('\t')[0] for line in verdicts
-                      if line.split('\t')[1] == 'FAILED'}
-        failed = [block for block in blocks
-                  if block.ident in failed_ids and not block.skip_reason]
-        if not failed:
-            print(f'{len(blocks)} blocks, none FAILED: nothing to classify',
-                  file=sys.stderr)
-            return 2
-
-        first = explain([block.ident for block in failed])
-        if first is None:
-            return 2
-        broken = {line.split('\t')[0] for line in parsed
-                  if line.split('\t')[1] == 'BROKEN'}
-        # One type table per pin: a V4 page's names resolve against the V4
-        # packages, which is the point of compiling it against them.
-        table, ext_table = {}, {}
-        for pin, dump in dumps.items():
-            table[pin], ext_table[pin] = {}, {}
-            for line in dump:
-                kind, name, namespace = (line.split('\t') + ['', ''])[:3]
-                if namespace and kind in ('type', 'ext'):
-                    (table if kind == 'type' else ext_table)[pin].setdefault(
-                        name, set()).add(namespace)
-        path_of = {block.ident: os.path.join(groups[pin_by_ident[block.ident]][0],
-                                             block.ident + '.cs')
-                   for block in failed}
-
-        # THE SECOND COMPILE. Each round supplies the `using`s the last one's
-        # diagnostics resolve, rewrites the staged file as those directives
-        # above the first compile's text, and recompiles. A block that cannot
-        # parse is given nothing.
-        texts, supplied, artefacts = {}, {}, {}
-        for block in failed:
-            with open(path_of[block.ident], encoding='utf-8') as fh:
-                texts[block.ident] = fh.read()
-            supplied[block.ident] = set()
-            # The staged Holder has a base only when the wrapper wrote one;
-            # read from the staged text, so the rule follows the staging.
-            holder_without_base = (block.shape == 'members'
-                                   and '\npublic class Holder\n' in
-                                   '\n' + texts[block.ident])
-            artefacts[block.ident] = (HANDLER_BASE_MEMBERS if holder_without_base
-                                      else frozenset())
-        second = {ident: diags for ident, diags in first.items()}
-        candidates = [block for block in failed if block.ident not in broken]
-        settled = 0
-        for round_ in range(USING_ROUNDS + 1):
-            changed = []
-            for block in candidates:
-                missing, ext_missing, _ = missing_names(second.get(block.ident, []))
-                page_declared = set(declared.get(block.rel, {}))
-                pin = pin_by_ident[block.ident]
-                new = {namespace for namespace in
-                       [resolvable(n, table[pin], page_declared,
-                                   artefacts[block.ident])
-                        for n in missing]
-                       + [resolvable(n, ext_table[pin], page_declared,
-                                     artefacts[block.ident])
-                          for n in ext_missing]
-                       if namespace} - supplied[block.ident]
-                first_party = {namespace for namespace in new
-                               if namespace_rank(namespace)[0] < FIRST_PARTY_TIERS}
-                new = first_party or {
-                    namespace for namespace in new
-                    if namespace.split('.')[0] in roots.get(block.rel, ())}
-                if new:
-                    supplied[block.ident] |= new
-                    changed.append(block.ident)
-                    with open(path_of[block.ident], 'w', encoding='utf-8') as fh:
-                        fh.write(''.join(f'using {namespace};\n' for namespace
-                                         in sorted(supplied[block.ident]))
-                                 + texts[block.ident])
-            if not changed:
-                settled = round_
-                break
-            if round_ == USING_ROUNDS:
-                print(f'the second compile had not settled after {USING_ROUNDS} '
-                      f'rounds ({len(changed)} blocks still changing): nothing '
-                      'was classified', file=sys.stderr)
-                return 2
-            again = explain(changed)
-            if again is None:
-                return 2
-            for ident in changed:
-                second[ident] = again.get(ident, [])
+        state = second_compile(page_blocks, blocks, staged)
     finally:
         shutil.rmtree(staged, ignore_errors=True)
+    if state is None:
+        return 2
+    failed, declared, dumps = state.failed, state.declared, state.dumps
+    pin_by_ident, first, second = state.pin_by_ident, state.first, state.second
+    broken, supplied, artefacts = state.broken, state.supplied, state.artefacts
+    settled = state.settled
+    if not failed:
+        print(f'{len(blocks)} blocks, none FAILED: nothing to classify',
+              file=sys.stderr)
+        return 2
 
     # The first compile's evidence is every name the dump lists, a type in
     # the global namespace included -- as spec 017 read it. Only the second
