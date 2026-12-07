@@ -102,7 +102,7 @@ deliverable is the pipeline (skills, voice guide, series plan), then the episode
 
 - [x] Requirements gathered
 - [x] Requirements reviewed and approved
-- [ ] Documentation outline created
+- [x] Documentation outline created
 - [ ] Outline reviewed and approved
 - [ ] Writing tasks identified
 - [ ] Writing complete
