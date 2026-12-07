@@ -142,7 +142,7 @@ is `ExternalBusConfiguration`, V9's bus configuration type.
 
 | # | Gate | Command | Expected at `412fd34` |
 |---:|---|---|---|
-| 1 | `linkcheck` | `python3 tools/linkcheck.py` | **169 files, 0 broken** — at bugfix 0003, whose record is a file it walks; it read **168** at bugfix 0002, **166** at `94ad0ed` and **165** at `bd95ee0` |
+| 1 | `linkcheck` | `python3 tools/linkcheck.py` | **170 files, 0 broken** — at bugfix 0004, whose record is a file it walks; it read **169** at bugfix 0003, **168** at bugfix 0002, **166** at `94ad0ed` and **165** at `bd95ee0` |
 | 2 | `pagelint` | `python3 tools/pagelint.py` | **0 errors, 89 warnings, 162 pages**, with **1 block marked `attr-mismatch-intended`** — at spec 018 phase 7; it read **184** at spec 018 phase 6, **271** at spec 018 phase 5, **346** at spec 018 phase 4, **410** at spec 018 phase 3, **512** at `94ad0ed` plus spec 018 phase 1, which moved no warning, **524** at `bd95ee0`, **537** at `5981b12`, **616** at `ca6a0b2`, **658** at `2223fcb`, **706** at `5407298`, **743** at `b941837`, **744** at `3be2a78` and **757** at `412fd34` |
 | 3 | shape | `python3 tools/urlmap.py --check-shape` | **161 pages, 12 sections, widest 12 of 20, deepest 4 of 4** |
 | 4 | redirects | `python3 tools/urlmap.py --check-redirects` | **77 entries, 7858 bytes** |
