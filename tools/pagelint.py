@@ -183,6 +183,20 @@ PAIRED = ('BulkDepositCallSite', 'DeferMessageOnError', 'DepositCallSite', 'Dont
           'FallbackPolicy', 'FeatureSwitch', 'Monitor', 'RejectMessageOnError', 'RequestLogging',
           'UseInbox', 'UsePolicy', 'UseResiliencePipeline', 'ValidateRequest')
 
+# Rule 8, the other half. Brighter handler attributes with NO `...Async` twin: the
+# only wrong position for one is above HandleAsync, and the fix is not a twin that
+# does not exist but [UseResiliencePipelineAsync]. TimeoutPolicy is [Obsolete] in
+# V10. Re-derive with PAIRED, in ../Brighter at the new tag -- the handler
+# attributes, minus those with an Async twin:
+#   git grep -hE 'class [A-Za-z]+Attribute[[:space:]]*:[[:space:]]*RequestHandlerAttribute' <tag> -- src \
+#     | sed -E 's/.*class ([A-Za-z]+)Attribute.*/\1/' | sort -u > h
+#   grep -vE 'Async$' h | while read a; do grep -qx "${a}Async" h || echo "$a"; done
+# Its limit: it reads only classes deriving DIRECTLY from RequestHandlerAttribute.
+# BulkDepositCallSite and DepositCallSite derive through another base, so it does
+# not list them -- they are in PAIRED already -- and a sync-only attribute with an
+# indirect base would be missed. At 10.8.2 there is none.
+SYNC_ONLY = ('TimeoutPolicy',)
+
 BANNER_RE = re.compile(
     r'^> \*\*(Tutorial|How-to|Reference|Explanation)\*\*'      # page type
     r' · Applies to \*\*(' + '|'.join(APPLIES_TO) + r')\*\*'   # longest first
@@ -546,7 +560,7 @@ def check_code_blocks(page, strict_ranges):
 # blockcheck's skip does -- see blockcheck.scan_skips() -- and fails the same
 # three ways, each reported rather than ignored.
 
-ATTR_KIND_RE = re.compile(r'^\s*\[\s*(' + '|'.join(PAIRED) + r')(Async)?\s*\(')
+ATTR_KIND_RE = re.compile(r'^\s*\[\s*(' + '|'.join(PAIRED + SYNC_ONLY) + r')(Async)?\s*\(')
 ATTR_OPT_OUT_RE = re.compile(r'^<!--\s*pagelint:\s*attr-mismatch-intended\s+(\S.*?)\s*-->$')
 ATTR_OPT_OUT_ANY_RE = re.compile(r'^<!--\s*pagelint:\s*attr-mismatch-intended\b')
 ATTR_OPT_OUT_EXAMPLE = '<!-- pagelint: attr-mismatch-intended <reason> -->'
@@ -557,6 +571,7 @@ def scan(lines):
     for i, (n, text) in enumerate(lines):
         m = ATTR_KIND_RE.search(text)
         if not m: continue
+        if m.group(1) in SYNC_ONLY and m.group(2): continue   # no such twin to misplace
         j = i + 1
         while j < len(lines) and (lines[j][1].strip().startswith('[') or not lines[j][1].strip()): j += 1
         if j == len(lines): continue
@@ -602,7 +617,10 @@ def check_attribute_kind(page):
         if block['start'] not in starts or block['start'] in bound:
             continue
         for lineno, attr, kind in scan(block['body']):
-            if kind == 'async':
+            if attr in SYNC_ONLY:
+                why = (f'[{attr}] has no async form, and is on HandleAsync. '
+                       'Use [UseResiliencePipelineAsync]')
+            elif kind == 'async':
                 why = (f'[{attr}] is the sync attribute, on HandleAsync. '
                        f'Use [{attr}Async]')
             else:

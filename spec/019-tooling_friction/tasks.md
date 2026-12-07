@@ -83,7 +83,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
   - Notes: any figure that differs from the design is recorded in § *Defect ledger* as *said / measured*
     before anything is edited
 
-- [ ] **Task 1.2:** Add `SYNC_ONLY` and extend rule 8 to read it
+- [x] **Task 1.2:** Add `SYNC_ONLY` and extend rule 8 to read it
   - Input: `tools/pagelint.py` (`PAIRED`, `ATTR_KIND_RE`, `scan()`); `design.md` § *Phase 1*
   - Output: `SYNC_ONLY = ('TimeoutPolicy',)` beside `PAIRED`, with the recipe and its stated limit
     (direct `RequestHandlerAttribute` subclasses only) in its comment; `grep -c 'SYNC_ONLY' tools/pagelint.py`
