@@ -409,9 +409,14 @@ Python ≥ 3.9, .NET SDK ≥ 9, the .NET 9 runtime (a newer SDK builds `net9.0` 
 
 **Red-proof, run 2026-12-07.** `--for clips` with everything installed: exit **0**. The same with
 `PATH` narrowed to `/usr/bin:/bin` and the Python directory: exit **1**, **3** `MISSING`
-(`vhs`, `ffmpeg`, `ffprobe`), each with its install line. A real gap as a third case:
-`--for script-ramble` exits **1** today, because no whisper model is installed. `--for nope`:
-exit **2**, *"nothing was checked"*.
+(`vhs`, `ffmpeg`, `ffprobe`), each with its install line. With
+`WHISPER_MODEL=/nonexistent/ggml.bin`, `--for script-ramble` exits **1** and prints the download
+and a pointer to `AGENTS.md` § *Installing a Whisper Model*; with the model installed it exits
+**0**. `--for nope`: exit **2**, *"nothing was checked"*.
+
+**The whisper model is the one dependency Homebrew cannot install**, so `AGENTS.md` carries a
+section for it: download, confirm with `depcheck`, test on a recording, and choosing `small.en`
+over `base.en` via `$WHISPER_MODEL`. Both model URLs were checked live (HTTP 200).
 
 ---
 
@@ -546,8 +551,8 @@ A category error for a process spec. `series/` is not published by GitBook, and 
    (152.9 and 12.4), and print **every** hit regardless. AC6 amended accordingly
 2. **DQ2 — route B's transcription.** *Ruled 2026-12-07:* `whisper-cpp`, run locally, so the
    recording never leaves the machine; ramble audio and `ramble.txt` gitignored like the talks.
-   Ian installed it (`whisper-cli`, whisper.cpp 1.9.6). **The model is not installed yet**:
-   `depcheck --for script-ramble` exits 1 and prints the download. Phase 5 needs it for route B
+   Ian installed whisper.cpp 1.9.6 and the `base.en` model; `depcheck --for script-ramble` exits
+   0. A new machine is pointed at `AGENTS.md` § *Installing a Whisper Model* by `depcheck` itself
 3. **DQ3 — colour in clips.** *Ruled 2026-12-07:* `bat`, installed (0.27.0). Optional in
    `depcheck`: tapes fall back to `cat` when it is absent, so a clip regenerates either way
 4. **DQ4 — the MediatR aside in the pilot.** *Resolved by the restructure:* episode 5 is the MediatR

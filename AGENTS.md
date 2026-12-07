@@ -35,9 +35,50 @@ together.
 | `ffmpeg`, `ffprobe` | `/series:clips`; `/series:check` when an MP4 exists | required for clips | `brew install ffmpeg` |
 | `bat` | `/series:clips` | optional | `brew install bat`: syntax colour in clips; tapes fall back to `cat` |
 | `whisper-cli` | `/series:script --from-ramble` | required for that route | `brew install whisper-cpp`: transcribes locally, nothing is uploaded |
-| whisper model | `/series:script --from-ramble` | required for that route | `mkdir -p ~/.local/share/whisper && curl -L -o ~/.local/share/whisper/ggml-base.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin` (about 140 MB), or set `WHISPER_MODEL` to a model you already have |
+| whisper model | `/series:script --from-ramble` | required for that route | Not installed by Homebrew — see [Installing a Whisper Model](#installing-a-whisper-model) |
 | `yt-dlp` | regenerating `series/voice/` transcripts | optional | `brew install yt-dlp`. The transcripts are gitignored (spec 019, Q14), so a fresh clone has none |
 | `gh` | pull requests and issues | optional | `brew install gh && gh auth login` |
+
+## Installing a Whisper Model
+
+`brew install whisper-cpp` installs the `whisper-cli` program but **no model and no script to fetch
+one**, so the ramble route (`/series:script --from-ramble`) cannot run until you download a model
+yourself. Nothing is uploaded at any point: the model runs on your machine, which is why the series
+uses it rather than an unlisted video upload.
+
+**1. Download the model** — `base.en`, English-only, about 148 MB:
+
+```bash
+mkdir -p ~/.local/share/whisper
+curl -L -o ~/.local/share/whisper/ggml-base.en.bin \
+  https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin
+```
+
+**2. Confirm it is found** — this should now exit 0:
+
+```bash
+python3 tools/depcheck.py --for script-ramble
+```
+
+**3. Optionally, try it on a recording.** `whisper-cli` wants 16 kHz mono WAV, so convert first with
+`ffmpeg`:
+
+```bash
+ffmpeg -i ramble.m4a -ar 16000 -ac 1 ramble.wav
+whisper-cli -m ~/.local/share/whisper/ggml-base.en.bin -f ramble.wav -otxt   # writes ramble.wav.txt
+```
+
+**Choosing a different model.** If `base.en` mishears technical names — auto-captions turned
+*Kafka* into "CFA" — use `small.en` instead: about 488 MB, slower, more accurate. Change the
+filename in the URL, keep the file anywhere, and point the check at it:
+
+```bash
+export WHISPER_MODEL=~/.local/share/whisper/ggml-small.en.bin   # add to your shell profile to keep it
+```
+
+`tools/depcheck.py` looks at `$WHISPER_MODEL` first, then
+`~/.local/share/whisper/ggml-base.en.bin`. Both URLs returned HTTP 200 on 2026-12-07
+(`curl -sIL <url> | grep -i content-length`: 147,964,211 and 487,614,201 bytes).
 
 ## Network and Restore
 

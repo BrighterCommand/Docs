@@ -188,7 +188,9 @@ DEPENDENCIES = [
         'optional': [],
         'install': f'mkdir -p {os.path.dirname(WHISPER_MODEL_DEFAULT)} && curl -L -o '
                    f'{WHISPER_MODEL_DEFAULT} {WHISPER_MODEL_URL}  '
-                   '(about 140 MB; or set WHISPER_MODEL to a model you have)',
+                   '(about 148 MB; Homebrew does not install one). Or set WHISPER_MODEL to a '
+                   'model you have. Full steps, model choice and a test: '
+                   'AGENTS.md, "Installing a Whisper Model"',
     },
     {
         'name': 'yt-dlp',
