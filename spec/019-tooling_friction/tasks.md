@@ -113,7 +113,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     `--plant` → **9 of 9**
   - Notes: the scratch pages live outside `contents/` and are deleted after the run
 
-- [ ] **Task 1.6:** Update `CLAUDE.md` in the same commit as the rules
+- [x] **Task 1.6:** Update `CLAUDE.md` in the same commit as the rules
   - Input: `CLAUDE.md` § *Handler attributes match their handler*, § *The ledger*, § *Complete code blocks*;
     `design.md` § *Phase 1*
   - Output: § *Handler attributes match their handler* names `SYNC_ONLY`; § *The ledger* gains the two rows in
