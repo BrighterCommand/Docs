@@ -140,9 +140,14 @@ OpenTelemetry packages and `Npgsql.OpenTelemetry` (design D22, D23, D25), **579*
 (D24) was pinned and then reverted. The V4 pin's 28 blocks all build. `pagelint` fell 184 → **89**. Row 8's new entry
 is `ExternalBusConfiguration`, V9's bus configuration type.
 
+**Row 1 moved at spec 019 phase 1**, the tooling-friction repairs. Bugfix 0004 added its record,
+`bugfixes/0004-brighter-10.8.2/bugfix.md`, which is a file `linkcheck` walks, and moved rows 6 and 9 but
+not row 1, so the row stated **169** while the gate read **170**. No other row moved: `pagelint`'s rule 9
+and its four new plants left row 2 at **0 errors, 89 warnings, 162 pages**.
+
 | # | Gate | Command | Expected at `412fd34` |
 |---:|---|---|---|
-| 1 | `linkcheck` | `python3 tools/linkcheck.py` | **169 files, 0 broken** — at bugfix 0003, whose record is a file it walks; it read **168** at bugfix 0002, **166** at `94ad0ed` and **165** at `bd95ee0` |
+| 1 | `linkcheck` | `python3 tools/linkcheck.py` | **170 files, 0 broken** — at spec 019 phase 1, which moved it for bugfix 0004, whose record is a file it walks; it read **169** at bugfix 0003, **168** at bugfix 0002, **166** at `94ad0ed` and **165** at `bd95ee0` |
 | 2 | `pagelint` | `python3 tools/pagelint.py` | **0 errors, 89 warnings, 162 pages**, with **1 block marked `attr-mismatch-intended`** — at spec 018 phase 7; it read **184** at spec 018 phase 6, **271** at spec 018 phase 5, **346** at spec 018 phase 4, **410** at spec 018 phase 3, **512** at `94ad0ed` plus spec 018 phase 1, which moved no warning, **524** at `bd95ee0`, **537** at `5981b12`, **616** at `ca6a0b2`, **658** at `2223fcb`, **706** at `5407298`, **743** at `b941837`, **744** at `3be2a78` and **757** at `412fd34` |
 | 3 | shape | `python3 tools/urlmap.py --check-shape` | **161 pages, 12 sections, widest 12 of 20, deepest 4 of 4** |
 | 4 | redirects | `python3 tools/urlmap.py --check-redirects` | **77 entries, 7858 bytes** |
@@ -245,7 +250,7 @@ python3 tools/linkcheck.py contents/Glossary.md      # specific files; skips the
 python3 tools/pagelint.py contents/Glossary.md       # specific pages
 python3 tools/pagelint.py --changed origin/master    # strict on code blocks overlapping the diff
 python3 tools/pagelint.py --fix                      # repair banners, fences, descriptions
-python3 tools/pagelint.py --plant                    # rule 8's five in-memory plants; exit 0 only if all behave
+python3 tools/pagelint.py --plant                    # rules 8's and 9's nine in-memory plants; exit 0 only if all behave
 python3 tools/pagelint.py --per-page                 # page<TAB>warnings, sorted; diff two runs for a debt delta
 python3 tools/symbolcheck.py contents/Glossary.md    # specific pages
 python3 tools/symbolcheck.py --census                # open-world report, never a gate, always exit 0
@@ -319,7 +324,7 @@ that file is a diff someone reads, not a command someone reruns until the build 
   `EMPTY TARGET`, and `ORPHAN` — a page under `contents/` that `SUMMARY.md` never links to.
   Orphans are reported only on a whole-repo run.
   **Its corpus is the repository, not the published tree**: it walks everything except `.git`,
-  `.github`, `.claude`, `.repomix`, `spec/` and `node_modules`, which is why its file count (166)
+  `.github`, `.claude`, `.repomix`, `spec/` and `node_modules`, which is why its file count (row 1)
   is higher than `pagelint`'s page count (162) and why *this file* is in it.
   It resolves a link to `CLAUDE.md` but has no index of its headings, so
   **an anchored link into `CLAUDE.md` reports `MISSING ANCHOR` even when the heading exists.**
@@ -329,7 +334,8 @@ that file is a diff someone reads, not a command someone reruns until the build 
   rule and back; do not restate it here. **Rule 8, `ATTRIBUTE KIND`**, is the one rule that reads
   what a block *means* rather than how it is formed: a handler attribute of the wrong kind for its
   method compiles and fails at pipeline build. Its one corpus hit is marked, so CI runs `--plant`
-  beside the whole-repo step to show the rule still fires — `CLAUDE.md` § *Handler attributes
+  beside the whole-repo step to show the rule still fires, and the same plants prove `SYNC_ONLY`
+  and rule 9, `INDENTED FENCE`, each case beside its control — `CLAUDE.md` § *Handler attributes
   match their handler*.
 - **`urlmap --check-shape`** — the navigation's shape: at least 2 pages per section, at most 20
   top-level entries, at most 4 URL segments, and no `SUMMARY.md` heading with leading whitespace.

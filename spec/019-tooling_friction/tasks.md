@@ -122,7 +122,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
   - Notes: `grep -rn 'ATTRIBUTE KIND\|plant\|INDENTED' .claude/` is read for any command quoting a fact this
     task changed (the citation rule runs one way, the dependency both)
 
-- [ ] **Task 1.7:** Move `tools/README.md`'s figures and plant prose
+- [x] **Task 1.7:** Move `tools/README.md`'s figures and plant prose
   - Input: `tools/README.md` row 1 (line 145) and line 248; ledger entry D2 and D9
   - Output: row 1 reads **170** with a paragraph in the form of the existing *"Rows … moved at …"* ones;
     line 248 states **nine** plants and *rules 8's and 9's*; row 2's figures unchanged
