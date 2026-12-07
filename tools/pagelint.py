@@ -112,7 +112,7 @@ Usage:
     python3 tools/pagelint.py contents/Glossary.md     # specific pages
     python3 tools/pagelint.py --changed origin/master  # strict on changed blocks
     python3 tools/pagelint.py --fix                    # repair, then report what is left
-    python3 tools/pagelint.py --plant                  # rule 8's planted cases; exit 0 if all behave
+    python3 tools/pagelint.py --plant                  # rules 8's and 9's planted cases; exit 0 if all behave
     python3 tools/pagelint.py --per-page               # page<TAB>warnings, sorted; summary on stderr
 
 --per-page replaces the findings with one row per page that has a warning, so a
@@ -679,37 +679,80 @@ def check_indented_fence(page):
     return findings
 
 
+def _attribute_kind_findings(page):
+    return check_attribute_kind(page)[0]
+
+
+def _plant_block(above, body, indent='', tag='csharp'):
+    """A plant page: an H1, the lines above the fence, then the fence itself."""
+    return (['# Plant', ''] + above + [f'{indent}```{tag}'] + [indent + b for b in body]
+            + [f'{indent}```'])
+
+
+_MARKED = '<!-- pagelint: attr-mismatch-intended the mistake this section teaches -->'
+_SYNC_ON_ASYNC = ['[UsePolicy("retry", step: 1)]',
+                  'public override async Task<X> HandleAsync(X c, CancellationToken t)']
+_ASYNC_ON_SYNC = ['[RequestLoggingAsync(0, HandlerTiming.Before)]',
+                  'public override X Handle(X c)']
+_MATCHED = ['[UsePolicy("retry", step: 1)]', '[RequestLogging(0, HandlerTiming.Before)]',
+            'public override X Handle(X c)']
+_TIMEOUT_ON_ASYNC = ['[TimeoutPolicy(milliseconds: 5000, step: 1)]',
+                     'public override async Task<X> HandleAsync(X c, CancellationToken t)']
+_TIMEOUT_ON_SYNC = ['[TimeoutPolicy(milliseconds: 5000, step: 1)]',
+                    'public override X Handle(X c)']
+_FENCED = ['public class X : IRequest { }']
+
+# The red-proofs for rules 8 and 9, each case beside its control.
+# (name, checker, plant page lines, rule expected, hits expected)
+PLANTS = (
+    ('sync attribute on HandleAsync', _attribute_kind_findings,
+     _plant_block([], _SYNC_ON_ASYNC), 'ATTRIBUTE KIND', 1),
+    ('...Async attribute on Handle', _attribute_kind_findings,
+     _plant_block([], _ASYNC_ON_SYNC), 'ATTRIBUTE KIND', 1),
+    ('matched pair, sync on Handle', _attribute_kind_findings,
+     _plant_block([], _MATCHED), 'ATTRIBUTE KIND', 0),
+    ('mismatch under a marker with a reason', _attribute_kind_findings,
+     _plant_block([_MARKED], _SYNC_ON_ASYNC), 'ATTRIBUTE KIND', 0),
+    ('a marker with no reason', _attribute_kind_findings,
+     _plant_block(['<!-- pagelint: attr-mismatch-intended -->'], _SYNC_ON_ASYNC),
+     'ATTRIBUTE KIND MARKER', 1),
+    ('sync-only [TimeoutPolicy] on HandleAsync', _attribute_kind_findings,
+     _plant_block([], _TIMEOUT_ON_ASYNC), 'ATTRIBUTE KIND', 1),
+    ('sync-only [TimeoutPolicy] on Handle', _attribute_kind_findings,
+     _plant_block([], _TIMEOUT_ON_SYNC), 'ATTRIBUTE KIND', 0),
+    ('a csharp fence at four spaces', check_indented_fence,
+     _plant_block([], _FENCED, indent=' ' * 4), 'INDENTED FENCE', 1),
+    ('a csharp fence at three spaces', check_indented_fence,
+     _plant_block([], _FENCED, indent=' ' * 3), 'INDENTED FENCE', 0),
+)
+
+# A literal on purpose, not len(PLANTS): deleting a plant must fail the run, so
+# the number is edited together with the table and never derived from it
+# (spec 019 ledger 89).
+EXPECTED_PLANTS = 9
+
+
 def plant():
-    """Rule 8's red-proof, in memory: exit 0 only if every plant behaves.
+    """Rules 8's and 9's red-proof, in memory: exit 0 only if every plant behaves.
 
     A mode rather than a file under contents/, because pagelint refuses paths
     outside it and a plant page would publish. The first three are the probe's;
-    the last two exist because the opt-out does.
+    the next two exist because the opt-out does; the last four are SYNC_ONLY's
+    and rule 9's, each with its control. Exit 1, too, when PLANTS and
+    EXPECTED_PLANTS disagree.
     """
-    marked = '<!-- pagelint: attr-mismatch-intended the mistake this section teaches -->'
-    sync_on_async = ['[UsePolicy("retry", step: 1)]',
-                     'public override async Task<X> HandleAsync(X c, CancellationToken t)']
-    async_on_sync = ['[RequestLoggingAsync(0, HandlerTiming.Before)]',
-                     'public override X Handle(X c)']
-    matched = ['[UsePolicy("retry", step: 1)]', '[RequestLogging(0, HandlerTiming.Before)]',
-               'public override X Handle(X c)']
-    plants = (  # (name, lines above the fence, block body, rule expected, hits)
-        ('sync attribute on HandleAsync', [], sync_on_async, 'ATTRIBUTE KIND', 1),
-        ('...Async attribute on Handle', [], async_on_sync, 'ATTRIBUTE KIND', 1),
-        ('matched pair, sync on Handle', [], matched, 'ATTRIBUTE KIND', 0),
-        ('mismatch under a marker with a reason', [marked], sync_on_async, 'ATTRIBUTE KIND', 0),
-        ('a marker with no reason', ['<!-- pagelint: attr-mismatch-intended -->'],
-         sync_on_async, 'ATTRIBUTE KIND MARKER', 1),
-    )
     failed = 0
-    for name, above, body, rule, want in plants:
-        lines = ['# Plant', ''] + above + ['```csharp'] + body + ['```']
-        findings, _ = check_attribute_kind(Page('<plant>', '<plant>', lines))
+    for name, checker, lines, rule, want in PLANTS:
+        findings = checker(Page('<plant>', '<plant>', lines))
         got = sum(1 for f in findings if f.rule == rule)
         ok = got == want
         failed += not ok
         print(f'{"OK    " if ok else "FAILED"} {name}: {rule} x{got}, expected x{want}')
-    print(f'\n{len(plants) - failed} of {len(plants)} plants behave.')
+    if len(PLANTS) != EXPECTED_PLANTS:
+        print(f'\nPLANTS has {len(PLANTS)} entries, EXPECTED_PLANTS is {EXPECTED_PLANTS}: '
+              'the table and the count must change together.')
+        return 1
+    print(f'\n{len(PLANTS) - failed} of {len(PLANTS)} plants behave.')
     return 1 if failed else 0
 
 

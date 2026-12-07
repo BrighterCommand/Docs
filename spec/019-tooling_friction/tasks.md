@@ -97,7 +97,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     `INDENTED FENCE`; `python3 tools/pagelint.py` reports **0** of them on the corpus
   - Notes: reads `page.prose` only, so a four-space line inside a legitimate fence is never a finding
 
-- [ ] **Task 1.4:** Make the plant table a tuple with a declared count, and add the four plants
+- [x] **Task 1.4:** Make the plant table a tuple with a declared count, and add the four plants
   - Input: `tools/pagelint.py` `plant()` and its table; `design.md` § *Phase 1* plant table
   - Output: `PLANTS` and `EXPECTED_PLANTS = 9` at module level; `plant()` returns 1 and prints both
     numbers when they differ; four new plants — `[TimeoutPolicy]` above `HandleAsync` (expects
