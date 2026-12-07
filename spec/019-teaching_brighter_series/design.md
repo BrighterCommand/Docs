@@ -1,7 +1,7 @@
 # Spec 019: Teaching Brighter — Blog and Video Series — Design
 
 **Created:** 2026-12-07
-**Status:** In review — `/spec:review` 2026-12-07; findings in §15. Thirteen episodes in two arcs,
+**Status:** In review — `/spec:review` 2026-12-07; findings in §15; DQ1–DQ3 ruled. Thirteen episodes in two arcs,
 each followed by a comparison (§4.1). Implementation waits for Ian's docs work, Darker V5 (Docs #222)
 and the Sweeper/Archiver changes; design, review and tasks do not (§8)
 
@@ -24,9 +24,9 @@ and the Sweeper/Archiver changes; design, review and tasks do not (§8)
 
 ## 1. The requirements, re-verified
 
-Each deliverable re-read against what the probes found and what Ian ruled on 2026-12-07. Nine
-deltas: one already done, four that changed shape, two that grew, one defect against approved text,
-and one new dependency.
+Each deliverable re-read against what the probes found and what Ian ruled on 2026-12-07. Ten
+deltas: one already done, four that changed shape, three that grew, one defect against approved text
+(since ruled), and one new dependency.
 
 | # | Requirement said | Measured | Delta |
 |---|---|---|---|
@@ -36,7 +36,8 @@ and one new dependency.
 | Δ4 | §3 order: outline → agreed → **slides → code** | A slide that shows code needs the code to be final first; otherwise AC5 fails on the deck the moment the code changes | **Changed shape.** The order is **outline → agreed → code → slides → clips → script and post → check**. AC3a (slides only after the outline is agreed) is unaffected |
 | Δ5 | P0-3 lists six commands; code has no command | Building, pinning, running and controlling the code is a step with its own refusals (§5.3) | **Grew.** A seventh command, **`/series:code`** (D3c) |
 | Δ6 | D7: `slides.pptx` drafted from the outline | A deck generated straight into `.pptx` cannot be diffed or reviewed, and regenerating it would overwrite Ian's edits (Q13) | **Grew.** A committed **`slides.md`** (the slide spec) is rendered to `slides.pptx` by a new **`tools/makedeck.py`** (D8a). `slides.md` is reviewable text; the `.pptx` is Ian's once edited |
-| Δ7 | AC6: AI-tell scan reports **0** hits | Ian's own corpus hits the candidate list at **0.0–0.6 per 1,000 words** (probe 2): *"it's worth noting"* ×2, *"empowering"* ×2, *"leverage"*. A 2,000-word script in his voice would be expected to carry about one | **Defect against approved text.** "0 hits" would make the pipeline rewrite genuine Ian. Recorded here, words left standing, a ruling proposed in §13 (DQ1) |
+| Δ7 | AC6: AI-tell scan reports **0** hits | Ian's own corpus hits the candidate list at **0.0–0.6 per 1,000 words** (probe 2): *"it's worth noting"* ×2, *"empowering"* ×2, *"leverage"*. A 2,000-word script in his voice would be expected to carry about one | **Defect against approved text, ruled.** Ian amended AC6 to a threshold (DQ1); requirements R8 records it |
+| Δ10 | Nothing said how a new machine gets the tools | Ian: *"let's add tool dependencies to AGENTS.md and a check for them, with advice on how to install, in case this runs on a new machine"* | **Grew, and delivered early.** `AGENTS.md` and `tools/depcheck.py` (§6.3), built during this review; every `/series:*` command runs `depcheck --for <itself>` first |
 | Δ8 | §7.1's eleven candidates; P1-1 *"episodes 2–5, completing the tutorial ladder"*; P2-1/P2-2; Q4 *"two dedicated episodes late"* | **Ruled 2026-12-07**: in-process (1–4), *Coming from MediatR* (5), messaging (6–12) with Kafka at 7 — *"RMQ as an example of a queue and Kafka as an example of a stream"* — and *Coming from MassTransit or Wolverine* (13) | **Changed shape.** §4.1 carries the thirteen. The approved words are left standing and mapped in §12 |
 | Δ9 | P0 starts once requirements and design are approved | Ian: *"I will complete the docs work, Darker and the Sweeper/Archiver changes, before tackling the plan, but that doesn't stop us mapping it out"* | **New dependency.** Implementation starts after Docs #222 and the Sweeper/Archiver docs work have closed, so episodes link to docs that describe Darker V5 and the current sweeper. Design, review and tasks proceed now |
 
@@ -172,7 +173,9 @@ series/
         │   └── durations.tsv               name, seconds, sha256 of the tape
         ├── script.md                       spoken; beats keyed to slides and clips
         └── post.md                         written; for write.as
+AGENTS.md                                   D11 tool dependencies, for a new machine (delivered)
 tools/
+├── depcheck.py                             D12 installed? with install advice (§6.3, delivered)
 ├── episodecheck.py                         D8  the instrument (§6)
 └── makedeck.py                             D8a slides.md → slides.pptx (§6.2)
 ```
@@ -339,8 +342,9 @@ V5 work will change. `bin/` and `obj/` are already ignored (`.gitignore:12-13`).
 Each is a `.claude/commands/series/<name>.md` with the frontmatter shape of
 `.claude/commands/spec/*.md` (`allowed-tools`, `description`), takes an episode number, and resolves
 the directory from `SeriesPlan.md`. **Every one starts by `cd`-ing to
-`git rev-parse --show-toplevel`**, because of the friction ledger's `cd` failure. Each ends by
-naming the next command.
+`git rev-parse --show-toplevel`**, because of the friction ledger's `cd` failure, **then runs
+`python3 tools/depcheck.py --for <its name>`** and stops on exit 1, printing the install advice.
+Each ends by naming the next command.
 
 | Command | Reads | Writes | Refuses when |
 |---|---|---|---|
@@ -393,6 +397,21 @@ titles from `## [S<n>]`, bullets, code in Menlo one paragraph per line (probe 3'
 shapes named `code:<n>`, and a placeholder with the clip's name on clip slides, for Ian to swap for
 the video. Writes `.slides-generated`. Deterministic: the same `slides.md` gives the same text, so a
 re-render can be compared.
+
+### 6.3 `tools/depcheck.py` and `AGENTS.md` — D12, D11, delivered during the design review
+
+`python3 tools/depcheck.py [--for gates|series|<command>|--list]`. Twelve dependencies, each
+**required** by some targets and **optional** for others, each with a probe and an install command:
+Python ≥ 3.9, .NET SDK ≥ 9, the .NET 9 runtime (a newer SDK builds `net9.0` but cannot run it),
+`python-pptx`, `vhs` ≥ 2.0, `ffmpeg`, `ffprobe`, `bat`, `whisper-cli`, a whisper model,
+`yt-dlp`, `gh`. Exit 1 when a required one is missing, 0 otherwise, 2 on bad arguments.
+`AGENTS.md` carries the same table for a reader and says to change both together.
+
+**Red-proof, run 2026-12-07.** `--for clips` with everything installed: exit **0**. The same with
+`PATH` narrowed to `/usr/bin:/bin` and the Python directory: exit **1**, **3** `MISSING`
+(`vhs`, `ffmpeg`, `ffprobe`), each with its install line. A real gap as a third case:
+`--for script-ramble` exits **1** today, because no whisper model is installed. `--for nope`:
+exit **2**, *"nothing was checked"*.
 
 ---
 
@@ -481,7 +500,7 @@ Episodes 2–13 run through the commands after phase 7, without a spec each (Q8)
 
 | Gate | Walks | Movement | Cause |
 |---|---|---|---|
-| `linkcheck` | every `.md` on disk except under `.git`, `.github`, `.claude`, `.repomix`, `spec`, `node_modules` (`tools/linkcheck.py:52,108-113`) — **gitignored files included**: it walks the filesystem, not the index | **+1 per `.md` under `series/`**: +2 in phase 1, **+4** in phase 4–5 (`brief`, `slides`, `script`, `post`), so **+6 by the pilot's end**; +4 per later episode. Broken: 0 | `series/` is inside its walk. The commands, under `.claude/`, are not. **This is a movement the README's row 1 will need**, and its links — relative ones between series files — are checked, which is wanted. Posts' `https://` links are skipped by design (`tools/linkcheck.py:200`) |
+| `linkcheck` | every `.md` on disk except under `.git`, `.github`, `.claude`, `.repomix`, `spec`, `node_modules` (`tools/linkcheck.py:52,108-113`) — **gitignored files included**: it walks the filesystem, not the index | **+1 per `.md` under `series/`**: +2 in phase 1, **+4** in phase 4–5 (`brief`, `slides`, `script`, `post`), so **+6 by the pilot's end**; +4 per later episode. **Plus 1 for `AGENTS.md`, already moved: 170 → 171** during the design review. Broken: 0 | `series/` is inside its walk. The commands, under `.claude/`, are not. **This is a movement the README's row 1 will need**, and its links — relative ones between series files — are checked, which is wanted. Posts' `https://` links are skipped by design (`tools/linkcheck.py:200`) |
 | `pagelint` | `contents/` + `README.md` | **none** | no published page touched |
 | shape · redirects · `--verify` | `SUMMARY.md`, `.gitbook.yaml`, the live site | **none** | no `SUMMARY.md` change |
 | `symbolcheck` | `contents/` (`PAGES_DIR`) | **none** | |
@@ -522,18 +541,15 @@ A category error for a process spec. `series/` is not published by GitBook, and 
 
 ## 13. Design questions
 
-1. **DQ1 — AC6's threshold.** *Recommendation:* fail above **1.0 hit per 1,000 words** or **3.0
-   em-dashes per 1,000 words** — above Ian's measured maxima (0.6 and 1.8), far below the control
-   (152.9 and 12.4) — and print **every** hit regardless, so Ian sees each one and keeps or cuts it.
-   Requires Ian to amend AC6, since it is approved text
-2. **DQ2 — route B's transcription.** Ian's ramble needs turning into text. *Recommendation:*
-   `brew install whisper-cpp` with a small English model, run locally, so the recording never leaves
-   the machine; ramble audio and transcript gitignored like the talks. The alternative, an unlisted
-   YouTube upload and `yt-dlp` captions, publishes the ramble. Depends on Ian's preference and
-   permission to install
-3. **DQ3 — colour in clips.** *Recommendation:* `brew install bat` for syntax-highlighted `cat`
-   output. Probe 4 shows monochrome is legible; colour is easier to follow. Cheap, and optional:
-   tapes fall back to `cat` when `bat` is absent, so a clip regenerates either way
+1. **DQ1 — AC6's threshold.** *Ruled 2026-12-07:* fail above **1.0 hit per 1,000 words** or **3.0
+   em-dashes per 1,000 words**, above Ian's measured maxima (0.6 and 1.8) and far below the control
+   (152.9 and 12.4), and print **every** hit regardless. AC6 amended accordingly
+2. **DQ2 — route B's transcription.** *Ruled 2026-12-07:* `whisper-cpp`, run locally, so the
+   recording never leaves the machine; ramble audio and `ramble.txt` gitignored like the talks.
+   Ian installed it (`whisper-cli`, whisper.cpp 1.9.6). **The model is not installed yet**:
+   `depcheck --for script-ramble` exits 1 and prints the download. Phase 5 needs it for route B
+3. **DQ3 — colour in clips.** *Ruled 2026-12-07:* `bat`, installed (0.27.0). Optional in
+   `depcheck`: tapes fall back to `cat` when it is absent, so a clip regenerates either way
 4. **DQ4 — the MediatR aside in the pilot.** *Resolved by the restructure:* episode 5 is the MediatR
    episode, so episode 1 carries one sentence pointing to it, not an aside. The claims machinery is
    first exercised in episode 5; `--claims` is still red-proofed in phase 2 with a fixture, so it is
@@ -565,6 +581,7 @@ A category error for a process spec. `series/` is not published by GitBook, and 
 | DR4 | Episode 3's streaming API was read from the local clone, *"not compiled against 5.0.0"* | Compiled against the released 5.0.0, with a control (probe 6) |
 | DR5 | `episodecheck` exited 2 without `ffprobe`, though MP4s are gitignored and a fresh clone has none | Clip lengths come from `durations.tsv`; `ffprobe` only confirms an MP4 that exists |
 | DR6 | The phase 1 PR edits `tools/README.md` row 1, as open PR #224 does | Ordering stated: #224 first |
+| DR7 | Nothing told a new machine what to install | `AGENTS.md` and `tools/depcheck.py`, red-proofed (§6.3) |
 
 ## Appendix A — probe 5's source, the seed for episode 1's `code/`
 
