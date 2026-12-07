@@ -105,7 +105,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     three (×0)
   - Notes: depends on 1.2 and 1.3
 
-- [ ] **Task 1.5:** Red-prove all three checks, two ways each
+- [x] **Task 1.5:** Red-prove all three checks, two ways each
   - Input: tasks 1.2–1.4; standing obligation 3; AC1, AC4, AC5
   - Output: § *Phase 1 as executed* records the output of: a scratch page with `[TimeoutPolicy]` above
     `HandleAsync` → `ATTRIBUTE KIND` ×1, and above `Handle` → 0; a scratch page with a four-space fence →
@@ -309,6 +309,46 @@ Branch `spec/019-phase-1-pagelint`, from `a239daa`. Brighter tag `10.8.2`.
 | Plants | `python3 tools/pagelint.py --plant` → **5 of 5** | — | design says 5 |
 
 Nothing differs from `design.md`. The defect ledger gains no row from this task.
+
+### Task 1.5 — red-proofs
+
+`pagelint.py <path>` refuses a path outside `contents/`, so the scratch pages were run
+two ways. **Method 1, module API:** four scratch pages in the session scratchpad (H1,
+`Reference` banner, an opening sentence, then the case), read with
+`pagelint.check_attribute_kind(pagelint.Page(path, rel, lines))` and
+`pagelint.check_indented_fence(...)`. **Method 2, real CLI:** each page copied in turn to
+`contents/ZzScratch019.md` (untracked, not in `SUMMARY.md`), run per-file and repo-wide,
+then deleted. `--changed` was not exercised: an untracked file is in no diff.
+
+| Case | Method 1 (API) | Method 2 (`pagelint.py contents/ZzScratch019.md`) | Repo-wide with the page present |
+|---|---|---|---|
+| `[TimeoutPolicy]` above `HandleAsync` | `ATTRIBUTE KIND` ×1 | `ATTRIBUTE KIND` ×1, exit **1** | 1 error, 163 pages, exit **1** |
+| `[TimeoutPolicy]` above `Handle` (control) | ×0 | 0 errors, 0 warnings, exit **0** | — |
+| ```` ```csharp ```` fence at four spaces | `INDENTED FENCE` ×1 | `INDENTED FENCE` ×1, exit **1** | 1 error, 163 pages, exit **1** |
+| ```` ```csharp ```` fence at three spaces (control) | ×0 | 0 errors, exit **0** — one `USING DIRECTIVES` warning, the block having no `using` | — |
+
+```text
+contents/ZzScratch019.md:12: ATTRIBUTE KIND: [TimeoutPolicy] has no async form, and is on HandleAsync. Use [UseResiliencePipelineAsync], or mark the block <!-- pagelint: attr-mismatch-intended <reason> --> if the mismatch is the point
+contents/ZzScratch019.md:9: INDENTED FENCE: a fence takes at most three spaces of indent; at four, or a tab, it is read as an indented code block and no gate sees the code in it
+```
+
+After deletion: `git status --porcelain` → empty; `python3 tools/pagelint.py` → exit 0,
+`0 errors, 89 warnings (using-directive debt: 89 blocks across 29 pages) across 162 pages.`
+
+**AC5.** The plant `a csharp fence at three spaces` deleted from `PLANTS` in the working
+tree, then restored with `git checkout tools/pagelint.py`:
+
+```text
+$ python3 tools/pagelint.py --plant >out.txt; echo "exit $?"     # one plant deleted
+exit 1
+PLANTS has 8 entries, EXPECTED_PLANTS is 9: the table and the count must change together.
+
+$ python3 tools/pagelint.py --plant >out.txt; echo "exit $?"     # restored
+exit 0
+9 of 9 plants behave.
+```
+
+`git diff --stat tools/pagelint.py` → empty afterwards.
 
 
 ## Phase 2 as executed
