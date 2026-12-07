@@ -1,0 +1,324 @@
+# Spec 019: Tooling Friction — Tasks
+
+**Status:** Tasks Phase — awaiting `/spec:review`
+**Requirements:** approved 2026-11-23 · **Design:** approved 2026-12-07
+
+**Four phases, 30 tasks, one pull request per phase.** Phases merge under `tools/README.md`
+§ *One phase is one pull request*, in order, each before the next branch starts. Phases 1, 2 and 4
+change no published page. Phase 3 changes one (`contents/ReactorAndProactor.md`), so it needs the
+maintainer's sign-off, with the head-ref deletion asked for by name.
+
+The phases are shaped by the design's deliverables, not by Research → Core → Supporting → Polish:
+the probes already exist (`probe/`), so there is no research phase, and each tool changes together
+with the corpus it checks. Phases 1 and 2 are independent and may run in either order; phase 3 follows
+phase 2 because it cites `--explain`.
+
+---
+
+## 1. Standing obligations — stated once, binding every task
+
+They are not repeated per task. A task that seems to need one restated has forgotten this section.
+
+**The programme's six:**
+
+1. **Re-derive any count before quoting it**, with the command beside the figure and **two methods
+   that agree**. A figure inherited from `requirements.md`, `design.md`, `tools/README.md` or an
+   earlier phase is stale until re-derived
+2. **Record the mismatch before fixing it**, once, as a fact (*said A; measured B*), in § *Defect
+   ledger* below. Then rewrite the text. Do not narrate how it was found, and do not leave the
+   original standing beside the correction
+3. **A check that has never failed has not been shown to work.** Every new check gets a red-proof
+   with its output recorded, and **every control is two-way**: a known-present case and a
+   known-absent one
+4. **Prose and permission ship together**, read in both directions. Any command file a phase touches
+   is checked: every tool its prose names is in its `allowed-tools`, and every grant is reached by
+   its prose
+5. **Cite `CLAUDE.md`, `tools/README.md` and `design.md`; never restate them**
+6. **Predict gate movement before the work, including "none"**, with the mechanism, from the design's
+   per-phase tables. Then reconcile, and explain any difference rather than adopting the new number
+
+**This spec's subject adds five:**
+
+7. **Move the figure with its row.** Every commit that changes a gate figure changes the
+   `tools/README.md` row in the same commit
+8. **Run `python3 tools/pagelint.py --plant` after any rule edit**, and record the count it prints
+9. **Name a block by page and ordinal, and re-measure the ordinal** at the commit you cite
+10. **A criterion that counts a string says which string**, and is re-run at close
+11. **A behavioural claim is run, with a control, against the released package** — never `src/`.
+    Do not edit `../Brighter` or `../Darker`; probes live in `spec/019-tooling_friction/probe/`
+
+**Merge discipline:** branch before committing; green gates before the PR opens; for a phase that
+changes the published site, ask for sign-off and the head-ref deletion by name in the same breath,
+then `gh pr merge N --merge --admin --delete-branch` once CI is green.
+
+**Inherited, by citation:** 016's obligations 8–12 (`spec/016-compile_gate/tasks.md` § 1), 017's
+13, 14, 16 and 17 (`spec/017-compile_repairs/tasks.md` § 1) and 018's obligation list
+(`spec/018-compile_residual/tasks.md` § 1).
+
+---
+
+## 2. Predicted gate movement
+
+Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
+
+| Phase | `linkcheck` | `pagelint` | `--plant` | `blockcheck --report` | the rest |
+|---|---|---|---|---|---|
+| 1 | 170 (row 1 moves, number does not) | 0 / 89 / 162 | 5 → **9** of 9 | none | none |
+| 2 | 170 | 0 / 89 / 162 | 9 of 9 | 997 / 892 / 76 / 29 → **997 / 893 / 75 / 29**, baseline 892 → 893 | none |
+| 3 | 170 | 0 / 89 / 162 | 9 of 9 | 997 / 893 / 75 / 29 | none |
+| 4 | 170 | 0 / 89 / 162 | 9 of 9 | 997 / 893 / 75 / 29 | none |
+
+---
+
+## Phase 1 — `pagelint`: #211, the fence rule, the plant count *(8 tasks, one PR, no page changes)*
+
+- [ ] **Task 1.1:** Take the phase's baseline and re-derive the figures it rests on
+  - Input: `design.md` § *Experiments* B and C, § *What changed since the requirements*;
+    `tools/pagelint.py:178–184`
+  - Output: § *Phase 1 as executed* holds, each with its command and a second method that agrees:
+    `SYNC_ONLY` re-derived at 10.8.2 (the recipe's output and `git grep -c 'class TimeoutPolicyAttribute'`),
+    the indented-fence counts (`grep -rnE '^ {4,}(```|~~~)' contents/ | wc -l` and the `Page`-based
+    histogram), the four `[TimeoutPolicy]` sites by file and line, and `python3 tools/pagelint.py --plant`
+    printing **5 of 5**
+  - Notes: any figure that differs from the design is recorded in § *Defect ledger* as *said / measured*
+    before anything is edited
+
+- [ ] **Task 1.2:** Add `SYNC_ONLY` and extend rule 8 to read it
+  - Input: `tools/pagelint.py` (`PAIRED`, `ATTR_KIND_RE`, `scan()`); `design.md` § *Phase 1*
+  - Output: `SYNC_ONLY = ('TimeoutPolicy',)` beside `PAIRED`, with the recipe and its stated limit
+    (direct `RequestHandlerAttribute` subclasses only) in its comment; `grep -c 'SYNC_ONLY' tools/pagelint.py`
+    ≥ 2; the message for `[TimeoutPolicy]` above `HandleAsync` names `UseResiliencePipelineAsync`
+    and does not name `TimeoutPolicyAsync`
+  - Notes: for a `SYNC_ONLY` name the only wrong position is above `HandleAsync`
+
+- [ ] **Task 1.3:** Add rule 9, `INDENTED FENCE`
+  - Input: `tools/pagelint.py` (`FENCE_RE`, `Page.prose`, the rule table); `design.md` § *Experiment C*
+  - Output: a rule reporting a **prose** line matching `^( {4,}|\t)(`{3,}|~{3,})` as an error named
+    `INDENTED FENCE`; `python3 tools/pagelint.py` reports **0** of them on the corpus
+  - Notes: reads `page.prose` only, so a four-space line inside a legitimate fence is never a finding
+
+- [ ] **Task 1.4:** Make the plant table a tuple with a declared count, and add the four plants
+  - Input: `tools/pagelint.py` `plant()` and its table; `design.md` § *Phase 1* plant table
+  - Output: `PLANTS` and `EXPECTED_PLANTS = 9` at module level; `plant()` returns 1 and prints both
+    numbers when they differ; four new plants — `[TimeoutPolicy]` above `HandleAsync` (expects
+    `ATTRIBUTE KIND` ×1), above `Handle` (×0), a fence at four spaces (`INDENTED FENCE` ×1), the same at
+    three (×0)
+  - Notes: depends on 1.2 and 1.3
+
+- [ ] **Task 1.5:** Red-prove all three checks, two ways each
+  - Input: tasks 1.2–1.4; standing obligation 3; AC1, AC4, AC5
+  - Output: § *Phase 1 as executed* records the output of: a scratch page with `[TimeoutPolicy]` above
+    `HandleAsync` → `ATTRIBUTE KIND` ×1, and above `Handle` → 0; a scratch page with a four-space fence →
+    `INDENTED FENCE` ×1, at three → 0; one plant deleted → `--plant; echo $?` **non-zero**, restored → **0**;
+    `--plant` → **9 of 9**
+  - Notes: the scratch pages live outside `contents/` and are deleted after the run
+
+- [ ] **Task 1.6:** Update `CLAUDE.md` in the same commit as the rules
+  - Input: `CLAUDE.md` § *Handler attributes match their handler*, § *The ledger*, § *Complete code blocks*;
+    `design.md` § *Phase 1*
+  - Output: § *Handler attributes match their handler* names `SYNC_ONLY`; § *The ledger* gains the two rows in
+    the design (rule 8 via `SYNC_ONLY`, rule 9 `INDENTED FENCE`); one sentence says a fence needs at most three
+    spaces of indent; `grep -c 'SYNC_ONLY' CLAUDE.md` ≥ 1; § *Heading qualification* untouched
+  - Notes: `grep -rn 'ATTRIBUTE KIND\|plant\|INDENTED' .claude/` is read for any command quoting a fact this
+    task changed (the citation rule runs one way, the dependency both)
+
+- [ ] **Task 1.7:** Move `tools/README.md`'s figures and plant prose
+  - Input: `tools/README.md` row 1 (line 145) and line 248; ledger entry D2 and D9
+  - Output: row 1 reads **170** with a paragraph in the form of the existing *"Rows … moved at …"* ones;
+    line 248 states **nine** plants and *rules 8's and 9's*; row 2's figures unchanged
+  - Notes: depends on 1.4
+
+- [ ] **Task 1.8:** Reconcile, then open the phase's pull request
+  - Input: § *Predicted gate movement*; `tools/README.md` § *One phase is one pull request*
+  - Output: § *Phase 1 as executed* has the nine gates' output against the prediction row 1, every difference
+    explained; the PR is open with `Closes #211`; the sign-off asked is for merge only (no page changed)
+  - Notes: ends with `python3 tools/linkcheck.py`, `python3 tools/pagelint.py` and `--plant`
+
+---
+
+## Phase 2 — `blockcheck`: #212, and `--explain`'s second compile *(9 tasks, one PR, no page changes)*
+
+- [ ] **Task 2.1:** Take the phase's *before* and re-derive what the pin carries
+  - Input: `design.md` § *Experiment A*; `probe/analyzers/select.py`; `tools/blockcheck.py --report`
+  - Output: `before.txt` from `python3 tools/blockcheck.py --report` at the commit before the change (997 / 892
+    / 76 / 29), kept under `spec/019-tooling_friction/probe/`; § *Phase 2 as executed* records, by two
+    methods, the 348 packages and 18 that ship `analyzers/` (`project.assets.json` and a directory walk of the
+    package cache), and `Logging.md` #5's ordinal re-measured with the command
+  - Notes: standing obligation 9
+
+- [ ] **Task 2.2:** Build the analyzer list in `blockcheck.py`
+  - Input: `tools/blockcheck.py` staging code; `probe/analyzers/select.py`; `design.md` § *Phase 2*
+  - Output: `analyzer_list(pin)` and `OPT_IN_GENERATORS = ('Microsoft.Extensions.Configuration.Binder',)` with
+    its re-derivation recipe in the comment; `analyzers.txt` written into each pin's staged directory; a
+    package whose `roslyn`/`dotnet` folder is missing ends the run with **exit 2** and "nothing was checked"
+  - Notes: the opt-in claim is re-derived from the package's `.targets`, with the command, not copied from the design
+
+- [ ] **Task 2.3:** Run the generators in `Program.cs`, one compilation per block
+  - Input: `tools/blockcheck/Program.cs`; `probe/analyzers/blockcheck-generators.patch`
+  - Output: `Program.cs` reads `<blocksDir>/analyzers.txt` when present, loads each generator once, runs
+    `CSharpGeneratorDriver.RunGeneratorsAndUpdateCompilation` on each block's own compilation, and a generator
+    that throws is printed while the block's verdict stands; the header's one-compilation-per-block rule is
+    still cited and still true
+  - Notes: depends on 2.2
+
+- [ ] **Task 2.4:** Make `--explain` print the second compile
+  - Input: `tools/blockcheck.py` `--explain` (`:48`, `:1386`); `spec/018-compile_residual/probe/second.py`; D10
+  - Output: `python3 tools/blockcheck.py --explain <id>…` prints, after the first compile's errors, the second
+    compile's rows as `id<TAB>code<TAB>line:col<TAB>message`; usage text updated; no new flag
+  - Notes: depends on 2.3
+
+- [ ] **Task 2.5:** Red-prove the analyzer input, three ways
+  - Input: standing obligation 3; AC3; `design.md` § *Phase 2* red-proof
+  - Output: § *Phase 2 as executed* records: a scratch page with a `[LoggerMessage]` partial is **BUILT**; the
+    same page with `analyzers.txt` emptied is **FAILED `CS8795`**; a scratch page carrying that partial plus a
+    deliberate `CS0103` is still **FAILED**; and a scratch page using the Binder generator's output is
+    unchanged by the opt-in drop
+  - Notes: the scratch pages are staged outside `contents/` and deleted
+
+- [ ] **Task 2.6:** Run `--report` after, diff against *before*, and write the baseline row
+  - Input: `before.txt`; `tools/blockcheck/baseline.tsv`; `design.md` § *Experiment A*
+  - Output: `after.txt`; `diff <(grep -E '^(BUILT|FAILED|SKIPPED)\s' before.txt) <(… after.txt)` prints exactly
+    **one** changed row, `Logging.md` #5 FAILED → BUILT, with **0 findings**; `baseline.tsv` gains
+    `contents/Logging.md	5	LoggingContext.cs	<commit>` and its count reads **893**; D7 is recorded in
+    § *Defect ledger* as *said FAILED; measured BUILT*, with 018's closed `tasks.md` left unedited
+  - Notes: any other moved block is a finding, listed here by page and ordinal before anything is changed
+
+- [ ] **Task 2.7:** Compare `--explain` to the 018 probe
+  - Input: AC10; `spec/018-compile_residual/probe/second.py`; one block it names as mixed
+  - Output: § *Phase 2 as executed* shows `--explain <id>` against `second.py` on the same block, and the rows
+    agree on code, line and column; one block that builds is also run, and prints no second-compile rows
+  - Notes: depends on 2.4. The control is the block that builds
+
+- [ ] **Task 2.8:** Update `tools/README.md` and `CLAUDE.md` with the figures
+  - Input: `tools/README.md` row 9; `CLAUDE.md` § *Compiling an example, and against what*
+  - Output: row 9 reads **997 / 893 / 75 / 29** with a paragraph on what the analyzers do and the opt-in;
+    `CLAUDE.md` gains one sentence that the build runs the generators a reader's project would; `grep -rn
+    '--classify\|--explain\|blockcheck' .claude/` read for anything those edits falsify
+  - Notes: standing obligation 7 — one commit with the number
+
+- [ ] **Task 2.9:** Reconcile, then open the phase's pull request
+  - Input: § *Predicted gate movement*; `tools/README.md` § *One phase is one pull request*
+  - Output: § *Phase 2 as executed* has the nine gates against prediction row 2, every difference explained;
+    PR open with `Closes #212`; `python3 tools/pagelint.py --plant` still **9 of 9**
+  - Notes: ends with the same three commands as 1.8
+
+---
+
+## Phase 3 — the readings and one sentence *(6 tasks, one PR, changes one page)*
+
+- [ ] **Task 3.1:** Re-run the mixed-pipeline probe against 10.8.2
+  - Input: `design.md` § *Experiment D*; `probe/pipeline-mix`
+  - Output: § *Phase 3 as executed* holds the probe's output for all eight cases: the four mixes throw
+    `ConfigurationException`, the four controls do not, and the host starts with all eight registered
+  - Notes: standing obligation 11; this re-runs after phase 2 so the recorded run is the one the sentence cites
+
+- [ ] **Task 3.2:** Reword the `**Critical:**` sentence in `contents/ReactorAndProactor.md`
+  - Input: `contents/ReactorAndProactor.md:73`; task 3.1's output
+  - Output: the sentence replacing *"will cause runtime errors"* says mixing throws `ConfigurationException`
+    when Brighter builds the pipeline, at the first dispatch of that request, not at startup; the banner,
+    opening sentence and every `##` heading are untouched (`git diff --stat` shows one line changed)
+  - Notes: re-measure the line with `grep -n 'Mixing sync and async' contents/ReactorAndProactor.md`
+
+- [ ] **Task 3.3:** Add the two readings to `.claude/commands/spec/tasks.md`
+  - Input: `.claude/commands/spec/tasks.md` (standing obligations at `:40`); `design.md` § *Phase 3*
+  - Output: two bullets: a phase opens by reading `git diff --name-only <last close> <phase base> -- contents`
+    and every block a non-programme PR changed (ledger 86); a recurrence check is a shape check over blocks
+    through `pagelint.Page`, committed, and red-proven three ways (ledger 94)
+
+- [ ] **Task 3.4:** Add the same two to `implement.md` and `ralph-implement.md`
+  - Input: `.claude/commands/spec/implement.md` (`:15`), `.claude/commands/spec/ralph-implement.md`
+  - Output: each file carries both readings at the step that opens a phase; `grep -c 'git diff --name-only'
+    .claude/commands/spec/{tasks,implement,ralph-implement}.md` is ≥ 1 in each
+  - Notes: depends on 3.3; cites, does not restate, the wording
+
+- [ ] **Task 3.5:** Check prose and permission in both directions on the three command files
+  - Input: standing obligation 4; the three files' frontmatter `allowed-tools`
+  - Output: § *Phase 3 as executed* lists, per file, each tool its prose names against its grant, and each grant
+    against the prose that reaches it, with the command used; none missing, none unreached
+  - Notes: the check is a script or a grep, committed or quoted, not an impression
+
+- [ ] **Task 3.6:** Reconcile, then open the phase's pull request
+  - Input: § *Predicted gate movement*; `tools/README.md` § *One phase is one pull request*
+  - Output: § *Phase 3 as executed* has the nine gates against prediction row 3; PR open; **the sign-off asked
+    for names the changed page and the head-ref deletion** in the same breath, since a published page changed
+  - Notes: ends with `python3 tools/urlmap.py --verify` because a page changed, though no URL should move
+
+---
+
+## Phase 4 — Acceptance *(7 tasks, one PR, no page touched)*
+
+- [ ] **Task 4.1:** Walk the criteria with no instrument first: **2, 6 (wording) and 9**
+  - Input: `requirements.md` § *Acceptance criteria*; the diffs of phases 1–3
+  - Output: § *Acceptance walk* records, for each of the three, what was read, against what, and by whom; AC2 also
+    shows `grep -c 'SYNC_ONLY' tools/pagelint.py CLAUDE.md`
+  - Notes: the maintainer reads AC2's `CLAUDE.md` text against the `pagelint.py` diff, AC6's sentence and AC9's
+    placement
+
+- [ ] **Task 4.2:** Walk the criteria that have an instrument: **1, 3, 4, 5 and 10**
+  - Input: `requirements.md` § *Acceptance criteria*; the red-proof outputs of phases 1 and 2
+  - Output: § *Acceptance walk* names, per criterion, the command and its output, re-run at close rather than
+    quoted from the phase
+
+- [ ] **Task 4.3:** Walk AC7 and AC8: every gate against its README row, and both issues closed
+  - Input: `tools/README.md` rows 1–9; AC7, AC8
+  - Output: the nine gate commands, `python3 tools/urlmap.py` and `--verify`, each with output beside the
+    README figure; `gh issue view 211 --json state,closedByPullRequestsReferences` and `212` showing CLOSED
+    with the merged PR; `git log -p -- tools/README.md` shows each moved figure moved in its own commit
+  - Notes: a gate reporting exit 2 is recorded as unchecked, never as clean
+
+- [ ] **Task 4.4:** Run the backwards check
+  - Input: the ref the spec started from (`2735b4d`)
+  - Output: `git diff --stat 2735b4d -- contents/` lists **only** `contents/ReactorAndProactor.md`; the same for
+    `git diff --stat 2735b4d -- ../Brighter ../Darker`, which prints nothing, and every other changed file is
+    one the design names
+  - Notes: anything else is recorded in § *Defect ledger*, not tidied away
+
+- [ ] **Task 4.5:** Write the defect ledger
+  - Input: every *said / measured* row recorded in phases 1–3, and design D1–D10
+  - Output: § *Defect ledger* with a *found by* column distinguishing the instrument's wins from the
+    re-derivation's; D7 (*said FAILED; measured BUILT*) and D8 (*AC1 said one more; measured four*) are rows
+
+- [ ] **Task 4.6:** Write the friction ledger
+  - Input: the spec's own record of where the workflow got in the way
+  - Output: § *Friction ledger*, numbered from **101**, continuing 018's 81–100, one row per cost with what it
+    cost and what the next spec should do
+
+- [ ] **Task 4.7:** Close: README checklist and the residual gap
+  - Input: `spec/019-tooling_friction/README.md`; § *Defect ledger*
+  - Output: the README's status and checklist updated to the finished state; one sentence naming the residual
+    gap, which is the line the next spec starts from; the totals line below matches `grep -c '^- \[.\] \*\*Task'`
+  - Notes: `.accepted` is written only after the maintainer approves the walk
+
+---
+
+## Phase 1 as executed
+
+*(filled during phase 1)*
+
+## Phase 2 as executed
+
+*(filled during phase 2)*
+
+## Phase 3 as executed
+
+*(filled during phase 3)*
+
+## Acceptance walk
+
+*(filled in phase 4)*
+
+## Defect ledger
+
+| # | Said | Measured | Found by |
+|---|---|---|---|
+| | | | |
+
+## Friction ledger
+
+| # | Friction | What it cost | The next spec should |
+|---|---|---|---|
+| | | | |
+
+---
+
+**Totals: 30 tasks — phase 1: 8, phase 2: 9, phase 3: 6, phase 4: 7.**
