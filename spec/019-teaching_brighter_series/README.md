@@ -1,7 +1,7 @@
 # Spec 019: Teaching Brighter — Blog and Video Series
 
 **Created:** 2026-12-06
-**Status:** Design Phase — requirements approved 2026-12-07
+**Status:** Tasks Phase — design approved 2026-12-07
 
 > **Re-derive this README before executing it.** It was written before anyone looked — check every
 > count and every named gap against the tree, with the command beside the figure.
@@ -103,7 +103,7 @@ deliverable is the pipeline (skills, voice guide, series plan), then the episode
 - [x] Requirements gathered
 - [x] Requirements reviewed and approved
 - [x] Documentation outline created
-- [ ] Outline reviewed and approved
+- [x] Outline reviewed and approved
 - [ ] Writing tasks identified
 - [ ] Writing complete
 - [ ] Documentation reviewed

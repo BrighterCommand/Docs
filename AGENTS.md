@@ -73,8 +73,15 @@ whisper-cli -m ~/.local/share/whisper/ggml-base.en.bin -f ramble.wav -otxt   # w
 filename in the URL, keep the file anywhere, and point the check at it:
 
 ```bash
-export WHISPER_MODEL=~/.local/share/whisper/ggml-small.en.bin   # add to your shell profile to keep it
+echo 'export WHISPER_MODEL=~/.local/share/whisper/ggml-small.en.bin' >> ~/.zshenv
+source ~/.zshenv
 ```
+
+**Put it in `~/.zshenv`, not `~/.zshrc`.** zsh reads `~/.zshenv` for every shell, including the
+non-interactive ones that scripts and coding agents run; `~/.zshrc` is read only by interactive
+terminals, so a variable set there can be invisible to `depcheck` when an agent runs it. In bash,
+the equivalent is `~/.bashrc` plus `~/.bash_profile`. With the model at the default path, no
+variable is needed at all.
 
 `tools/depcheck.py` looks at `$WHISPER_MODEL` first, then
 `~/.local/share/whisper/ggml-base.en.bin`. Both URLs returned HTTP 200 on 2026-12-07

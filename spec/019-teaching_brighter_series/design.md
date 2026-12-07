@@ -1,7 +1,7 @@
 # Spec 019: Teaching Brighter — Blog and Video Series — Design
 
 **Created:** 2026-12-07
-**Status:** In review — `/spec:review` 2026-12-07; findings in §15; DQ1–DQ3 ruled. Thirteen episodes in two arcs,
+**Status:** **APPROVED 2026-12-07** — `.design-approved`. Reviewed against the `/spec:review` checklist; seven findings, all applied (§15); DQ1–DQ3 ruled. Thirteen episodes in two arcs,
 each followed by a comparison (§4.1). Implementation waits for Ian's docs work, Darker V5 (Docs #222)
 and the Sweeper/Archiver changes; design, review and tasks do not (§8)
 
