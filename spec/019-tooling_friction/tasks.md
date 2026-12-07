@@ -138,7 +138,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
 
 ## Phase 2 — `blockcheck`: #212, and `--explain`'s second compile *(9 tasks, one PR, no page changes)*
 
-- [ ] **Task 2.1:** Take the phase's *before* and re-derive what the pin carries
+- [x] **Task 2.1:** Take the phase's *before* and re-derive what the pin carries
   - Input: `design.md` § *Experiment A*; `probe/analyzers/select.py`; `tools/blockcheck.py --report`
   - Output: `before.txt` from `python3 tools/blockcheck.py --report` at the commit before the change (997 / 892
     / 76 / 29), kept under `spec/019-tooling_friction/probe/`; § *Phase 2 as executed* records, by two
@@ -370,7 +370,37 @@ Nothing moved that was not predicted. PR #223 is open with `Closes #211`.
 
 ## Phase 2 as executed
 
-*(filled during phase 2)*
+Branch `spec/019-phase-2-blockcheck`, from `f3cd3c7`. Brighter tag `10.8.2`.
+
+### Task 2.1 — the *before*, and what the pin carries
+
+`probe/before.txt` is `python3 tools/blockcheck.py --report` at `f3cd3c7`, the three builds first
+(`tools/README.md` row 9's recipe), exit **0**.
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| `--report` | summary line: `997 blocks: 892 BUILT, 76 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`; `0 findings, 29 skipped`; `baseline: 892 blocks required to build` | `grep -cE '^(BUILT\|FAILED\|SKIPPED\|NOT_COMPILABLE)\s' before.txt` → 997; per verdict `grep -cE '^<V>\s'` → 892 / 76 / 29 / 0; `grep -vcE '^\s*(#\|$)' tools/blockcheck/baseline.tsv` → 892 | yes |
+| Packages in the main pin | `project.assets.json`, `libraries` of `type: package` → **348** | a directory walk of the pin's `packageFolders`, each library's `path` → **348** found: 335 in `~/.nuget/packages/`, 13 in `/usr/local/share/dotnet/sdk/NuGetFallbackFolder` | yes |
+| …that ship `analyzers/` | `project.assets.json`, a `files` entry under `analyzers/` → **18** | the same walk, an `analyzers/` directory on disk → **18**, the same 18 names | yes |
+| `Logging.md` #5's ordinal | `python3 tools/blockcheck.py --list \| grep Logging.md` → ordinal **5**, `types`; `--show contents/Logging.md 5` → lines 121–130, the `[LoggerMessage]` partial | `` grep -nE '^ {0,3}```' contents/Logging.md `` → the fifth ```` ```csharp ```` opens at line **121**; `grep -rnE '^\s*\[(LoggerMessage\|JsonSerializable\|OptionsValidator\|GeneratedRegex)' contents` → 1 line, `Logging.md:127`, inside it | yes |
+
+`before.txt`'s row: `FAILED	contents/Logging.md	5	Logging_5	1	CS8795`.
+
+The 18: seven `AWSSDK.*`, `BenchmarkDotNet.Annotations`, `Dapper.AOT`,
+`Microsoft.CodeAnalysis.Analyzers`, `Microsoft.EntityFrameworkCore.Analyzers`,
+`Microsoft.Extensions.Configuration.Binder`, `Microsoft.Extensions.Logging.Abstractions`,
+`Microsoft.Extensions.Options`, `System.ClientModel`, `System.Text.Json`, `TickerQ`, `xunit.analyzers`.
+
+The pin resolves from **two** package folders, not one. `select.py` reads `packageFolders[0]` only.
+That is right at this pin, since all 18 analyzer packages are in the first folder and none of the 13
+in the fallback folder ship `analyzers/`. It bears on task 2.2: `analyzer_list` should look in every
+`packageFolders` entry. And the *missing folder → exit 2* rule should cover the packages that ship
+`analyzers/`, because a lookup in the first folder alone misses 13 packages that are present.
+
+A restore in a scratch copy under SDK 9.0.100 (CI's `9.0.x`) gives the same 348 / 18 and the same
+library set as the repo's `obj/`, which was restored under SDK 11.0.100.
+
+Nothing differs from `design.md`. The defect ledger gains no row from this task.
 
 ## Phase 3 as executed
 
