@@ -25,3 +25,6 @@ ehthumbs.db
 Thumbs.db
 # /spec:ralph-implement's kill-switch: `touch RALPH_STOP` halts the batch before its next task
 RALPH_STOP
+
+# Spec 019: talk transcripts are local voice evidence, not republished (Q14)
+series/voice/*.txt

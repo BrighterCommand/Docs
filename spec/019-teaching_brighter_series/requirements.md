@@ -253,7 +253,7 @@ column records each one's Diátaxis mode where it has one.
 | D3b | `.claude/commands/series/clips.md` | — (command) | Code project + outline → clip scripts → rendered clips, with durations |
 | D6 | `.claude/commands/series/check.md` | — (command) | Runs D8, builds and runs the code; reports |
 | D7 | `series/episodes/01-first-command/` — `brief.md`, `.outline-agreed`, `slides.pptx`, `clips/*.tape` (rendered MP4s gitignored, Q13), `script.md`, `post.md`, code or sample reference | Tutorial | The pilot (P0-5) |
-| D7a | `series/voice/` — `talk-tdd-where-did-it-all-go-wrong.txt`, `talk-kafka-for-dotnet-developers.txt`, plus links to the five posts | Reference | The corpus `VoiceGuide.md` cites. **Transcripts fetched 2026-12-06** with `yt-dlp` (YouTube auto-captions, `en-orig`, de-duplicated): 11,034 and 9,973 words — `wc -w series/voice/*.txt`. Auto-captions are unpunctuated and mishear names (*Kafka* comes out as "CFA" and "kafer"), so they are evidence for **rhythm and phrasing, not for quotation** |
+| D7a | `series/voice/` — `talk-tdd-where-did-it-all-go-wrong.txt`, `talk-kafka-for-dotnet-developers.txt` (**local only, gitignored**, Q14), plus links to the five posts and the two videos | Reference | The corpus `VoiceGuide.md` cites. **Transcripts fetched 2026-12-06** with `yt-dlp` (YouTube auto-captions, `en-orig`, de-duplicated): 11,034 and 9,973 words — `wc -w series/voice/*.txt`. Auto-captions are unpunctuated and mishear names (*Kafka* comes out as "CFA" and "kafer"), so they are evidence for **rhythm and phrasing, not for quotation** |
 | D8 | `tools/episodecheck.py` | — (tool) | P0-6. Built before the pilot, so no criterion that names it is checked by hand |
 | D9 | `series/episodes/02…05-*/` | Tutorial | P1-1 |
 | D10 | `series/episodes/06…11-*/` | per §7.1 | P2 |
@@ -305,7 +305,7 @@ an existing page, not a page.
 
 ## 13. Open questions
 
-Ian ruled Q1–Q12 on 2026-12-06 and Q13 on 2026-12-07. The README asked seven of them under different numbers: README 1
+Ian ruled Q1–Q12 on 2026-12-06, and Q13 and Q14 on 2026-12-07. The README asked seven of them under different numbers: README 1
 → Q1 · 2 → §7.1's order · 3 → Q4 · 4 → Q8 · 5 → Q10 · 6 → Q6 · 7 → Q9.
 
 | Q | Question | Ruling |
@@ -336,6 +336,13 @@ has a different owner once made.
   episode's code
 
 Ruling: **tapes committed, MP4s gitignored; the deck committed, and Ian's once edited.**
+
+**Q14 — ruled 2026-12-07. Are the talk transcripts committed?** **No — local only**, with
+`series/voice/*.txt` in `.gitignore`. They are near-verbatim captions of recordings published by
+NDC and DevTernity, so committing them would republish those recordings' content in a public
+repository. `VoiceGuide.md` quotes short passages with a link and a timestamp to each video, so a
+reader can still check every citation. The drafting commands read the guide, not the transcripts.
+A fresh clone regenerates them with `yt-dlp --write-auto-subs --sub-langs en-orig`.
 
 ## 14. Friction ledger
 
