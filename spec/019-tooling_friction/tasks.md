@@ -190,7 +190,9 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
   - Input: AC10; `spec/018-compile_residual/probe/second.py`; one block it names as mixed
   - Output: § *Phase 2 as executed* shows `--explain <id>` against `second.py` on the same block, and the rows
     agree on code, line and column; one block that builds is also run, and prints no second-compile rows
-  - Notes: depends on 2.4. The control is the block that builds
+  - Notes: depends on 2.4. The control is the block that builds. Ruled (defect ledger row 5): compare on a
+    planted mixed scratch page **and** on a real corpus FAILED block where both sections are equal, with
+    `Logging_5` (builds) as the control
 
 - [ ] **Task 2.8:** Update `tools/README.md` and `CLAUDE.md` with the figures
   - Input: `tools/README.md` row 9; `CLAUDE.md` § *Compiling an example, and against what*
@@ -503,6 +505,72 @@ block, or a block that a later change makes resolvable, because no "mixed" block
 `contents/` at this commit. `pagelint` 0 errors / 89 warnings / 162 pages; `linkcheck` 170 files;
 `grep -rn -- '--explain' .claude/` → no hit, so nothing there is falsified.
 
+### Task 2.5 — the analyzer input, red-proven
+
+The three builds first (`tools/README.md` row 9's recipe), 0 errors each. Two scratch pages in the
+session scratchpad, never under `contents/`: `ZzScratch025Logger.md` (H1, `Reference` banner, an
+opening sentence, then one `types` block: `using System;`, `using Microsoft.Extensions.Logging;`, an
+`internal static partial class OrderLog` with a `[LoggerMessage(LogLevel.Information, "Order placed:
+{OrderId}")]` partial `OrderPlaced(ILogger, string)`) and `ZzScratch025Mixed.md` (the same block, plus a
+method `Place(ILogger logger)` calling `OrderPlaced(logger, undeclaredOrderId)`, a deliberate `CS0103`).
+
+**Method 1, staged outside `contents/`.** A driver builds each page with `pagelint.Page`, passes
+`{rel: page}` to `blockcheck.enumerate_blocks`, and stages with `blockcheck.stage_by_pin` into the
+scratchpad, so `analyzers.txt` is the one the tool writes (27 lines). The Roslyn tool then runs on that
+directory directly (`dotnet tools/blockcheck/bin/Release/net9.0/blockcheck.dll <dir> <refs.txt>`). The
+list is emptied in the **staged copy** with `: > stage/main/analyzers.txt`, never in a tracked file.
+**Method 2, the real CLI.** Both pages copied to `contents/` (untracked, not in `SUMMARY.md`),
+`blockcheck.py --explain` and `--report` run, then both deleted.
+
+| Case | Method 1 (staged in the scratchpad) | Method 2 (`blockcheck.py`, page in `contents/` for the run) | Agree |
+|---|---|---|---|
+| `[LoggerMessage]` partial, generators loaded (known present) | `27 analyzer assemblies, 7 source generators`; `ZzScratch025Logger_1 BUILT 0`; `--explain` → no row | `--report` row `BUILT contents/ZzScratch025Logger.md 1 ZzScratch025Logger_1 0`; `--explain` → no first-compile row for it, `second compile: 1 of 2 block(s) FAILED` (the other page) | yes |
+| The same page, `analyzers.txt` emptied (known absent) | `0 analyzer assemblies, 0 source generators`; `ZzScratch025Logger_1 FAILED 1 CS8795`; `--explain` → `CS8795 9:32 Partial method 'OrderLog.OrderPlaced(ILogger, string)' must have an implementation part because it has accessibility modifiers.` | — the CLI always writes the list; the emptied case is method 1's | — |
+| Partial plus `CS0103`, generators loaded | `ZzScratch025Mixed_1 FAILED 1 CS0103`; `--explain` → `CS0103 13:29 The name 'undeclaredOrderId' does not exist in the current context`, and no `CS8795` | `--report` row `FAILED contents/ZzScratch025Mixed.md 1 ZzScratch025Mixed_1 1 CS0103`; `--explain` first and second sections both `CS0103 13:29`, stderr `no \`using\` resolves, nothing supplied` | yes |
+| Partial plus `CS0103`, list emptied (control) | `ZzScratch025Mixed_1 FAILED 2 CS0103,CS8795` | — | — |
+
+So the generator supplies the partial's implementation and nothing else: it cannot rescue the unrelated
+`CS0103`, and the one error it does remove is `CS8795`. Method 2's `--report` with the two pages present
+exited **1**: `999 blocks: 894 BUILT, 76 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, `2 findings` (`Logging.md`
+block 5 and `ZzScratch025Logger.md` block 1, each *BUILT, not in the baseline*). After deletion `ls contents |
+grep -c ZzScratch` → **0** and `git status --porcelain` → empty.
+
+**The opt-in, two-way.** The whole corpus staged with `stage_by_pin(enumerate_blocks(), <scratch>)` (969
+blocks on the main pin, 28 on v4), and the Roslyn tool run on the main pin's directory twice.
+
+| Run | Method 1 (stderr and rows) | Method 2 | Agree |
+|---|---|---|---|
+| `analyzers.txt` as `analyzer_list` writes it, Binder dropped by `OPT_IN_GENERATORS` (known absent) | `grep -ci binder analyzers.txt` → **0**; `27 analyzer assemblies, 7 source generators`; `969 blocks, 866 built, 103 failing, 93 scaffold unit(s)`; `scaffold error:` lines **0** | `grep -c CS9137` over rows and stderr → **0** | yes |
+| Binder's `analyzers/dotnet/cs/Microsoft.Extensions.Configuration.Binder.SourceGeneration.dll` appended by hand to the staged copy (known present) | `28 analyzer assemblies, 8 source generators`; `969 blocks, 863 built, 106 failing`; `scaffold error:` lines **0**; `diff` of the row files → three rows, `CommandProcessorConfigurationReference_10`, `PipelineValidation_7`, `SwitchingSchedulers_7`, each `BUILT 0` → `FAILED 1 CS9137` | `grep -c CS9137` over the rows → **3**; `--explain` on the three → `CS9137` at `40:10`, `37:10`, `37:10`, *The 'interceptors' experimental feature is not enabled in this namespace…* | yes |
+
+The three blocks are the ones on the pages of the three units `design.md` § *Experiment A* names
+(`index.tsv` maps them to `unit_CommandProcessorConfigurationReferenceContext.cs`,
+`unit_PipelineValidationContext.cs`, `unit_SwitchingSchedulersContext.cs`). The call each interceptor
+rewrites is the block's own: `services.Configure<BrighterOptions>(configuration.GetSection("Brighter"))`
+(block line 14), `builder.Configuration.GetValue<bool>("Brighter:ValidatePipelines")` (line 7) and
+`configuration.GetValue<bool>("UseQuartz")` (line 17); `grep -nE 'Get<|\.Bind\(|Configure<|GetValue<|GetSection'`
+over the three units → no call (one comment). `CS9137` now lands as a **block** verdict, not a scaffold
+finding, because task 2.3's `OwnedByBlock` counts an error in a generated tree against the block; the
+probe patch counted every non-block tree against the scaffold. Defect ledger row 6.
+
+**A renamed package folder, two-way.** A scratch copy of the main pin (`refs.csproj` and
+`obj/project.assets.json`), `PINS['main']` pointed at it, `blockcheck.main` called.
+
+| Case | `analyzer_list('main')` | `blockcheck.main(['--explain', 'Logging_5'])` | `blockcheck.main(['--report', out])` |
+|---|---|---|---|
+| First `packageFolders` entry renamed, `~/.nuget/packages/` → `~/.nuget/packages-renamed-by-task-2.5/` | `AnalyzerError: AWSSDK.DynamoDBv2/3.7.513.4: its package folder awssdk.dynamodbv2/3.7.513.4 is in none of the main pin's package folders (…packages-renamed-by-task-2.5/, /usr/local/share/dotnet/sdk/NuGetFallbackFolder)` | exit **2**, the same message ending *: nothing was checked* | exit **2**, *nothing was checked*, no report file written |
+| Intact copy (control) | 27 paths | exit **0**, `27 analyzer assemblies, 7 source generators`, `0 diagnostics`, second compile `0 of 1 block(s) FAILED` | — |
+
+**`--report` at the end of the task**, exit **1**: `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0
+NOT_COMPILABLE`; `1 findings, 29 skipped`, the finding `contents/Logging.md:121 block 5 -- BUILT, not in the
+baseline` (task 2.6 writes the row); `baseline: 892 blocks required to build`. Per verdict `grep -cE '^<V>\s'`
+→ 893 / 75 / 29 / 0; `diff` of the verdict rows against `probe/before.txt` → only `Logging_5` FAILED →
+BUILT.
+
+Ledger row 5 is ruled (below), and the ruling binds task 2.7: `--explain` is compared with `second.py` on a
+planted mixed scratch page **and** on a real corpus FAILED block whose two sections are equal, with
+`Logging_5` (builds) as the control.
+
 ## Phase 3 as executed
 
 *(filled during phase 3)*
@@ -519,7 +587,8 @@ block, or a block that a later change makes resolvable, because no "mixed" block
 | 2 | `tools/README.md:241`: the *five in-memory plants* prose (design D9, as first written) | the sentence is at line **248** | re-derivation (design review) |
 | 3 | `probe/analyzers/select.py`, which `design.md` § *Phase 2* names as the rule: a path is `packageFolders[0]` joined to the `libraries` key (`AWSSDK.DynamoDBv2/3.7.513.4/…`) | NuGet's folders on disk are lowercase: `ls ~/.nuget/packages \| grep -c '[A-Z]'` → **0** of 667, and **23** of `select.py`'s 25 paths name a package directory missing from `os.listdir` of that folder. They resolve only on a case-insensitive file system, and CI is `ubuntu-latest`. The library's `path` field (`awssdk.dynamodbv2/3.7.513.4`) is the on-disk name. **Ruled: accepted as implemented** — `analyzer_list` joins the `path` field | task 2.2 |
 | 4 | `design.md` § *Experiment A*: *"Six are source generators the tool loads"*, and the consequence *"every pinned generator except the opt-in one"* | `select.py`'s `'/cs' in dirname` filter drops the language-agnostic `analyzers/dotnet/` folder. `Dapper.AOT` 1.0.48 ships its generator `analyzers/dotnet/Dapper.AOT.Analyzers.dll` there (interceptors, gated by `[DapperAot]`), and MSBuild loads that folder in a C# project, so a reader's project loads it and `blockcheck` does not. `grep -rn 'DapperAot\|Dapper.AOT' contents` → **0**, so no verdict depends on it at this pin. **Ruled: include `analyzers/dotnet/`** — `analyzer_list` loads its assemblies beside the chosen `cs` folder, never the `vb` ones | task 2.2 |
-| 5 | Task 2.7's input: *"one block it [`second.py`] names as mixed"*, i.e. a corpus block whose second compile differs from its first. AC10 compares the two on such a block | At this commit **no** corpus block is given a `using`. `--classify` *settled after 0 round(s)*, `0 built-by-using`. `--explain` on all 75 FAILED ids → `nothing supplied` × **75**, and its second section equals its first (249 = 249 rows, sorted equal). A mixed block exists only planted: a scratch `Stopwatch` + `CS0029` page, where `--explain` and `second.py` agree (`CS0029 9:21`). **Awaiting ruling:** run task 2.7 on a planted scratch page, or on a corpus block where the sections are equal | task 2.4 |
+| 5 | Task 2.7's input: *"one block it [`second.py`] names as mixed"*, i.e. a corpus block whose second compile differs from its first. AC10 compares the two on such a block | At this commit **no** corpus block is given a `using`. `--classify` *settled after 0 round(s)*, `0 built-by-using`. `--explain` on all 75 FAILED ids → `nothing supplied` × **75**, and its second section equals its first (249 = 249 rows, sorted equal). A mixed block exists only planted: a scratch `Stopwatch` + `CS0029` page, where `--explain` and `second.py` agree (`CS0029 9:21`). **Ruled:** task 2.7 compares `--explain` with `second.py` on a planted mixed scratch page **and** on a real corpus FAILED block where both sections are equal, with `Logging_5` (builds) as the control | task 2.4 |
+| 6 | `design.md` § *Experiment A*, with Binder: *"**three** `scaffold unit does not compile` (`CS9137`, in `CommandProcessorConfigurationReferenceContext.cs`, `PipelineValidationContext.cs`, `SwitchingSchedulersContext.cs`)"*; task 2.5's Output: *"the three scaffold units … report `CS9137`"* | With Binder appended by hand to a staged `analyzers.txt`: `scaffold error:` lines **0**, and **three blocks** move `BUILT` → `FAILED 1 CS9137` — `CommandProcessorConfigurationReference_10`, `PipelineValidation_7`, `SwitchingSchedulers_7`, one on each of those units' pages (`866` → `863` built). The intercepted calls (`Configure<…>(…GetSection(…))`, `GetValue<bool>(…)`) are in the blocks; the units contain none. The error sits in a generated tree, which task 2.3's `OwnedByBlock` counts against the block; the probe patch counted every non-block tree against the scaffold. Without Binder: 0 `CS9137` either way. **Awaiting ruling:** accept the block attribution and read task 2.5's Output as *the three blocks on those units' pages* | task 2.5 |
 
 ## Friction ledger
 
