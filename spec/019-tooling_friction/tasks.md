@@ -1467,6 +1467,98 @@ this task.
 `python3 tools/linkcheck.py` → `No broken internal links (170 files checked).`, exit 0;
 `python3 tools/pagelint.py --plant` → `9 of 9 plants behave.`, exit 0; `blockcheck --report` as in AC3, exit 0.
 
+### Task 4.3 — AC7 and AC8: every gate against its README row, and both issues closed
+
+Every command was re-run at `3482d00`, not quoted from a phase. The three builds in row 9's recipe ran
+first under the default SDK (11.0.100): 0 errors each, and `refs-v4` printed its one
+`System.IO.Hashing` warning. `S` is the session scratchpad.
+
+#### AC7 — every gate figure at close matches `tools/README.md`
+
+**Criterion** (`requirements.md:272`–`275`): *"Every gate figure at close matches `tools/README.md`.
+**Instrument:** run the commands in § *Instruments and expected figures*, `python3 tools/urlmap.py` and
+its `--verify`, and compare each to its row; `linkcheck` reports 0 orphans. Where a figure moved, the
+README row moved with it **in the same commit** (`git log -p -- tools/README.md`)."*
+
+**The figures.** Each command is the README row's own. Method 2 counts the same thing a different way.
+
+| # | Command, exit | README figure | Measured (method 1: the gate) | Method 2 | Agrees |
+|---|---|---|---|---|---|
+| 1 | `python3 tools/linkcheck.py`, **0** | 170 files, 0 broken | `No broken internal links (170 files checked).`; `grep -c ORPHAN` → **0** | `find` over the tree, pruning `SKIP_DIRS` and `SKIP_FILES` (`tools/linkcheck.py:52`–`55`) → **170**; `git ls-files '*.md'` under the same filter → **170** | yes |
+| 2 | `python3 tools/pagelint.py`, **0** | 0 errors, 89 warnings, 162 pages; 1 block marked | `0 errors, 89 warnings (using-directive debt: 89 blocks across 29 pages) across 162 pages.`; `1 block(s) marked attr-mismatch-intended` (`PipelineValidation.md:275`) | `ls contents/*.md \| wc -l` + `README.md` → **162**; `grep -c 'USING DIRECTIVES (warning)'` → **89**; finding lines without `(warning)` → **1**, the marker line only | yes |
+| — | `python3 tools/pagelint.py --plant`, **0** | *nine in-memory plants* (the README's `--plant` line) | `9 of 9 plants behave.` | `grep -c '^OK '` → **9**, `grep -c '^FAIL'` → **0**; `EXPECTED_PLANTS = 9` | yes |
+| 3 | `python3 tools/urlmap.py --check-shape`, **0** | 161 pages, 12 sections, widest 12 of 20, deepest 4 of 4 | `0 shape failures — 161 pages, 12 sections, deepest 4 of 4 segments, widest 12 of 20 top-level entries` | `grep -c 'contents/' SUMMARY.md` → **161**; `grep -c '^## ' SUMMARY.md` → **12** | yes |
+| 4 | `python3 tools/urlmap.py --check-redirects`, **0** | 77 entries, 7858 bytes | `0 redirect failures — 77 entries, 7858 bytes, all printable ASCII` | non-comment lines under `redirects:` in `.gitbook.yaml` → **77**; `wc -c .gitbook.yaml` → **7858** | yes |
+| 5 | `python3 tools/versioncheck.py`, **0** | 0 stale pins of 18, across 5 pages | `0 stale pins of 18 examined across 5 page(s).` | `--version X.Y.Z` and `Version="X.Y.Z"` on a `Paramore.Brighter*` package, counted over `TUTORIAL_PAGES` (`tools/versioncheck.py:80`) → 4 + 6 + 5 + 2 + 1 = **18** over **5** pages | yes |
+| 6 | `dotnet run --project tools/optioncheck`, **0** | 0 mismatches across 59 tables, 538 rows | `0 mismatches across 59 tables and 538 rows.` | none taken: the figure is the gate's own walk of the marked tables, and no independent count was made | yes, by one method |
+| 7 | `python3 tools/urlmap.py --verify`, **0** | 161 predicted = 161 published | `predicted 161, published 161, 161 agree` | `python3 tools/urlmap.py` (no flag), exit **0** → **161** tab-separated rows, which is the predicted side | yes |
+| 8 | `python3 tools/symbolcheck.py`, **0** | 0 findings — 25 entries, 161 pages, 14 silenced | `No watchlisted symbols found (25 entries, 161 pages checked, 14 silenced).` | `grep -vcE '^\s*(#\|$)' tools/symbolwatch.tsv` → 26, less its header row → **25** | yes |
+| 9 | `python3 tools/blockcheck.py --report S/report.txt`, **0** | 997 / 893 / 75 / 29 / 0, 0 findings, 29 skipped; 579 and 580 reference assemblies; 27, 7 and 29, 7; v4 28 of 28; 97 units, 0, 0; 4 pages, 0 | `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`; `579` / `580 reference assemblies`; `27 analyzer assemblies, 7 source generators` / `29 …, 7 … (v4 pin)`; `28 blocks, 28 built`; `baseline: 893`; `scaffold rule: 97 units checked, 0 violations, 0 compile errors`; `pin rule: 4 pages on the v4 pin, 0 violations`; `0 findings, 29 skipped` | `grep -cE '^<V>\s'` per verdict over `S/report.txt` → 893 / 75 / 29 / 0; `.dll` lines in each pin's `refs.txt` → **579** and **580**; `len(blockcheck.analyzer_list(pin))` → **27** and **29**; baseline rows → **893**; 93 + 4 per-pin scaffold units → **97**. The generator count, 7, was taken by one method | yes |
+
+No gate exited 2 under its README command. **One command in the criterion's own table does.**
+`requirements.md:100` gives `optioncheck`'s re-run command as `python3 tools/optioncheck.py`, which
+exits **2** (`can't open file … tools/optioncheck.py`). Under that command `optioncheck` is
+**unchecked**, not clean. Row 6's command, `dotnet run --project tools/optioncheck`, is the one
+recorded above. Defect ledger row 16.
+
+**The figures agree.** All ten figures match their README entries, `linkcheck` reports 0 orphans, and
+no gate exited 2 under its README command.
+
+**The same-commit clause.** Obligation 7 (`tasks.md:42`) and the constraint at
+`requirements.md:235`–`236` say *"Every commit that changes a gate figure changes the
+`tools/README.md` row in the same commit"*. The wording names the commit, not the PR. Three commits
+changed `tools/README.md` after `2735b4d`
+(`git log --oneline 2735b4d..HEAD -- tools/README.md`): `823fca8`, `6a88fe8` and `21c1c6c`. Each
+gate's output was measured at the commits on either side of the change. `blockcheck --report` ran in
+detached worktrees under `S`, with its three builds done in each, and `--plant` ran from each commit's
+`tools/pagelint.py` and `tools/linkcheck.py`, extracted with `git show` into `S`.
+
+| Figure | Gate output before → after, at the commit that moved it | README figure moved at | Same commit? |
+|---|---|---|---|
+| Row 1, `linkcheck` files | 169 at `9b33e37~1` → **170** at `9b33e37` (bugfix 0004, before this spec), counted with `git ls-tree -r` under linkcheck's filter | `823fca8` (task 1.7): `**169 files` → `**170 files` | **no** — row 15 |
+| `--plant` count | `5 of 5` at `2735b4d`, `184551b` and `1e95404` → **`9 of 9`** at `71e62f9` (task 1.4; `EXPECTED_PLANTS = 9` first appears there) | `823fca8` (task 1.7): *five in-memory plants* → *nine*. At `71e62f9` the README still said *five* | **no** — row 14 |
+| Row 9, verdicts | `0b8695b` → `892 BUILT, 76 FAILED`, exit 0 → `16ff3cb` (task 2.3) → **`893 BUILT, 75 FAILED`**. The verdict `diff` between the two is one row: `FAILED … Logging_5 1 CS8795` → `BUILT … 0` | `21c1c6c` (task 2.8). At `16ff3cb` and `f921ffe` row 9 still reads `892 BUILT, 76 FAILED` | **no** — row 13 |
+| Row 9, analyzer scope lines | absent at `0b8695b` → `27 analyzer assemblies, 7 source generators` and `29, 7 (v4 pin)` at `16ff3cb` | `21c1c6c` | **no** — row 13 |
+| Row 9, baseline | `baseline: 892` at `16ff3cb` → **893** at `f921ffe` (task 2.6), with `1 findings`, exit **1** at `16ff3cb` (`Logging.md:121 block 5 -- BUILT, not in the baseline`) → `0 findings`, exit **0** at `f921ffe` | `21c1c6c`, in the *Row 9 moved* paragraph (*"the baseline went 892 → 893"*) | **no** — row 13 |
+| `--explain` prose | not a figure. `6a88fe8` (task 2.4) changed the README's description of `--explain`'s output in the commit that changed `--explain` | `6a88fe8` | yes |
+
+At `f921ffe` the report's verdict rows equal the close's (`diff` exit **0**). So nothing has moved
+since then, and the README has agreed with the gate since `21c1c6c`.
+
+**Where the split came from.** The approved task list schedules it. Task 1.4 moves the plant count and
+task 1.7 moves its prose. Task 2.3 moves row 9's verdicts, task 2.6 its baseline, and task 2.8 the row
+(`tasks.md` *Task 1.7*: *"Notes: depends on 1.4"*; *Task 2.8*: *"Update `tools/README.md` … with the
+figures"*). Each split stayed inside one PR (#223 and #225). Row 1's figure moved before the spec
+began, and this spec repaired the row.
+
+**Verdict: the figures are met; the same-commit clause is not.** Every figure at close matches its row.
+But three README figures, row 9's among them, moved in a later commit than the one that moved the gate.
+The clause reads *commit*, not *PR*, so it is recorded in ledger rows 13–15 and left for the
+maintainer's ruling.
+
+#### AC8 — #211 and #212 are closed by merged PRs
+
+**Criterion** (`requirements.md:276`–`277`): *"#211 and #212 are closed by merged PRs. **Instrument:**
+`gh issue view 211 --json state,closedByPullRequestsReferences` and `212`."*
+
+| Issue | `state` | `closedByPullRequestsReferences` | `closedAt` | `gh pr view N --json state,mergedAt,mergeCommit` |
+|---|---|---|---|---|
+| #211 | `CLOSED` | `[{number: 223, repository: BrighterCommand/Docs}]` | 2026-12-07T07:56:38Z | #223 `MERGED` 2026-12-07T07:56:37Z, `f3cd3c7`, *spec 019 phase 1: pagelint — SYNC_ONLY, INDENTED FENCE, plant count* |
+| #212 | `CLOSED` | `[{number: 225, repository: BrighterCommand/Docs}]` | 2026-12-08T19:04:01Z | #225 `MERGED` 2026-12-08T19:04:00Z, `95b5063`, *spec 019 phase 2: blockcheck — source generators (#212), --explain's second compile* |
+
+Each issue closed one second after its PR merged, so the merge closed it.
+
+**Verdict: met.**
+
+#### Task 4.3 summary
+
+| AC | Instrument, re-run at `3482d00` | Verdict |
+|---|---|---|
+| 7 | nine rows, `--plant`, `urlmap.py` and `--verify`: every figure agrees with its README entry, 0 orphans, no exit 2 under a README command | figures **met**. Same-commit clause **not met** for row 9 and the `--plant` prose within their PRs, and for row 1 across bugfix 0004 (rows 13–15). Ruling needed |
+| 8 | `gh issue view` 211 and 212 → `CLOSED` by #223 and #225, both `MERGED` | met |
+
+After the run, `git worktree list` shows only the main tree and `git status --porcelain` is empty.
+
 ## Defect ledger
 
 | # | Said | Measured | Found by |
@@ -1483,6 +1575,10 @@ this task.
 | 10 | `.claude/commands/spec/tasks.md:63`, item 7 of *The standing obligations* (added in task 3.3): *"Measure `git diff --name-only <last close> <phase base> -- contents`"* | `tasks.md:2` `allowed-tools` grants no `git diff`, so the prose names a tool its own command cannot run. `/spec:tasks` only writes the obligation down; `/spec:implement` and `/spec:ralph-implement` run it, and both grant `Bash(git diff:*)`. **Fixed in task 3.5**: item 7 describes the measurement and points to `/spec:implement` step 3 for the command. No grant is added. **Ruled: accepted.** Task 3.4's count string, `grep -c 'git diff --name-only'`, now reads `tasks.md` **0**, `implement.md` **1**, `ralph-implement.md` **1**. That is the intended end state, not a failure of task 3.4 | instrument (`probe/permcheck.py`, task 3.5) |
 | 11 | `.claude/commands/spec/ralph-implement.md:9`, the Context injection `` !`cat spec/.current-spec 2>/dev/null \|\| echo "No active spec"` `` | `ralph-implement.md:2` grants `Bash(cat:*)` and no `echo`. `tasks.md` and `implement.md` carry the same line and grant both, and `.claude/settings.json` allows no `echo`. The line was last changed at `0dd9bbb`, when the file was created. **Fixed in task 3.5**: `Bash(echo:*)` added to `:2`. **Ruled: accepted** | instrument (`probe/permcheck.py`, task 3.5) |
 | 12 | `requirements.md:256`–`257`, AC2: *"checked by reading, by the maintainer **at the design review**, reading both against the `pagelint.py` diff"* | The design was approved at `2b34101` (2026-12-07 00:26). `git diff --stat 2735b4d 2b34101 -- tools/pagelint.py CLAUDE.md` is empty. The first `pagelint.py` change is `184551b` (task 1.2, 07:44) and the `CLAUDE.md` text is `301f0f6` (task 1.6, 07:49), both later: `git merge-base --is-ancestor 2b34101 184551b` → true. When the design was reviewed there was no diff to read. Task 4.1's Notes move the reading to phase 4, and § *Acceptance walk*, Task 4.1, prepares it there. **Ruled: the maintainer's reading at acceptance (2026-12-08) stands in for the design review**, since no diff existed at that review | re-derivation (task 4.1) |
+| 13 | Obligation 7 (`tasks.md:42`), `requirements.md:235`–`236` and AC7 (`requirements.md:274`–`275`): *"Every commit that changes a gate figure changes the `tools/README.md` row in the same commit"*. Phase 2 kept row 9 in step this way | **Said same commit; measured three.** `blockcheck --report`, run in a worktree at each commit, reads `892 BUILT, 76 FAILED`, no analyzer line, exit 0 at `0b8695b`. At `16ff3cb` (task 2.3) it reads **`893 BUILT, 75 FAILED`**, `27 analyzer assemblies, 7 source generators` and `29, 7 (v4 pin)`, `baseline: 892`, `1 findings`, exit **1**. At `f921ffe` (task 2.6) it reads `baseline: 893`, `0 findings`, exit 0. Row 9 still read `892 BUILT, 76 FAILED` at both of those commits, and it moved only at `21c1c6c` (task 2.8). So the gate was red at `16ff3cb` and the row was stale across four commits. All of them are inside PR #225, and the approved task list put the moves in separate tasks | re-derivation (task 4.3) |
+| 14 | The same obligation, for `--plant`'s count, which § *Instruments and expected figures* (`requirements.md:96`) lists beside `pagelint` | **Said same commit; measured two.** `--plant` from each commit's `tools/pagelint.py` prints `5 of 5` at `2735b4d`, `184551b` and `1e95404`, and **`9 of 9`** at `71e62f9` (task 1.4, `EXPECTED_PLANTS = 9`). `tools/README.md` at `71e62f9` still says *rule 8's five in-memory plants*, and it moved to *nine* at `823fca8` (task 1.7). Both commits are inside PR #223. The figure is in the README's command list, not in a numbered row | re-derivation (task 4.3) |
+| 15 | The same obligation, for row 1 | **Said same commit; measured two, across a merge.** The files `linkcheck` walks, counted with `git ls-tree -r` under its `SKIP_DIRS`/`SKIP_FILES`, number 169 at `9b33e37~1` and **170** at `9b33e37` (bugfix 0004, which added its record). Row 1 read `**169 files` from `9b33e37` until `823fca8` (task 1.7). The stale figure itself is row 1 of this ledger. This row records only that the gate and the README moved in different commits, one of them before the spec began | re-derivation (task 4.3) |
+| 16 | `requirements.md:100`, § *Instruments and expected figures*: `optioncheck`'s re-run command is `python3 tools/optioncheck.py` | `python3 tools/optioncheck.py` → exit **2**, `can't open file '…/tools/optioncheck.py'`. Under that command nothing is checked. `tools/README.md` row 6's command, `dotnet run --project tools/optioncheck`, exits 0 with `0 mismatches across 59 tables and 538 rows.`. Task 4.3 used row 6's command | re-derivation (task 4.3) |
 
 The ten grants that task 3.5 ruled *reached* (its § *Grant → prose* table, `ruled` rows) are kept as recorded. That is the maintainer's ruling at task 3.6, and none was removed.
 
