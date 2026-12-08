@@ -360,13 +360,15 @@ version of this example had it. `AddBrighter` is the entry point when there are 
 
 - Every fence carries a language tag: ```` ```csharp ````, ```` ```yaml ````,
   ```` ```bash ````, ```` ```text ```` for output dumps. Never a bare ```` ``` ````
+- A fence takes at most three spaces of indent — at four, or a tab, it is an indented
+  code block that no gate reads, and rule 9 (`INDENTED FENCE`) reports it as an error
 - C# blocks carry the `using` directives a reader needs to compile them
 - Mark genuine omissions with `// ...`, so an incomplete block is visibly incomplete
 
 See [Code Example Best Practices](#code-example-best-practices) for the fuller
-treatment; these three are the parts a tool can check.
+treatment; these four are the parts a tool can check.
 
-The third qualifies the second. A block whose `using` directives are genuinely
+The fourth qualifies the third. A block whose `using` directives are genuinely
 elided says so with `// ...`, and rule 6 then reports it as a **warning even under
 `--changed`** — the omission is declared rather than fixed, so it is downgraded and
 never silenced. It still counts towards the debt and still says so in its own words.
@@ -383,7 +385,11 @@ the reader a pipeline that fails. Rule 8 (`ATTRIBUTE KIND`) reads every C# block
 
 The attributes it knows are the ones Brighter ships in both forms, held as `PAIRED`
 beside `APPLIES_TO` in `tools/pagelint.py`, with the command that re-derives them at a
-version bump. Edit them there and nowhere else.
+version bump. One handler attribute has no async twin: `TimeoutPolicy`, itself
+`[Obsolete]` in V10, held as `SYNC_ONLY` beside `PAIRED` with the command that
+re-derives it. For a sync-only attribute the only wrong position is above `HandleAsync`,
+and the fix is `[UseResiliencePipelineAsync]`, not a twin that does not exist. Edit both
+tuples there and nowhere else.
 
 A block that shows the mismatch on purpose carries a marker on the line above its fence:
 
@@ -397,7 +403,8 @@ reason. It is per block rather than per page because that page has correct examp
 beside the deliberate one, and a page-wide marker would have hidden a real mismatch
 among them. A marker with no reason, with no C# block after it, or that is a block's
 second, is itself an error. `python3 tools/pagelint.py --plant` proves the rule still
-fires, since the corpus's one hit is marked.
+fires, since the corpus's one hit is marked — and does the same for `SYNC_ONLY` and for
+rule 9, each case beside its control.
 
 ### The opening sentence
 
@@ -567,9 +574,11 @@ failure the claim in this paragraph is meant to prevent:
 | Heading qualification, across pages (`##`, allowlist exempt) | 3a | error | error |
 | Heading qualification, within a page (`##`–`####`, allowlist exempt) | 3b | error | error |
 | Language tag on every fence | 4 | error | error |
+| A fence is indented at most three spaces | 9 (`INDENTED FENCE`) | error | error |
 | "Dispatcher", not "ServiceActivator" or "Service Activator", in prose | 5 | error | error |
 | `using` directives in C# blocks | 6 | warning, counted | error, unless the block marks its omission `// ...` |
 | A handler attribute's kind matches its method's: sync on `Handle`, `…Async` on `HandleAsync` | 8 (`ATTRIBUTE KIND`) | error, unless the block is marked `attr-mismatch-intended` with a reason | error, unless the block is marked `attr-mismatch-intended` with a reason |
+| A sync-only handler attribute is not on `HandleAsync` | 8 (`ATTRIBUTE KIND`, via `SYNC_ONLY`) | error, unless the block is marked `attr-mismatch-intended` with a reason | error, unless the block is marked `attr-mismatch-intended` with a reason |
 | …and an `attr-mismatch-intended` marker binds a block: it has a reason, a C# block follows it, and it is that block's only marker | 8 (`ATTRIBUTE KIND MARKER`) | error | error |
 | An opening sentence exists | 7 (`SUMMARY MISSING`) | error | error |
 | It is ≤ 200 characters **rendered** | 7 (`SUMMARY TOO LONG`) | error | error |
