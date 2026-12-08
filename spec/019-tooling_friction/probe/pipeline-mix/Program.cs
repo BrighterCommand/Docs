@@ -6,12 +6,18 @@ using Paramore.Brighter.Policies.Attributes;
 
 var host = Host.CreateApplicationBuilder();
 host.Services.AddBrighter().AutoFromAssemblies();
+var probeHandlers = host.Services
+    .Where(d => d.ImplementationType?.Assembly == typeof(SyncOnly).Assembly
+             && (typeof(IHandleRequests).IsAssignableFrom(d.ImplementationType) || typeof(IHandleRequestsAsync).IsAssignableFrom(d.ImplementationType)))
+    .Select(d => d.ImplementationType!.Name).Distinct().OrderBy(n => n).ToList();
 var app = host.Build();
+await app.StartAsync();
 var cp = app.Services.GetRequiredService<IAmACommandProcessor>();
+Console.WriteLine($"HOST STARTED: {probeHandlers.Count} probe handlers registered: {string.Join(", ", probeHandlers)}");
 
 async Task Case(string name, Func<Task> act)
 {
-    try { await act(); Console.WriteLine($"{name}: ok, handled={Seen.Count}"); }
+    try { await act(); Console.WriteLine($"{name}: ok, handled={Seen.Count.Count}"); }
     catch (Exception e) { var inner = e.InnerException != null ? $" <- {e.InnerException.GetType().Name}: {Trunc(e.InnerException.Message)}" : ""; Console.WriteLine($"{name}: {e.GetType().Name}: {Trunc(e.Message)}{inner}"); }
     Seen.Clear();
 }
@@ -25,6 +31,8 @@ await Case("5 mix       SendAsync, async handler + sync attribute", () => cp.Sen
 await Case("6 mix       Send, sync handler + async attribute", () => { cp.Send(new SyncAsyncAttr()); return Task.CompletedTask; });
 await Case("7 control   SendAsync, async handler + async attribute", () => cp.SendAsync(new AsyncAsyncAttr()));
 await Case("8 control   Send, sync handler + sync attribute", () => { cp.Send(new SyncSyncAttr()); return Task.CompletedTask; });
+await app.StopAsync();
+Console.WriteLine("HOST STOPPED");
 
 static class Seen { public static List<string> Count = new(); public static void Clear() => Count.Clear(); }
 public class SyncOnly() : Command(Id.Random());   public class SyncOnlyH : RequestHandler<SyncOnly> { public override SyncOnly Handle(SyncOnly c) { Seen.Count.Add("x"); return base.Handle(c); } }

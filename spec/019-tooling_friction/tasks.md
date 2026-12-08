@@ -211,7 +211,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
 
 ## Phase 3 — the readings and one sentence *(6 tasks, one PR, changes one page)*
 
-- [ ] **Task 3.1:** Re-run the mixed-pipeline probe against 10.8.2
+- [x] **Task 3.1:** Re-run the mixed-pipeline probe against 10.8.2
   - Input: `design.md` § *Experiment D*; `probe/pipeline-mix`
   - Output: § *Phase 3 as executed* holds the probe's output for all eight cases: the four mixes throw
     `ConfigurationException`, the four controls do not, and the host starts with all eight registered
@@ -753,7 +753,56 @@ merge sign-off only.
 
 ## Phase 3 as executed
 
-*(filled during phase 3)*
+Branch `spec/019-phase-3-readings`, from `95b5063`. Brighter `10.8.2` from NuGet.
+
+### Task 3.1 — the mixed-pipeline probe, re-run against 10.8.2
+
+**What ran.** `probe/pipeline-mix`, copied to a scratch directory with a `global.json` pinning SDK
+`9.0.100` (`dotnet --version` → `9.0.100`), then `dotnet run`, exit **0**. Nothing references
+`../Brighter`.
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| `Paramore.Brighter` resolved | `obj/project.assets.json`, `libraries` → `Paramore.Brighter/10.8.2`, `type: package`, path `paramore.brighter/10.8.2`; `Paramore.Brighter.Extensions.DependencyInjection/10.8.2` likewise; `project` libraries → none | `shasum -a 256` of `bin/Debug/net9.0/Paramore.Brighter.dll` equals `~/.nuget/packages/paramore.brighter/10.8.2/lib/net9.0/Paramore.Brighter.dll` (`3c3c02e0…af45a`); that package's `.nupkg.metadata` `source` is `https://api.nuget.org/v3/index.json` | yes |
+
+**The probe changed in three ways before the recorded run**, all in `Program.cs` and none in a case
+(see defect ledger row 9): the host is started with `app.StartAsync()` and stopped after case 8, a
+`HOST STARTED` line prints the probe's registered handlers, and each control prints its handler count.
+
+**The output**, `grep -E '^(HOST|[1-8] )'`:
+
+```text
+HOST STARTED: 8 probe handlers registered: AsyncAsyncAttrH, AsyncOnly2H, AsyncOnlyH, AsyncSyncAttrH, SyncAsyncAttrH, SyncOnly2H, SyncOnlyH, SyncSyncAttrH
+1 control   Send, sync handler: ok, handled=1
+2 control   SendAsync, async handler: ok, handled=1
+3 mix       Send, only an async handler: ConfigurationException: Error when building pipeline, see inner Exception for details <- InvalidCastException: Unable to cast object of type 'AsyncOnly2H' to type 'Paramore.Brighter.IHandleRequests'.
+4 mix       SendAsync, only a sync handler: ConfigurationException: Error when building pipeline, see inner Exception for details <- InvalidCastException: Unable to cast object of type 'SyncOnly2H' to type 'Paramore.Brighter.IHandleRequestsAsync'.
+5 mix       SendAsync, async handler + sync attribute: ConfigurationException: All handlers in an async pipeline must derive from IHandleRequestsAsync. You cannot have a mixed pipeline by i
+6 mix       Send, sync handler + async attribute: ConfigurationException: All handlers in a pipeline must derive from IHandleRequests. You cannot have a mixed pipeline by including han
+7 control   SendAsync, async handler + async attribute: ok, handled=1
+8 control   Send, sync handler + sync attribute: ok, handled=1
+HOST STOPPED
+```
+
+The four mixes (3–6) throw `ConfigurationException` and the four controls (1, 2, 7, 8) do not, each
+control's handler running once. This is `design.md` § *Experiment D*, case for case, with the same
+exception and inner exception in each.
+
+**When it throws: at the dispatch, not at startup.** Three observations, from the full log:
+
+- `HOST STARTED` prints after `StartAsync` returns, with all eight handlers registered, and before
+  any case. Startup threw nothing, with the four mixed handlers registered
+- each mix's exception is printed immediately after Brighter's own log line for that request,
+  `Building send pipeline for command: AsyncOnly2 …` (case 3) and `Building send async pipeline for
+  command: …` (cases 4–6). The throw is inside the pipeline build that `Send`/`SendAsync` triggers
+- cases 7 and 8 succeed after the four mixes have thrown, and the host stops cleanly. A mix fails only
+  its own request's dispatch
+
+Nothing differs from Experiment D's behaviour. Task 3.2's sentence may cite this run.
+
+**Gates, unchanged.** `python3 tools/pagelint.py` → `0 errors, 89 warnings … across 162 pages`, exit 0;
+`python3 tools/linkcheck.py` → `No broken internal links (170 files checked)`; `python3 tools/pagelint.py
+--plant` → `9 of 9 plants behave`. `git status --short` → `probe/pipeline-mix/Program.cs` and this file.
 
 ## Acceptance walk
 
@@ -771,6 +820,7 @@ merge sign-off only.
 | 6 | `design.md` § *Experiment A*, with Binder: *"**three** `scaffold unit does not compile` (`CS9137`, in `CommandProcessorConfigurationReferenceContext.cs`, `PipelineValidationContext.cs`, `SwitchingSchedulersContext.cs`)"*; task 2.5's Output: *"the three scaffold units … report `CS9137`"* | With Binder appended by hand to a staged `analyzers.txt`: `scaffold error:` lines **0**, and **three blocks** move `BUILT` → `FAILED 1 CS9137` — `CommandProcessorConfigurationReference_10`, `PipelineValidation_7`, `SwitchingSchedulers_7`, one on each of those units' pages (`866` → `863` built). The intercepted calls (`Configure<…>(…GetSection(…))`, `GetValue<bool>(…)`) are in the blocks; the units contain none. The error sits in a generated tree, which task 2.3's `OwnedByBlock` counts against the block; the probe patch counted every non-block tree against the scaffold. Without Binder: 0 `CS9137` either way. **Ruled: block attribution accepted** — task 2.5's Output reads *the three blocks on those units' pages*; a reader's build reports the error against their code | task 2.5 |
 | 7 | `spec/018-compile_residual/tasks.md` § *Blocks that stay FAILED* (line 4491): `Logging.md` #5 stays FAILED on `CS8795` `BuildingSendPipelineForCommand`, because `blockcheck` runs no source generator (design D7) | **Said FAILED; measured BUILT.** With the pin's generators running (`16ff3cb`), `probe/after.txt` row `BUILT contents/Logging.md 5 Logging_5 0`; `diff` against `probe/before.txt` → that row only; baselined at `16ff3cb`. 018's closed `tasks.md` is not edited and keeps the row as history (design § *Questions for the design review* 1, recommended, and task 2.6's Output) | instrument (#212, task 2.6) |
 | 8 | `.claude/commands/spec/review.md:43`, the `/spec:review` gate injection: builds `refs/refs.csproj` and `blockcheck.csproj`, then runs `blockcheck.py --report`. Its `allowed-tools` (`:2`) grants the same two builds | `tools/README.md` row 9's recipe needs **three** builds since spec 018 phase 2 added the v4 pin. With `tools/blockcheck/refs-v4/bin` moved aside, `python3 tools/blockcheck.py --report /dev/null` → exit **2**, *nothing was checked*. `review.md` was last changed at `e2d5915` (spec 016). It works today only where `refs-v4` was built by something else. **Ruled: fixed in task 2.9** — `review.md:43` builds `refs-v4/refs-v4.csproj` before `blockcheck.csproj`, and `:2` grants it. With `refs-v4/bin` moved aside, the new line exits 0 (`893 BUILT`, 0 findings) and the old line exits 2 | re-derivation (task 2.8's `.claude/` read) |
+| 9 | `design.md` § *Experiment D*: *"The host **started** with all eight types registered"*, and the controls `ok` | `probe/pipeline-mix/Program.cs` at `95b5063` called `host.Build()` only, never `StartAsync`, and printed no registrations; each control printed ``handled=System.Collections.Generic.List`1[System.String]``, the list's type name, so it could not show its handler ran. **Repaired in task 3.1**: the probe starts and stops the host, prints the eight registered handlers, and prints `handled=1` per control. The behaviour Experiment D records is unchanged on the repaired run, so `design.md` stands | task 3.1 |
 
 ## Friction ledger
 
