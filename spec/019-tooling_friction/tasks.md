@@ -259,7 +259,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
   - Notes: the maintainer reads AC2's `CLAUDE.md` text against the `pagelint.py` diff, AC6's sentence and AC9's
     placement
 
-- [ ] **Task 4.2:** Walk the criteria that have an instrument: **1, 3, 4, 5 and 10**
+- [x] **Task 4.2:** Walk the criteria that have an instrument: **1, 3, 4, 5 and 10**
   - Input: `requirements.md` § *Acceptance criteria*; the red-proof outputs of phases 1 and 2
   - Output: § *Acceptance walk* names, per criterion, the command and its output, re-run at close rather than
     quoted from the phase
@@ -1271,6 +1271,201 @@ ruled.
 **Gates at this task.** `python3 tools/pagelint.py` → `0 errors, 89 warnings … across 162 pages`, exit 0;
 `python3 tools/linkcheck.py` → `No broken internal links (170 files checked).`, exit 0;
 `python3 tools/pagelint.py --plant` → `9 of 9 plants behave.`
+
+### Task 4.2 — the criteria with an instrument: AC1, AC3, AC4, AC5, AC10
+
+Every command below was re-run at `0d531c3`, not quoted from phases 1 and 2. The three builds
+(`tools/README.md` row 9's recipe) ran first, under the default SDK (11.0.100), with 0 errors each.
+`refs-v4` printed the one `System.IO.Hashing 11.0.0 doesn't support net9.0` warning that task 2.9
+records. `S` is the session scratchpad.
+
+**The scratch pages.** Five pages were written to `S`: `ZzScratch042TimeoutAsync`,
+`…TimeoutSync`, `…Fence4`, `…Fence3` and `…Mixed`. Each has an H1, a `Reference` banner, an opening
+sentence and one case. `pagelint.py <path>` refuses a path outside `contents/`, and so does
+`blockcheck.py --explain <id>`. So each instrument ran two ways, as in tasks 1.5 and 2.7.
+**Method 1** used the module API on the page in `S`. **Method 2** used the real CLI on a copy in
+`contents/` (untracked, not in `SUMMARY.md`), and the copy was deleted straight after its run. At the
+end, `ls contents | grep -c ZzScratch` → **0** and `git status --porcelain` → empty.
+
+#### AC1 — `[TimeoutPolicy]` above `HandleAsync` is an error under rule 8
+
+**Criterion** (`requirements.md:251`–`254`): *"`[TimeoutPolicy]` above `HandleAsync` is an error
+under rule 8. **Instrument:** a scratch page carrying it under `python3 tools/pagelint.py <scratch>`
+reports `ATTRIBUTE KIND` ×1, and a *control* with `[TimeoutPolicy]` above `Handle` reports 0. Mirror
+it as a plant: `python3 tools/pagelint.py --plant` prints one more OK line than the **5** it prints
+today."*
+
+| Case | Method 1, `pagelint.check_attribute_kind(Page(…))` | Method 2, `python3 tools/pagelint.py contents/ZzScratch042<case>.md` |
+|---|---|---|
+| `[TimeoutPolicy]` above `HandleAsync` (known present) | `ATTRIBUTE KIND` ×**1** | ×1, exit **1**; repo-wide with the page present → `1 errors, 89 warnings … across 163 pages.`, exit **1** |
+| `[TimeoutPolicy]` above `Handle` (control, known absent) | ×**0** | `0 errors, 0 warnings across 1 pages.`, exit **0** |
+
+```text
+contents/ZzScratch042TimeoutAsync.md:14: ATTRIBUTE KIND: [TimeoutPolicy] has no async form, and is on HandleAsync. Use [UseResiliencePipelineAsync], or mark the block <!-- pagelint: attr-mismatch-intended <reason> --> if the mismatch is the point
+```
+
+**The plant half.** The string counted is a line that opens `OK ` in `--plant`'s stdout (obligation 10).
+*Today* in the criterion means the commit the spec started from, `2735b4d`. That commit's
+`tools/pagelint.py` and `tools/linkcheck.py` were extracted with `git show` into `S/old/`, and
+`--plant` was run from there.
+
+| Commit | `grep -c '^OK ' <stdout>` | The summary line | Exit |
+|---|---|---|---|
+| `2735b4d` | **5** | `5 of 5 plants behave.` | 0 |
+| `0d531c3` | **9** | `9 of 9 plants behave.` | 0 |
+
+The `^FAIL` count is 0 at both commits. The two `SYNC_ONLY` plants print
+`OK sync-only [TimeoutPolicy] on HandleAsync: ATTRIBUTE KIND x1, expected x1` and
+`OK sync-only [TimeoutPolicy] on Handle: ATTRIBUTE KIND x0, expected x0`.
+
+**Said one more; measured four.** This is design D8 (`design.md:36`, and § *Questions for the design
+review* 2), which task 4.5 is to enter in the § *Defect ledger* as *"AC1 said one more; measured
+four"*. It is not entered here. Two of the four new plants are AC1's: the case and its control. The
+other two are AC4's fence pair. The design recommended reading AC1 as *at least one more*, and the
+design was approved with that recommendation in it.
+
+**Verdict: met.** The case gives ×1 and the control ×0 by both methods. `--plant` prints 9 `OK` lines
+against 5, which is at least one more.
+
+#### AC3 — `Logging.md` #5 builds
+
+**Criterion** (`requirements.md:259`–`262`): *"`Logging.md` #5 builds. **Instrument:** `python3
+tools/blockcheck.py --report` — FAILED falls by at least 1, BUILT rises by the same, and 0 findings.
+Every other block whose status moved is **listed in `tasks.md`**; the join is a command, e.g.
+`python3 tools/blockcheck.py --report > after.txt` diffed against a `before.txt` taken at the commit
+before the change, on the 10.8.2 pin."*
+
+`python3 tools/blockcheck.py --report S/report.txt`, exit **0**:
+
+```text
+27 analyzer assemblies, 7 source generators
+969 blocks, 866 built, 103 failing, 93 scaffold unit(s)
+29 analyzer assemblies, 7 source generators (v4 pin)
+28 blocks, 28 built, 0 failing, 4 scaffold unit(s) (v4 pin)
+997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE
+baseline: 893 blocks required to build
+scaffold rule: 97 units checked, 0 violations, 0 compile errors
+pin rule: 4 pages on the v4 pin, 0 violations
+0 findings, 29 skipped
+```
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| Verdicts, now against *before* | the summary line above: 893 / 75 / 29 / 0 | `grep -cE '^<V>\s'` per verdict over `S/report.txt` → 893 / 75 / 29 / 0; over `probe/before.txt` → 892 / 76 / 29 / 0. FAILED −1, BUILT +1 | yes |
+| Rows that moved | `diff <(grep -E '^(BUILT\|FAILED\|SKIPPED\|NOT_COMPILABLE)\s' probe/before.txt) <(… S/report.txt)` → one hunk, `504c504`: `FAILED contents/Logging.md 5 Logging_5 1 CS8795` → `BUILT … 0` | the same `diff` against `probe/after.txt` → exit **0**, no difference, so nothing has moved since task 2.6 | yes |
+| Baseline | `baseline: 893 blocks required to build` | `grep -vcE '^\s*(#\|$)' tools/blockcheck/baseline.tsv` → **893**; its row `contents/Logging.md 5 LoggingContext.cs 16ff3cb` | yes |
+| `Logging.md` #5's ordinal (obligation 9) | `python3 tools/blockcheck.py --list \| grep Logging.md` → ordinals 1–5, the fifth `types` | `` grep -nE '^ {0,3}```' contents/Logging.md \| awk 'NR%2==1' \| sed -n 5p `` → `121:```csharp` | yes |
+
+No other block moved, so no block needs listing. **Two-way, on the generators.** Logging.md's five
+blocks were staged into `S/stage` with `blockcheck.stage_by_pin`, which wrote the tool's own
+27-line `analyzers.txt`. The Roslyn tool (`dotnet tools/blockcheck/bin/Release/net9.0/blockcheck.dll
+S/stage/main <refs.txt>`) then ran twice. The list was emptied in the staged copy only.
+
+| `analyzers.txt` | stderr | `Logging_5` |
+|---|---|---|
+| as written (known present) | `27 analyzer assemblies, 7 source generators`; `5 blocks, 5 built, 0 failing` | `BUILT 0` |
+| emptied with `: >` (known absent) | `0 analyzer assemblies, 0 source generators`; `5 blocks, 4 built, 1 failing` | `FAILED 1 CS8795` |
+
+Through the CLI, `python3 tools/blockcheck.py --explain Logging_5` → exit 0, stdout **0 bytes**,
+stderr `1 blocks explained, 0 diagnostics`, `second compile: 0 diagnostics`.
+
+**Verdict: met.** FAILED falls by 1, BUILT rises by 1, there are 0 findings, and the only row that
+moved is `Logging_5`.
+
+#### AC4 — a fence at four spaces is an error
+
+**Criterion** (`requirements.md:263`–`265`): *"A fence at four spaces is an error. **Instrument:** a
+plant for it under `--plant`, plus `python3 tools/pagelint.py` reporting 0 `INDENTED FENCE` across the
+corpus (the 24 three-space fences remain legal, so **a plant at three spaces expects 0 hits**)."*
+
+The strings counted are `INDENTED FENCE` in `pagelint`'s output, and a line matching
+`^( {4,}|\t)(`{3,}|~{3,})` (obligation 10).
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| The plant pair | `--plant` → `OK a csharp fence at four spaces: INDENTED FENCE x1, expected x1` and `OK a csharp fence at three spaces: INDENTED FENCE x0, expected x0` | the scratch pages: `…Fence4` → `check_indented_fence` ×**1**, and the CLI reports `contents/ZzScratch042Fence4.md:7: INDENTED FENCE: …`, exit **1**, or repo-wide `1 errors … across 163 pages.`, exit **1**. `…Fence3` (control) → ×**0**, CLI `0 errors, 0 warnings`, exit **0** | yes |
+| Corpus `INDENTED FENCE` | `python3 tools/pagelint.py` → exit 0, `0 errors, 89 warnings (using-directive debt: 89 blocks across 29 pages) across 162 pages.`; `grep -c 'INDENTED FENCE'` over its output → **0** | `grep -rnE '^( {4,}\|\t)(`{3,}\|~{3,})' contents/ README.md \| wc -l` → **0**; `check_indented_fence` summed over every `Page` → **0** | yes |
+| The 24 three-space fences | `grep -rnE '^ {3}(`{3,}\|~{3,})' contents/ \| wc -l` → **24** lines (`CloudEventsSupport.md` 12, `CustomScheduler.md` 8, `PostgreSQLMessageBroker.md` 2, `Telemetry.md` 2) | `Page.blocks` opening-fence indent histogram → `{0: 1205, 3: 12}`: 12 blocks, each with an opening and a closing fence, so 24 lines | yes |
+
+**Verdict: met.**
+
+#### AC5 — `--plant` fails when a plant is removed
+
+**Criterion** (`requirements.md:266`–`268`): *"`--plant` fails when a plant is removed.
+**Instrument:** delete one plant locally, run `python3 tools/pagelint.py --plant; echo $?` → non-zero;
+restore it → 0. This **is a red-proof** and its output goes in `tasks.md`."*
+
+Task 1.5 deleted the three-space fence plant. This run deleted a different one, `sync-only
+[TimeoutPolicy] on HandleAsync`. It removed the entry's two lines from `PLANTS` in the working tree,
+then restored them with `git checkout tools/pagelint.py`:
+
+```text
+$ git diff --stat tools/pagelint.py                               # one plant deleted
+ tools/pagelint.py | 2 --
+$ python3 tools/pagelint.py --plant; echo "exit $?"
+OK     sync attribute on HandleAsync: ATTRIBUTE KIND x1, expected x1
+OK     ...Async attribute on Handle: ATTRIBUTE KIND x1, expected x1
+OK     matched pair, sync on Handle: ATTRIBUTE KIND x0, expected x0
+OK     mismatch under a marker with a reason: ATTRIBUTE KIND x0, expected x0
+OK     a marker with no reason: ATTRIBUTE KIND MARKER x1, expected x1
+OK     sync-only [TimeoutPolicy] on Handle: ATTRIBUTE KIND x0, expected x0
+OK     a csharp fence at four spaces: INDENTED FENCE x1, expected x1
+OK     a csharp fence at three spaces: INDENTED FENCE x0, expected x0
+
+PLANTS has 8 entries, EXPECTED_PLANTS is 9: the table and the count must change together.
+exit 1
+
+$ git checkout tools/pagelint.py                                  # restored
+$ python3 tools/pagelint.py --plant; echo "exit $?"
+9 of 9 plants behave.
+exit 0
+```
+
+Every remaining plant still prints `OK` when one is deleted. So the failure comes from the declared
+count, which is what ledger 89 asks for, and not from a misbehaving plant. Afterwards
+`git diff --stat tools/pagelint.py` → empty.
+
+**Verdict: met.**
+
+#### AC10 — `--explain` prints the second compile
+
+**Criterion** (`requirements.md:280`–`281`): *"`--explain` prints the second compile.
+**Instrument:** run it on a block 018 found mixed (`probe/second.py` names them) and compare to that
+script's output."* No corpus block is mixed at this commit, so defect ledger row 5's ruling sets the
+cases: a planted mixed page, a corpus FAILED block whose two sections are equal, and `Logging_5` as
+the control. `--explain`'s second section is its stdout after the first compile's rows, split at the
+count that stderr gives.
+
+| Case | `python3 tools/blockcheck.py --explain <id>` | `python3 spec/018-compile_residual/probe/second.py S/<dir> <page>` | Agree |
+|---|---|---|---|
+| Planted `ZzScratch042Mixed_1`: `using System;`, then `new Stopwatch()` and `int count = "text";` (known present) | exit 0. First: `CS0246 9:25` (`Stopwatch`), `CS0029 10:21`. Stderr `1 blocks explained, 2 diagnostics`, `settled after 1 round(s)`, `ZzScratch042Mixed_1: using System.Diagnostics`, `1 diagnostics`. Second: `CS0029 11:21 Cannot implicitly convert type 'string' to 'int'` | exit 0: `ZzScratch042Mixed_1 CS0029 11:21 Cannot implicitly convert type 'string' to 'int'`; stderr `1 defect`, `settled after 1 round(s)` | yes. `diff` of `cut -f1-3` and of the whole row → exit 0 |
+| Corpus `ParameterizedQueryPatterns_2` (sections equal) | exit 0. The first and second sections are both `CS0246 11:23`, `CS0246 21:9`, `CS0117 30:17`. Stderr `settled after 0 round(s)`, `no \`using\` resolves, nothing supplied`, `3 diagnostics` | exit 0, 13 rows for the page. `awk -F'\t' '$1=="ParameterizedQueryPatterns_2"'` → the same three | yes. `diff` of the whole rows → exit 0 |
+| `Logging_5`, which builds (control, known absent) | exit 0, stdout **0 bytes**, `second compile: 0 of 1 block(s) FAILED`, `0 diagnostics` | stdout **0 bytes**, exit 1, `5 blocks, none FAILED: nothing to classify`, `--classify exited 2` | yes, neither prints a row |
+
+**Two-way.** On the planted block, `diff` of the first section's code and `line:col` against the
+second's exits **1**: `CS0246 9:25` and `CS0029 10:21` against `CS0029 11:21`. On
+`ParameterizedQueryPatterns_2` the same `diff` exits **0**. So `--explain` shows two different
+sections when it supplies a `using`, and equal ones when it does not. `second.py` agrees with it both
+times.
+
+**Verdict: met.**
+
+#### Task 4.2 summary
+
+| AC | Instrument, re-run at `0d531c3` | Red-proof or control, both directions | Verdict |
+|---|---|---|---|
+| 1 | scratch case ×1, control ×0; `--plant` 9 `OK` lines against 5 at `2735b4d` | case ×1 against control ×0, by API and by CLI | met. Said one more; measured four (design D8) |
+| 3 | `--report` 997 / 893 / 75 / 29, 0 findings, one moved row | `Logging_5` BUILT with `analyzers.txt`, FAILED `CS8795` with it emptied | met |
+| 4 | corpus 0 `INDENTED FENCE`, by two methods | four spaces ×1 against three ×0, as plant and as scratch page | met |
+| 5 | `--plant` exit 1 with a plant deleted | exit 0 and `9 of 9` once restored | met |
+| 10 | `--explain` agrees with `second.py` row for row | sections differ on the planted block and are equal on the corpus block; `Logging_5` prints nothing in either | met |
+
+No criterion is unmet, and no mismatch appeared other than D8. The defect ledger gains no row from
+this task.
+
+**Gates at this task.** `python3 tools/pagelint.py` → `0 errors, 89 warnings … across 162 pages`, exit 0;
+`python3 tools/linkcheck.py` → `No broken internal links (170 files checked).`, exit 0;
+`python3 tools/pagelint.py --plant` → `9 of 9 plants behave.`, exit 0; `blockcheck --report` as in AC3, exit 0.
 
 ## Defect ledger
 
