@@ -194,7 +194,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     planted mixed scratch page **and** on a real corpus FAILED block where both sections are equal, with
     `Logging_5` (builds) as the control
 
-- [ ] **Task 2.8:** Update `tools/README.md` and `CLAUDE.md` with the figures
+- [x] **Task 2.8:** Update `tools/README.md` and `CLAUDE.md` with the figures
   - Input: `tools/README.md` row 9; `CLAUDE.md` § *Compiling an example, and against what*
   - Output: row 9 reads **997 / 893 / 75 / 29** with a paragraph on what the analyzers do and the opt-in;
     `CLAUDE.md` gains one sentence that the build runs the generators a reader's project would; `grep -rn
@@ -653,6 +653,40 @@ NOT_COMPILABLE`, `0 findings, 29 skipped`, `baseline: 893 blocks required to bui
 difference. `pagelint` 0 errors / 89 warnings / 162 pages; `linkcheck` 170 files. Nothing differs from
 `design.md`, and the defect ledger gains no row from this task.
 
+### Task 2.8 — row 9, and one sentence in `CLAUDE.md`
+
+The three builds first (`tools/README.md` row 9's recipe), 0 errors each. `tools/README.md` gains a
+paragraph *Row 9 moved at spec 019 phase 2* after phase 1's, in the same form. Row 9 now reads 997 / 893 /
+75 / 29, carries each pin's analyzer and generator count, and keeps 892 / 76 as its bugfix-0004 history.
+§ *Reading a number before you trust it* now names five scope lines, not four, because the analyzer
+line is a scope line row 9 carries and it can shrink without failing anything. `CLAUDE.md`
+§ *Compiling an example, and against what* gains one sentence: `blockcheck` runs the source generators
+the pinned packages turn on by default, and leaves out the configuration-binding generator, which a
+project has to opt into.
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| `--report` | `python3 tools/blockcheck.py --report <scratch>`, exit **0**: `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`; `0 findings, 29 skipped`; `baseline: 893 blocks required to build`; `scaffold rule: 97 units checked, 0 violations, 0 compile errors`; `pin rule: 4 pages on the v4 pin, 0 violations`; `579 reference assemblies`, `580 … (v4 pin)`; `28 blocks, 28 built, 0 failing … (v4 pin)` | per verdict `grep -cE '^<V>\s'` → 893 / 75 / 29 / 0, total 997; `grep -vcE '^\s*(#\|$)' tools/blockcheck/baseline.tsv` → 893; `diff` of the verdict rows against `probe/after.txt` → no difference | yes |
+| Analyzer assemblies | stderr: `27 analyzer assemblies, 7 source generators`, `29 analyzer assemblies, 7 source generators (v4 pin)` | `len(blockcheck.analyzer_list(p))` → 27 (main), 29 (v4), no duplicates | yes |
+| Source generators | the same stderr lines → 7 and 7 | a scratch lister (Roslyn 4.11's `AnalyzerFileReference.GetGenerators(C#)`) over each `analyzer_list` → `27 assemblies, 7 generators`, `29 assemblies, 7 generators`: `DapperInterceptorGenerator`, `TypeAccessorInterceptorGenerator`, `LoggerMessageGenerator`, `OptionsValidatorGenerator`, `ModelReaderWriterContextGenerator`, `JsonSourceGenerator`, `TickerQIncrementalSourceGenerator` | yes |
+| The Binder is opt-in | `grep -oE "Condition=\"'\$\((Disable\|Enable)[A-Za-z]+\)' (==\|!=) 'true'\""` over `microsoft.extensions.configuration.binder/10.0.12/buildTransitive/netstandard2.0/*.targets` (the main pin's version, from `project.assets.json`) → `'$(EnableConfigurationBindingGenerator)' != 'true'` on its `<Analyzer Remove` | `grep -ci binder` over both `analyzer_list`s → 0; the generator list above has no binding generator | yes |
+| One `893 BUILT` in `tools/README.md` | `grep -c '893 BUILT' tools/README.md` → **1**, row 9 | `grep -n '892 BUILT\|76 FAILED' tools/README.md` → line 172 only, row 9's bugfix-0004 history | yes |
+
+**`grep -rn -- '--classify\|--explain\|blockcheck' .claude/`** → 7 lines in 3 files.
+`settings.json:16–18` grant the `refs` and `blockcheck` builds and `blockcheck.py`. `ralph-implement.md:143`
+says to rebuild the pins and run `--report`. `review.md:2` grants the `refs/refs.csproj` build, the
+`blockcheck.csproj` build and `blockcheck.py`, and `review.md:43` injects those two builds, then
+`--report /dev/null 2>&1 | grep -v … | tail -20`. Neither edit falsifies any of them. The analyzer
+lines are two more stderr lines, and the summary is still in the last 20. But `review.md:43` builds
+no `refs-v4`, and its grants do not reach that path, so in a checkout without `refs-v4/bin` it exits **2**.
+With `tools/blockcheck/refs-v4/bin` moved aside, `python3 tools/blockcheck.py --report /dev/null` →
+exit **2**, *no reference list at …/refs-v4/bin/Release/net9.0/refs.txt … nothing was checked*. Restored
+after: `git status --porcelain` → only the two edited files. `git log -1 -- .claude/commands/spec/review.md`
+→ `e2d5915`, spec 016, before spec 018 phase 2 added the v4 pin. Defect ledger row 8. `review.md` is not
+edited here.
+
+`pagelint` 0 errors / 89 warnings / 162 pages; `--plant` 9 of 9; `linkcheck` 170 files, 0 broken.
+
 ## Phase 3 as executed
 
 *(filled during phase 3)*
@@ -672,6 +706,7 @@ difference. `pagelint` 0 errors / 89 warnings / 162 pages; `linkcheck` 170 files
 | 5 | Task 2.7's input: *"one block it [`second.py`] names as mixed"*, i.e. a corpus block whose second compile differs from its first. AC10 compares the two on such a block | At this commit **no** corpus block is given a `using`. `--classify` *settled after 0 round(s)*, `0 built-by-using`. `--explain` on all 75 FAILED ids → `nothing supplied` × **75**, and its second section equals its first (249 = 249 rows, sorted equal). A mixed block exists only planted: a scratch `Stopwatch` + `CS0029` page, where `--explain` and `second.py` agree (`CS0029 9:21`). **Ruled:** task 2.7 compares `--explain` with `second.py` on a planted mixed scratch page **and** on a real corpus FAILED block where both sections are equal, with `Logging_5` (builds) as the control | task 2.4 |
 | 6 | `design.md` § *Experiment A*, with Binder: *"**three** `scaffold unit does not compile` (`CS9137`, in `CommandProcessorConfigurationReferenceContext.cs`, `PipelineValidationContext.cs`, `SwitchingSchedulersContext.cs`)"*; task 2.5's Output: *"the three scaffold units … report `CS9137`"* | With Binder appended by hand to a staged `analyzers.txt`: `scaffold error:` lines **0**, and **three blocks** move `BUILT` → `FAILED 1 CS9137` — `CommandProcessorConfigurationReference_10`, `PipelineValidation_7`, `SwitchingSchedulers_7`, one on each of those units' pages (`866` → `863` built). The intercepted calls (`Configure<…>(…GetSection(…))`, `GetValue<bool>(…)`) are in the blocks; the units contain none. The error sits in a generated tree, which task 2.3's `OwnedByBlock` counts against the block; the probe patch counted every non-block tree against the scaffold. Without Binder: 0 `CS9137` either way. **Ruled: block attribution accepted** — task 2.5's Output reads *the three blocks on those units' pages*; a reader's build reports the error against their code | task 2.5 |
 | 7 | `spec/018-compile_residual/tasks.md` § *Blocks that stay FAILED* (line 4491): `Logging.md` #5 stays FAILED on `CS8795` `BuildingSendPipelineForCommand`, because `blockcheck` runs no source generator (design D7) | **Said FAILED; measured BUILT.** With the pin's generators running (`16ff3cb`), `probe/after.txt` row `BUILT contents/Logging.md 5 Logging_5 0`; `diff` against `probe/before.txt` → that row only; baselined at `16ff3cb`. 018's closed `tasks.md` is not edited and keeps the row as history (design § *Questions for the design review* 1, recommended, and task 2.6's Output) | instrument (#212, task 2.6) |
+| 8 | `.claude/commands/spec/review.md:43`, the `/spec:review` gate injection: builds `refs/refs.csproj` and `blockcheck.csproj`, then runs `blockcheck.py --report`. Its `allowed-tools` (`:2`) grants the same two builds | `tools/README.md` row 9's recipe needs **three** builds since spec 018 phase 2 added the v4 pin. With `tools/blockcheck/refs-v4/bin` moved aside, `python3 tools/blockcheck.py --report /dev/null` → exit **2**, *nothing was checked*. `review.md` was last changed at `e2d5915` (spec 016). It works today only where `refs-v4` was built by something else. **Unruled** | re-derivation (task 2.8's `.claude/` read) |
 
 ## Friction ledger
 

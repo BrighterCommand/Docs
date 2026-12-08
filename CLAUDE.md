@@ -822,7 +822,10 @@ page's C# blocks into a scratch project, add the NuGet packages a reader would a
 and build. A `ProjectReference` into `../Brighter/src` compiles against unreleased
 code and vouches for an API nobody can install — spec 013 phase 2 found exactly that,
 and it is the reason this sentence exists. Replay a tutorial step by step; a step that
-legitimately does not build says so on the page.
+legitimately does not build says so on the page. `blockcheck` builds a block as a reader's
+project would, running the source generators the pinned packages turn on by default, such as
+`[LoggerMessage]`, options validation and `System.Text.Json`, and leaving out the
+configuration-binding generator, which a project has to opt into.
 
 **Compiling is necessary and not sufficient.** Where a block asserts *behaviour* — an
 exception type, an ordering, a precedence, whether an option does anything at all —
