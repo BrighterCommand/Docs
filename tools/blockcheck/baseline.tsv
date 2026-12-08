@@ -32,6 +32,9 @@
 #
 # Brighter 10.8.0 (bugfix 0002) moved the pins. CausationTrackingStores.md #1 builds against it,
 # because `RequestContextBagNames.CausationId` shipped; it is at `5e0a63b`.
+#
+# Spec 019 phase 2 changed no page. Logging.md #5, a `[LoggerMessage]` partial, builds once the
+# tool runs the pin's source generators as a reader's project would; it is at `16ff3cb`.
 contents/AnalyzerSupport.md	1	-	ec38400
 contents/BoxProvisioning.md	1	-	280d1b7
 contents/BoxProvisioningConfiguration.md	1	BoxProvisioningConfigurationContext.cs	24e6e53
@@ -855,6 +858,7 @@ contents/Logging.md	1	LoggingContext.cs	429635f
 contents/Logging.md	2	LoggingContext.cs	429635f
 contents/Logging.md	3	LoggingContext.cs	429635f
 contents/Logging.md	4	LoggingContext.cs	429635f
+contents/Logging.md	5	LoggingContext.cs	16ff3cb
 contents/MigratingToNullableReferenceTypes.md	1	MigratingToNullableReferenceTypesContext.cs	429635f
 contents/MigratingToNullableReferenceTypes.md	2	MigratingToNullableReferenceTypesContext.cs	429635f
 contents/MigratingToNullableReferenceTypes.md	3	MigratingToNullableReferenceTypesContext.cs	429635f

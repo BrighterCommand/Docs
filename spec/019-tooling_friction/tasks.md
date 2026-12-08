@@ -138,7 +138,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
 
 ## Phase 2 — `blockcheck`: #212, and `--explain`'s second compile *(9 tasks, one PR, no page changes)*
 
-- [ ] **Task 2.1:** Take the phase's *before* and re-derive what the pin carries
+- [x] **Task 2.1:** Take the phase's *before* and re-derive what the pin carries
   - Input: `design.md` § *Experiment A*; `probe/analyzers/select.py`; `tools/blockcheck.py --report`
   - Output: `before.txt` from `python3 tools/blockcheck.py --report` at the commit before the change (997 / 892
     / 76 / 29), kept under `spec/019-tooling_friction/probe/`; § *Phase 2 as executed* records, by two
@@ -146,14 +146,14 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     package cache), and `Logging.md` #5's ordinal re-measured with the command
   - Notes: standing obligation 9
 
-- [ ] **Task 2.2:** Build the analyzer list in `blockcheck.py`
+- [x] **Task 2.2:** Build the analyzer list in `blockcheck.py`
   - Input: `tools/blockcheck.py` staging code; `probe/analyzers/select.py`; `design.md` § *Phase 2*
   - Output: `analyzer_list(pin)` and `OPT_IN_GENERATORS = ('Microsoft.Extensions.Configuration.Binder',)` with
     its re-derivation recipe in the comment; `analyzers.txt` written into each pin's staged directory; a
     package whose `roslyn`/`dotnet` folder is missing ends the run with **exit 2** and "nothing was checked"
   - Notes: the opt-in claim is re-derived from the package's `.targets`, with the command, not copied from the design
 
-- [ ] **Task 2.3:** Run the generators in `Program.cs`, one compilation per block
+- [x] **Task 2.3:** Run the generators in `Program.cs`, one compilation per block
   - Input: `tools/blockcheck/Program.cs`; `probe/analyzers/blockcheck-generators.patch`
   - Output: `Program.cs` reads `<blocksDir>/analyzers.txt` when present, loads each generator once, runs
     `CSharpGeneratorDriver.RunGeneratorsAndUpdateCompilation` on each block's own compilation, and a generator
@@ -161,13 +161,13 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     still cited and still true
   - Notes: depends on 2.2
 
-- [ ] **Task 2.4:** Make `--explain` print the second compile
+- [x] **Task 2.4:** Make `--explain` print the second compile
   - Input: `tools/blockcheck.py` `--explain` (`:48`, `:1386`); `spec/018-compile_residual/probe/second.py`; D10
   - Output: `python3 tools/blockcheck.py --explain <id>…` prints, after the first compile's errors, the second
     compile's rows as `id<TAB>code<TAB>line:col<TAB>message`; usage text updated; no new flag
   - Notes: depends on 2.3
 
-- [ ] **Task 2.5:** Red-prove the analyzer input, three ways
+- [x] **Task 2.5:** Red-prove the analyzer input, three ways
   - Input: standing obligation 3; AC3; `design.md` § *Phase 2* red-proof
   - Output: § *Phase 2 as executed* records: a scratch page with a `[LoggerMessage]` partial is **BUILT**; the
     same page with `analyzers.txt` emptied is **FAILED `CS8795`**; a scratch page carrying that partial plus a
@@ -177,7 +177,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     folder has been renamed exits **2** with "nothing was checked", while the intact pin exits 0
   - Notes: the scratch pages are staged outside `contents/` and deleted
 
-- [ ] **Task 2.6:** Run `--report` after, diff against *before*, and write the baseline row
+- [x] **Task 2.6:** Run `--report` after, diff against *before*, and write the baseline row
   - Input: `before.txt`; `tools/blockcheck/baseline.tsv`; `design.md` § *Experiment A*
   - Output: `after.txt`; `diff <(grep -E '^(BUILT|FAILED|SKIPPED)\s' before.txt) <(… after.txt)` prints exactly
     **one** changed row, `Logging.md` #5 FAILED → BUILT, with **0 findings**; `baseline.tsv` gains
@@ -186,20 +186,22 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     § *Defect ledger* as *said FAILED; measured BUILT*, with 018's closed `tasks.md` left unedited
   - Notes: any other moved block is a finding, listed here by page and ordinal before anything is changed
 
-- [ ] **Task 2.7:** Compare `--explain` to the 018 probe
+- [x] **Task 2.7:** Compare `--explain` to the 018 probe
   - Input: AC10; `spec/018-compile_residual/probe/second.py`; one block it names as mixed
   - Output: § *Phase 2 as executed* shows `--explain <id>` against `second.py` on the same block, and the rows
     agree on code, line and column; one block that builds is also run, and prints no second-compile rows
-  - Notes: depends on 2.4. The control is the block that builds
+  - Notes: depends on 2.4. The control is the block that builds. Ruled (defect ledger row 5): compare on a
+    planted mixed scratch page **and** on a real corpus FAILED block where both sections are equal, with
+    `Logging_5` (builds) as the control
 
-- [ ] **Task 2.8:** Update `tools/README.md` and `CLAUDE.md` with the figures
+- [x] **Task 2.8:** Update `tools/README.md` and `CLAUDE.md` with the figures
   - Input: `tools/README.md` row 9; `CLAUDE.md` § *Compiling an example, and against what*
   - Output: row 9 reads **997 / 893 / 75 / 29** with a paragraph on what the analyzers do and the opt-in;
     `CLAUDE.md` gains one sentence that the build runs the generators a reader's project would; `grep -rn
     '--classify\|--explain\|blockcheck' .claude/` read for anything those edits falsify
   - Notes: standing obligation 7 — one commit with the number
 
-- [ ] **Task 2.9:** Reconcile, then open the phase's pull request
+- [x] **Task 2.9:** Reconcile, then open the phase's pull request
   - Input: § *Predicted gate movement*; `tools/README.md` § *One phase is one pull request*
   - Output: § *Phase 2 as executed* has the nine gates against prediction row 2, every difference explained;
     PR open with `Closes #212`; `python3 tools/pagelint.py --plant` still **9 of 9**
@@ -370,7 +372,384 @@ Nothing moved that was not predicted. PR #223 is open with `Closes #211`.
 
 ## Phase 2 as executed
 
-*(filled during phase 2)*
+Branch `spec/019-phase-2-blockcheck`, from `f3cd3c7`. Brighter tag `10.8.2`.
+
+### Task 2.1 — the *before*, and what the pin carries
+
+`probe/before.txt` is `python3 tools/blockcheck.py --report` at `f3cd3c7`, the three builds first
+(`tools/README.md` row 9's recipe), exit **0**.
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| `--report` | summary line: `997 blocks: 892 BUILT, 76 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`; `0 findings, 29 skipped`; `baseline: 892 blocks required to build` | `grep -cE '^(BUILT\|FAILED\|SKIPPED\|NOT_COMPILABLE)\s' before.txt` → 997; per verdict `grep -cE '^<V>\s'` → 892 / 76 / 29 / 0; `grep -vcE '^\s*(#\|$)' tools/blockcheck/baseline.tsv` → 892 | yes |
+| Packages in the main pin | `project.assets.json`, `libraries` of `type: package` → **348** | a directory walk of the pin's `packageFolders`, each library's `path` → **348** found: 335 in `~/.nuget/packages/`, 13 in `/usr/local/share/dotnet/sdk/NuGetFallbackFolder` | yes |
+| …that ship `analyzers/` | `project.assets.json`, a `files` entry under `analyzers/` → **18** | the same walk, an `analyzers/` directory on disk → **18**, the same 18 names | yes |
+| `Logging.md` #5's ordinal | `python3 tools/blockcheck.py --list \| grep Logging.md` → ordinal **5**, `types`; `--show contents/Logging.md 5` → lines 121–130, the `[LoggerMessage]` partial | `` grep -nE '^ {0,3}```' contents/Logging.md `` → the fifth ```` ```csharp ```` opens at line **121**; `grep -rnE '^\s*\[(LoggerMessage\|JsonSerializable\|OptionsValidator\|GeneratedRegex)' contents` → 1 line, `Logging.md:127`, inside it | yes |
+
+`before.txt`'s row: `FAILED	contents/Logging.md	5	Logging_5	1	CS8795`.
+
+The 18: seven `AWSSDK.*`, `BenchmarkDotNet.Annotations`, `Dapper.AOT`,
+`Microsoft.CodeAnalysis.Analyzers`, `Microsoft.EntityFrameworkCore.Analyzers`,
+`Microsoft.Extensions.Configuration.Binder`, `Microsoft.Extensions.Logging.Abstractions`,
+`Microsoft.Extensions.Options`, `System.ClientModel`, `System.Text.Json`, `TickerQ`, `xunit.analyzers`.
+
+The pin resolves from **two** package folders, not one. `select.py` reads `packageFolders[0]` only.
+That is right at this pin, since all 18 analyzer packages are in the first folder and none of the 13
+in the fallback folder ship `analyzers/`. It bears on task 2.2: `analyzer_list` should look in every
+`packageFolders` entry. And the *missing folder → exit 2* rule should cover the packages that ship
+`analyzers/`, because a lookup in the first folder alone misses 13 packages that are present.
+
+A restore in a scratch copy under SDK 9.0.100 (CI's `9.0.x`) gives the same 348 / 18 and the same
+library set as the repo's `obj/`, which was restored under SDK 11.0.100.
+
+Nothing differs from `design.md`. The defect ledger gains no row from this task.
+
+### Task 2.2 — the analyzer list
+
+`tools/blockcheck.py` gains `ROSLYN = (4, 11)`, `OPT_IN_GENERATORS`, `AnalyzerError` and
+`analyzer_list(pin)`. `stage_by_pin` writes each pin's `analyzers.txt` beside its `index.tsv`, and an
+`AnalyzerError` is a staging failure, so `--report`, `--explain` and `--classify` exit **2** with
+*nothing was checked*. The exit-2 inventory gains state **12**. `analyzer_list` searches every
+`packageFolders` entry and joins each library's `path` field (defect ledger row 3). Per package it loads
+the highest usable `roslynX.Y/cs` folder, else `dotnet/cs`, plus the language-agnostic assemblies directly
+in `analyzers/dotnet/`, never a `vb` folder (row 4, ruled). Of the 18 analyzer-shipping packages on the
+main pin (19 on v4), only `Dapper.AOT` 1.0.48 uses `analyzers/dotnet/` — two assemblies,
+`Dapper.AOT.Analyzers.dll` and `Microsoft.SqlServer.TransactSql.ScriptDom.dll` — and none uses both it
+and a `cs` folder, so nothing can be included twice.
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| Opt-in generator packages, both pins | the recipe in `OPT_IN_GENERATORS`'s comment (the targets of every package that ships `analyzers/`, an `<Analyzer Remove` guarded by `'$(…)' != 'true'`) → **1** line per pin, `Microsoft.Extensions.Configuration.Binder.targets:'$(EnableConfigurationBindingGenerator)' != 'true'` | `python3` over the same targets, every `<Analyzer Remove` per package: only Binder, Logging.Abstractions, Options and System.Text.Json have one; `grep -oE "Condition=\"'\$\((Disable\|Enable)[A-Za-z]+\)' (==\|!=) 'true'\""` on their `netstandard2.0` targets → Logging, Options and STJ `Disable… == 'true'` (opt-out), Binder `Enable… != 'true'` (opt-in) | yes |
+| Analyzer folder layouts, both pins | `python3` over each pin's `project.assets.json`, the `dirname` of every `analyzers/**.dll` per library → 18 packages main, 19 v4; folders seen: `dotnet/cs`, `dotnet/roslynX.Y/cs`, `dotnet/vb` (`Microsoft.CodeAnalysis.Analyzers` only) and bare `dotnet` (`Dapper.AOT` only) | `ls -R ~/.nuget/packages/dapper.aot/1.0.48/analyzers` → `dotnet/` holds the two assemblies and no subfolder; `ls …/microsoft.codeanalysis.analyzers/3.11.0/analyzers/dotnet` → `cs vb` | yes |
+| `analyzers.txt`, main pin | `analyzer_list('main')` → **27** paths from **17** packages (the 18, less Binder; `Dapper.AOT` contributes 2) | a walk of the package folders on disk, not the assets `files` lists — per package `os.listdir` of `analyzers/dotnet/*.dll` plus the highest `roslynX.Y/cs` ≤ 4.11 else `cs` — sorted, then `diff` against `analyzer_list` sorted → no difference, 27 lines each | yes |
+| `analyzers.txt`, v4 pin | `analyzer_list('v4')` → **29** paths from **18** packages (`AWSSDK.Core` 4.x ships analyzers too) | the same disk walk, `diff` → no difference, 29 lines each | yes |
+| Written per pin | `stage_by_pin(enumerate_blocks(), <scratch>)` → `main/analyzers.txt` 27 lines, `v4/analyzers.txt` 29; `sort -u \| wc -l` → 27 and 29 | `grep -c dapper.aot` → 2 and 2; `grep -c /vb/` → 0 and 0; `grep -ci binder` → 0 and 0; `grep -c Logging.Generators` → 1 and 1 | yes |
+| A missing language-agnostic assembly → `AnalyzerError` | a copy of the main pin's `project.assets.json` with `analyzers/dotnet/Missing.Generator.dll` added to `Dapper.AOT`'s files, `PINS['main']` pointed at it: `analyzer_list('main')` → *Dapper.AOT/1.0.48: …/analyzers/dotnet/Missing.Generator.dll is missing* | control, the repo's own assets file: 27 paths, no error | yes |
+| Corpus use of `Dapper.AOT` | `grep -rn 'DapperAot\|Dapper.AOT' contents \| wc -l` → **0** | `grep -rln '\[DapperAot' contents` → no file; its interceptors run only under `[DapperAot]`, so no verdict is expected to move when task 2.3 loads the list | yes |
+| Missing folder → exit 2 | a copy of the main pin's `project.assets.json` whose first package folder is renamed, `PINS['main']` pointed at it: `blockcheck.main(['--report', out])` → **exit 2**, *AWSSDK.DynamoDBv2/3.7.513.4: its package folder awssdk.dynamodbv2/3.7.513.4 is in none of the main pin's package folders (…): nothing was checked*, no report file | control, the same copy intact: `analyzer_list('main')` → 27 paths | yes |
+| `--report` unchanged (`Program.cs` reads `analyzers.txt` from task 2.3) | after the row-4 ruling, `python3 tools/blockcheck.py --report after22.txt`, exit **0**: `997 blocks: 892 BUILT, 76 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, `0 findings, 29 skipped`, `baseline: 892 blocks required to build` | `diff <(grep -E '^(BUILT\|FAILED\|SKIPPED\|NOT_COMPILABLE)\s' probe/before.txt) <(… after22.txt)` → no difference; per verdict `grep -cE '^<V>\s'` → 892 / 76 / 29 / 0 | yes |
+
+`python3 tools/blockcheck.py --explain Logging_5` still prints `CS8795` at `10:32`; `pagelint` 0 errors /
+89 warnings / 162 pages; `linkcheck` 170 files. Ledger rows 3 and 4 are from this task.
+
+### Task 2.3 — the generators in `Program.cs`
+
+`Program.cs` reads `<blocksDir>/analyzers.txt` when it is present and loads each generator once, before the
+block loop. Each block gets a new `CSharpGeneratorDriver` (parse options `Parse`), and
+`RunGeneratorsAndUpdateCompilation` runs on that block's own compilation. The verdict reads the compilation
+that comes back. The header's one-compilation-per-block section is kept, and a paragraph now says why the
+generators keep the rule. Three places go further than `probe/analyzers/blockcheck-generators.patch`:
+
+- **A generator that throws** is reported by Roslyn as a warning (`CS8784`/`CS8785`), not raised, so the
+  patch's error filter never saw it. The tool reads `GetRunResult().Results[].Exception` and prints
+  `generator failed: <id>\t<generator>\t<exception>` to stderr. The verdict comes from the compilation.
+- **Errors a generator reports** count in the verdict, as they would in a reader's build. Errors located in a
+  generated tree count against the block, not the scaffold unit. At this pin neither changes a row (see the
+  diff below).
+- **A listed assembly that is missing or that Roslyn cannot load** ends the run with **exit 2** and *NOTHING
+  WAS CHECKED*, the same as a missing reference. With no `analyzers.txt` the tool prints *no analyzers.txt: no
+  source generators run*, so a run without generators never passes for one with them.
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| `--report` after | `python3 tools/blockcheck.py --report after23.txt` (scratch), the three builds first, exit **1**: `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`; `1 findings, 29 skipped`; `baseline: 892 blocks required to build` | per verdict `grep -cE '^<V>\s' after23.txt` → 893 / 75 / 29 / 0 | yes |
+| Rows that moved | `diff <(grep -E '^(BUILT\|FAILED\|SKIPPED\|NOT_COMPILABLE)\s' probe/before.txt) <(… after23.txt)` → one changed row, `FAILED contents/Logging.md 5 Logging_5 1 CS8795` → `BUILT … 0`. Error counts and codes are part of the row, so no other block's codes moved either | the tool run directly on one staged main pin, with and without `analyzers.txt`: `969 blocks, 865 built` → `866 built`, and `diff` of the two row files → only `Logging_5` | yes |
+| The one finding | `----- builds and is not baselined (1) -----`: `contents/Logging.md:121 block 5 -- BUILT, not in the baseline. Add: contents/Logging.md 5 LoggingContext.cs <ref>`. This is expected until task 2.6 writes the row | — | — |
+| Generators loaded | stderr: `27 analyzer assemblies, 7 source generators` (main), `29 analyzer assemblies, 7 source generators` (v4 pin) | a scratch lister (Roslyn 4.11, the same loader) over `main/analyzers.txt` → 7: `Dapper.AOT`'s `DapperInterceptorGenerator` and `TypeAccessorInterceptorGenerator`, `LoggerMessageGenerator`, `OptionsValidatorGenerator`, `ModelReaderWriterContextGenerator`, `JsonSourceGenerator`, `TickerQIncrementalSourceGenerator`. That is design's six, less Binder (opt-in), plus `Dapper.AOT`'s two (ledger row 4) | yes |
+
+**Sanity control, obligation 11** (the full red-proofs are task 2.5). `Logging_5` with `analyzers.txt`:
+`--explain` → `0 diagnostics`. With the file moved aside: `CS8795 10:32 Partial method
+'Log.BuildingSendPipelineForCommand(ILogger, Type, string)' must have an implementation part…`.
+
+**The throw path, two-way.** A scratch `IIncrementalGenerator` that always throws, appended to a copy of
+`main/analyzers.txt`: exit 0, `28 analyzer assemblies, 8 source generators`, and **969** `generator failed:`
+lines, one per block, including `Logging_5`. The row file is **identical** to the run without it
+(`866 built`, `Logging_5 BUILT`), because the verdict stands. Control, without it: **0** `generator failed:`
+lines.
+
+**The load path, two-way.** `analyzers.txt` plus `/nonexistent/Missing.Generator.dll` → exit **2**, `1
+analyzer load failure(s) … missing`, *NOTHING WAS CHECKED*, no row file. Plus a text file named
+`Bad.Generator.dll` → exit **2**, `UnableToLoadAnalyzer: PE image doesn't contain managed metadata`. The
+control is the intact list: exit 0.
+
+**The header's rule is still true.** `tools/blockcheck/plants` with no `analyzers.txt`, and a copy with
+`main/analyzers.txt`, give the same seven rows. `Plant_Leak_B` is **FAILED `CS0246`** in both, so a type
+declared in one block still cannot reach another. `python3 tools/blockcheck.py --explain Logging_5` → `0
+diagnostics`; `--explain TutorialFirstCommand_2` → 3 × `CS0246`, unchanged; `--classify` exit 0.
+
+### Task 2.4 — `--explain` prints the second compile
+
+`mode_classify`'s staging, first compile and `using` rounds move into `second_compile(page_blocks,
+blocks, staged)`. `--classify` and `--explain` both call it, so the second compile `--explain` prints
+is the same one that decides a `--classify` row. The helper keeps the tool's own `--explain` lines
+from the last round that rewrote each block, so the rows are the rewritten file's, as
+`probe/second.py` explains the stage it keeps. `--explain` prints the first compile unchanged, then
+for each named block that FAILED (and is not skipped) the second compile's rows on stdout in the same
+four columns. The section start, the `using`s each block got and a diagnostics count go to stderr.
+Usage text and docstring are updated, and so is the `--explain` bullet in `tools/README.md`. No flag
+was added. `Program.cs` is not touched, so no rebuild.
+
+| Check | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| `--classify` unchanged by the refactor | `python3 tools/blockcheck.py --classify`, exit 0, 75 rows; `git show HEAD:tools/blockcheck.py` run the same way → `diff` of stdout: no difference | `diff` of stderr, the `staged in <tmpdir>` line dropped: no difference. Both read `75 FAILED … 1 parse, 0 built-by-using, 4 defect, 38 same-page, 3 values, 29 page-type`, *settled after 0 round(s)* | yes |
+| Mixed set, known present | a scratch page `contents/ZzScratchSecondCompile.md` (deleted after the run): one `types` block with `new Stopwatch()` and `int count = "text";`. `--explain ZzScratchSecondCompile_1` exit 0 → first: `CS0246 7:25 Stopwatch`, `CS0029 8:21`. Stderr `second compile: …: using System.Diagnostics`. Second: `CS0029 9:21` only | `spec/018-compile_residual/probe/second.py <scratch> contents/ZzScratchSecondCompile.md` → `ZzScratchSecondCompile_1 CS0029 9:21 Cannot implicitly convert type 'string' to 'int'`. `diff` against `--explain`'s second section: identical | yes |
+| A block that builds, known absent | `--explain Logging_5` → first `0 diagnostics`. Stderr `second compile: 0 of 1 block(s) FAILED …`, `0 diagnostics`. No stdout row | `--explain Logging_5 ProjectionQueryPatterns_3` → second-compile rows only for `ProjectionQueryPatterns_3`, none for `Logging_5` | yes |
+| A FAILED block nothing is supplied to | `--explain ParameterizedQueryPatterns_2` → stderr `no \`using\` resolves, nothing supplied`. Its 3 second rows (`CS0246 11:23`, `CS0246 21:9`, `CS0117 30:17`) repeat the first's | `ProjectionQueryPatterns_3` (`parse`) → stderr `does not parse, nothing supplied`, 3 rows repeated. That matches `second.py`, which explains every FAILED block on the kept stage | yes |
+| No corpus block is mixed | `--explain` on all 75 FAILED ids (`awk -F'\t' '$1=="FAILED"{print $4}'` over the report) → exit 0, `75 blocks explained, 249 diagnostics`, then `second compile: 75 of 75 …, settled after 0 round(s)`, `249 diagnostics`. `grep -c 'nothing supplied'` → **75** | stdout 498 lines; the first 249 and the last 249, sorted, are equal. `--classify`: *settled after 0 round(s)*, `0 built-by-using` | yes |
+| `--report` | `python3 tools/blockcheck.py --report` exit 1 → `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, `1 findings, 29 skipped`, the one finding is `Logging.md` block 5 not baselined (task 2.6) | `diff` against `probe/before.txt`'s verdict rows → only `Logging_5` FAILED → BUILT; per verdict `grep -cE` → 893 / 75 / 29 / 0 | yes |
+
+Today **no corpus block** is given a `using`. `--classify` settles after 0 rounds and has 0
+`built-by-using`. So on every corpus block, `--explain`'s second section repeats the first compile's
+rows. Only a planted block shows the two sections differ. Task 2.7's comparison needs that scratch
+block, or a block that a later change makes resolvable, because no "mixed" block exists in
+`contents/` at this commit. `pagelint` 0 errors / 89 warnings / 162 pages; `linkcheck` 170 files;
+`grep -rn -- '--explain' .claude/` → no hit, so nothing there is falsified.
+
+### Task 2.5 — the analyzer input, red-proven
+
+The three builds first (`tools/README.md` row 9's recipe), 0 errors each. Two scratch pages in the
+session scratchpad, never under `contents/`: `ZzScratch025Logger.md` (H1, `Reference` banner, an
+opening sentence, then one `types` block: `using System;`, `using Microsoft.Extensions.Logging;`, an
+`internal static partial class OrderLog` with a `[LoggerMessage(LogLevel.Information, "Order placed:
+{OrderId}")]` partial `OrderPlaced(ILogger, string)`) and `ZzScratch025Mixed.md` (the same block, plus a
+method `Place(ILogger logger)` calling `OrderPlaced(logger, undeclaredOrderId)`, a deliberate `CS0103`).
+
+**Method 1, staged outside `contents/`.** A driver builds each page with `pagelint.Page`, passes
+`{rel: page}` to `blockcheck.enumerate_blocks`, and stages with `blockcheck.stage_by_pin` into the
+scratchpad, so `analyzers.txt` is the one the tool writes (27 lines). The Roslyn tool then runs on that
+directory directly (`dotnet tools/blockcheck/bin/Release/net9.0/blockcheck.dll <dir> <refs.txt>`). The
+list is emptied in the **staged copy** with `: > stage/main/analyzers.txt`, never in a tracked file.
+**Method 2, the real CLI.** Both pages copied to `contents/` (untracked, not in `SUMMARY.md`),
+`blockcheck.py --explain` and `--report` run, then both deleted.
+
+| Case | Method 1 (staged in the scratchpad) | Method 2 (`blockcheck.py`, page in `contents/` for the run) | Agree |
+|---|---|---|---|
+| `[LoggerMessage]` partial, generators loaded (known present) | `27 analyzer assemblies, 7 source generators`; `ZzScratch025Logger_1 BUILT 0`; `--explain` → no row | `--report` row `BUILT contents/ZzScratch025Logger.md 1 ZzScratch025Logger_1 0`; `--explain` → no first-compile row for it, `second compile: 1 of 2 block(s) FAILED` (the other page) | yes |
+| The same page, `analyzers.txt` emptied (known absent) | `0 analyzer assemblies, 0 source generators`; `ZzScratch025Logger_1 FAILED 1 CS8795`; `--explain` → `CS8795 9:32 Partial method 'OrderLog.OrderPlaced(ILogger, string)' must have an implementation part because it has accessibility modifiers.` | — the CLI always writes the list; the emptied case is method 1's | — |
+| Partial plus `CS0103`, generators loaded | `ZzScratch025Mixed_1 FAILED 1 CS0103`; `--explain` → `CS0103 13:29 The name 'undeclaredOrderId' does not exist in the current context`, and no `CS8795` | `--report` row `FAILED contents/ZzScratch025Mixed.md 1 ZzScratch025Mixed_1 1 CS0103`; `--explain` first and second sections both `CS0103 13:29`, stderr `no \`using\` resolves, nothing supplied` | yes |
+| Partial plus `CS0103`, list emptied (control) | `ZzScratch025Mixed_1 FAILED 2 CS0103,CS8795` | — | — |
+
+So the generator supplies the partial's implementation and nothing else: it cannot rescue the unrelated
+`CS0103`, and the one error it does remove is `CS8795`. Method 2's `--report` with the two pages present
+exited **1**: `999 blocks: 894 BUILT, 76 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, `2 findings` (`Logging.md`
+block 5 and `ZzScratch025Logger.md` block 1, each *BUILT, not in the baseline*). After deletion `ls contents |
+grep -c ZzScratch` → **0** and `git status --porcelain` → empty.
+
+**The opt-in, two-way.** The whole corpus staged with `stage_by_pin(enumerate_blocks(), <scratch>)` (969
+blocks on the main pin, 28 on v4), and the Roslyn tool run on the main pin's directory twice.
+
+| Run | Method 1 (stderr and rows) | Method 2 | Agree |
+|---|---|---|---|
+| `analyzers.txt` as `analyzer_list` writes it, Binder dropped by `OPT_IN_GENERATORS` (known absent) | `grep -ci binder analyzers.txt` → **0**; `27 analyzer assemblies, 7 source generators`; `969 blocks, 866 built, 103 failing, 93 scaffold unit(s)`; `scaffold error:` lines **0** | `grep -c CS9137` over rows and stderr → **0** | yes |
+| Binder's `analyzers/dotnet/cs/Microsoft.Extensions.Configuration.Binder.SourceGeneration.dll` appended by hand to the staged copy (known present) | `28 analyzer assemblies, 8 source generators`; `969 blocks, 863 built, 106 failing`; `scaffold error:` lines **0**; `diff` of the row files → three rows, `CommandProcessorConfigurationReference_10`, `PipelineValidation_7`, `SwitchingSchedulers_7`, each `BUILT 0` → `FAILED 1 CS9137` | `grep -c CS9137` over the rows → **3**; `--explain` on the three → `CS9137` at `40:10`, `37:10`, `37:10`, *The 'interceptors' experimental feature is not enabled in this namespace…* | yes |
+
+The three blocks are the ones on the pages of the three units `design.md` § *Experiment A* names
+(`index.tsv` maps them to `unit_CommandProcessorConfigurationReferenceContext.cs`,
+`unit_PipelineValidationContext.cs`, `unit_SwitchingSchedulersContext.cs`). The call each interceptor
+rewrites is the block's own: `services.Configure<BrighterOptions>(configuration.GetSection("Brighter"))`
+(block line 14), `builder.Configuration.GetValue<bool>("Brighter:ValidatePipelines")` (line 7) and
+`configuration.GetValue<bool>("UseQuartz")` (line 17); `grep -nE 'Get<|\.Bind\(|Configure<|GetValue<|GetSection'`
+over the three units → no call (one comment). `CS9137` now lands as a **block** verdict, not a scaffold
+finding, because task 2.3's `OwnedByBlock` counts an error in a generated tree against the block; the
+probe patch counted every non-block tree against the scaffold. Defect ledger row 6.
+
+**A renamed package folder, two-way.** A scratch copy of the main pin (`refs.csproj` and
+`obj/project.assets.json`), `PINS['main']` pointed at it, `blockcheck.main` called.
+
+| Case | `analyzer_list('main')` | `blockcheck.main(['--explain', 'Logging_5'])` | `blockcheck.main(['--report', out])` |
+|---|---|---|---|
+| First `packageFolders` entry renamed, `~/.nuget/packages/` → `~/.nuget/packages-renamed-by-task-2.5/` | `AnalyzerError: AWSSDK.DynamoDBv2/3.7.513.4: its package folder awssdk.dynamodbv2/3.7.513.4 is in none of the main pin's package folders (…packages-renamed-by-task-2.5/, /usr/local/share/dotnet/sdk/NuGetFallbackFolder)` | exit **2**, the same message ending *: nothing was checked* | exit **2**, *nothing was checked*, no report file written |
+| Intact copy (control) | 27 paths | exit **0**, `27 analyzer assemblies, 7 source generators`, `0 diagnostics`, second compile `0 of 1 block(s) FAILED` | — |
+
+**`--report` at the end of the task**, exit **1**: `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0
+NOT_COMPILABLE`; `1 findings, 29 skipped`, the finding `contents/Logging.md:121 block 5 -- BUILT, not in the
+baseline` (task 2.6 writes the row); `baseline: 892 blocks required to build`. Per verdict `grep -cE '^<V>\s'`
+→ 893 / 75 / 29 / 0; `diff` of the verdict rows against `probe/before.txt` → only `Logging_5` FAILED →
+BUILT.
+
+Ledger row 5 is ruled (below), and the ruling binds task 2.7: `--explain` is compared with `second.py` on a
+planted mixed scratch page **and** on a real corpus FAILED block whose two sections are equal, with
+`Logging_5` (builds) as the control.
+
+### Task 2.6 — the *after*, and the baseline row
+
+The three builds first (`tools/README.md` row 9's recipe), 0 errors each. `--report` was run once
+with `baseline.tsv` untouched, and its verdict rows were diffed against `probe/before.txt` before
+anything was changed. `diff <(grep -E '^(BUILT|FAILED|SKIPPED)\s' probe/before.txt) <(… <scratch>)`
+gave one changed row, `FAILED contents/Logging.md 5 Logging_5 1 CS8795` → `BUILT … 0`. **No other
+block moved**, so there is no finding to list. The run exited **1** with one finding, *BUILT, not in
+the baseline. Add: `contents/Logging.md 5 LoggingContext.cs <ref>`*.
+
+**The row.** `baseline.tsv` gains `contents/Logging.md	5	LoggingContext.cs	16ff3cb`, beside the page's
+rows 1–4, and the header gains a paragraph for spec 019 phase 2 in the style of the paragraphs above it.
+
+- **Ref `16ff3cb`, not this branch's HEAD.** The file's header defines `ref` as *the commit the block was
+  measured BUILT at*. Its rows follow that rule: each carries the commit that made the block build, not
+  the commit that added the row (`Telemetry.md` #9 is at `7564acc` and was added at `9b33e37`;
+  `HealthChecks.md` #4–5 are at `96a6c72` and were added at `2feba25`). `Logging.md` #5 is FAILED at
+  `f3cd3c7` (`probe/before.txt`), still FAILED at `0b8695b` (task 2.2's `after22.txt`, no row moved), and
+  BUILT at `16ff3cb` (task 2.3), where `Program.cs` first runs the generators. `git diff --stat 16ff3cb
+  HEAD -- contents/ tools/blockcheck/ SUMMARY.md` is empty, so no page, unit or Roslyn tool has changed
+  since then. `git diff --stat 16ff3cb HEAD` names only `tasks.md`, `tools/README.md` (the `--explain`
+  bullet) and `blockcheck.py` (task 2.4's `second_compile`). `--explain` does not affect a verdict, and the
+  verdict rows above did not move.
+- **Scaffold `LoggingContext.cs`, as `Block.name` records it.** `load_scaffold()['contents/Logging.md'].name`
+  → `'LoggingContext.cs'` at HEAD **and** in a detached `git worktree` at `16ff3cb`. The finding's *Add:* line
+  names the same string.
+
+**Logging.md #5's ordinal, re-measured at `16ff3cb`** (obligation 9), in that worktree (removed after):
+
+| Method 1 | Method 2 | Agree |
+|---|---|---|
+| `python3 tools/blockcheck.py --list \| grep Logging.md` → ordinals 1–5, the fifth `types` | `` grep -nE '^ {0,3}```' contents/Logging.md `` → the fifth ```` ```csharp ```` opens at line **121**, the line `--report`'s finding cites (`contents/Logging.md:121 block 5`) | yes |
+
+**`probe/after.txt`** is `python3 tools/blockcheck.py --report probe/after.txt` with the row in, exit **0**:
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| `--report` | summary: `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`; `0 findings, 29 skipped`; `baseline: 893 blocks required to build`; `scaffold rule: 97 units checked, 0 violations, 0 compile errors`; `pin rule: 4 pages on the v4 pin, 0 violations`; 579 / 580 reference assemblies | `grep -cE '^(BUILT\|FAILED\|SKIPPED\|NOT_COMPILABLE)\s' after.txt` → 997; per verdict `grep -cE '^<V>\s'` → 893 / 75 / 29 / 0 | yes |
+| Rows moved since *before* | `diff <(grep -E '^(BUILT\|FAILED\|SKIPPED)\s' probe/before.txt) <(… probe/after.txt)` → exactly one, `504c504`, `Logging_5` FAILED `CS8795` → BUILT | the same `diff` on the pre-row scratch report → the same one row, so writing the row moved no verdict | yes |
+| Baseline 893 | `grep -vcE '^\s*(#\|$)' tools/blockcheck/baseline.tsv` → **893** | `diff` of the baseline's `page<TAB>ordinal` pairs, sorted, against `after.txt`'s BUILT rows' → no difference, so the list equals the built set in both directions | yes |
+
+This matches prediction row 2 for `blockcheck` (`997 / 893 / 75 / 29`, baseline 892 → 893, 0 findings).
+`pagelint` 0 errors / 89 warnings / 162 pages; `linkcheck` 170 files. Defect ledger row 7 is D7.
+`spec/018-compile_residual/tasks.md` is not edited. Its § *Blocks that stay FAILED* still lists
+`Logging.md` #5 at line 4491, as history.
+
+`tools/README.md` row 9 still reads `892 BUILT, 76 FAILED`. Task 2.8 changes it (obligation 7).
+
+### Task 2.7 — `--explain` against the 018 probe
+
+The three builds first (`tools/README.md` row 9's recipe), 0 errors each. Ledger row 5's ruling sets the
+cases: a planted mixed page, a real corpus FAILED block whose two sections are equal, and `Logging_5` as
+the control. `S` is the session scratchpad. *`--explain`'s second section* means its stdout rows after
+the first compile's, split at the count stderr gives (`N blocks explained, N diagnostics`). The
+comparison is `diff` of `cut -f1-3` (id, code, `line:col`), then `diff` of the whole row as well.
+
+**The planted page.** `contents/ZzScratch027Mixed.md` exists for the run only (untracked, not in
+`SUMMARY.md`). It has an H1, a `Reference` banner, an opening sentence and one `types` block: `using
+System;`, a class `Timing` whose `Run()` holds `var watch = new Stopwatch();` and `int count = "text";`.
+`--list` → `contents/ZzScratch027Mixed.md 1 types`.
+
+| Case | `python3 tools/blockcheck.py --explain <id>` | `python3 spec/018-compile_residual/probe/second.py $S/<dir> <page>` | Agree |
+|---|---|---|---|
+| Planted mixed block, `ZzScratch027Mixed_1` (known present) | exit 0. First: `CS0246 9:25` (`Stopwatch`), `CS0029 10:21`. Stderr `second compile: 1 of 1 block(s) FAILED …, settled after 1 round(s)`, `ZzScratch027Mixed_1: using System.Diagnostics`, `1 diagnostics`. Second: `ZzScratch027Mixed_1 CS0029 11:21 Cannot implicitly convert type 'string' to 'int'` | `second.py $S/stage contents/ZzScratch027Mixed.md` exit 0: `ZzScratch027Mixed_1 CS0029 11:21 Cannot implicitly convert type 'string' to 'int'`. Stderr: `1 defect`, `settled after 1 round(s)` | yes. `diff` of id/code/`line:col` and of the whole row: no difference |
+| Corpus FAILED block, `ParameterizedQueryPatterns_2` (sections equal) | exit 0. First and second both `CS0246 11:23`, `CS0246 21:9`, `CS0117 30:17`. Stderr `settled after 0 round(s)`, `no \`using\` resolves, nothing supplied`, `3 diagnostics` | `second.py $S/stage2 contents/ParameterizedQueryPatterns.md` exit 0: 13 rows for the page's three FAILED blocks (`_2`, `_4`, `_6`, as in `probe/after.txt`). `awk -F'\t' '$1=="ParameterizedQueryPatterns_2"'` → 3 rows: `CS0246 11:23`, `CS0246 21:9`, `CS0117 30:17` | yes. `diff` of id/code/`line:col` and of the whole row: no difference |
+| `Logging_5`, a block that builds (control, known absent) | exit 0. Stdout **0 bytes**. Stderr `1 blocks explained, 0 diagnostics`, `second compile: 0 of 1 block(s) FAILED …`, `second compile: 0 diagnostics` | `second.py $S/stage3 contents/Logging.md` → stdout **0 bytes**, exit 1, `5 blocks, none FAILED: nothing to classify`, `--classify exited 2`. `second.py` reads only FAILED blocks, and `grep -cE '^FAILED\s+contents/Logging.md' probe/after.txt` → **0** | yes, neither prints a row |
+
+**Two-way, on the planted page.** Since `second.py` agrees with the second section, the second section
+has to be shown to differ from the first. On `ZzScratch027Mixed_1`, `diff <(cut -f2,3 first) <(cut -f2,3
+second)` exits **1**. The first has `CS0246 9:25` and `CS0029 10:21`, the second only `CS0029 11:21`. So
+`System.Diagnostics` removes `CS0246`, and the remaining error moves down one line for the supplied
+`using`. On `ParameterizedQueryPatterns_2` the same `diff` of the whole rows exits **0**. So the
+comparison tells a block that was given a `using` (sections differ) from one that was not (sections
+equal), and `second.py` matches `--explain` in both cases. `Logging_5` covers the third case: a block
+that builds prints neither section's rows in either instrument.
+
+After the run: `rm contents/ZzScratch027Mixed.md`, then `ls contents | grep -c ZzScratch` → **0** and
+`git status --porcelain` → empty. `--report` exit **0**: `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0
+NOT_COMPILABLE`, `0 findings, 29 skipped`, `baseline: 893 blocks required to build`. Per verdict
+`grep -cE '^<V>\s'` → 893 / 75 / 29 / 0. `diff` of the verdict rows against `probe/after.txt` → no
+difference. `pagelint` 0 errors / 89 warnings / 162 pages; `linkcheck` 170 files. Nothing differs from
+`design.md`, and the defect ledger gains no row from this task.
+
+### Task 2.8 — row 9, and one sentence in `CLAUDE.md`
+
+The three builds first (`tools/README.md` row 9's recipe), 0 errors each. `tools/README.md` gains a
+paragraph *Row 9 moved at spec 019 phase 2* after phase 1's, in the same form. Row 9 now reads 997 / 893 /
+75 / 29, carries each pin's analyzer and generator count, and keeps 892 / 76 as its bugfix-0004 history.
+§ *Reading a number before you trust it* now names five scope lines, not four, because the analyzer
+line is a scope line row 9 carries and it can shrink without failing anything. `CLAUDE.md`
+§ *Compiling an example, and against what* gains one sentence: `blockcheck` runs the source generators
+the pinned packages turn on by default, and leaves out the configuration-binding generator, which a
+project has to opt into.
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| `--report` | `python3 tools/blockcheck.py --report <scratch>`, exit **0**: `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`; `0 findings, 29 skipped`; `baseline: 893 blocks required to build`; `scaffold rule: 97 units checked, 0 violations, 0 compile errors`; `pin rule: 4 pages on the v4 pin, 0 violations`; `579 reference assemblies`, `580 … (v4 pin)`; `28 blocks, 28 built, 0 failing … (v4 pin)` | per verdict `grep -cE '^<V>\s'` → 893 / 75 / 29 / 0, total 997; `grep -vcE '^\s*(#\|$)' tools/blockcheck/baseline.tsv` → 893; `diff` of the verdict rows against `probe/after.txt` → no difference | yes |
+| Analyzer assemblies | stderr: `27 analyzer assemblies, 7 source generators`, `29 analyzer assemblies, 7 source generators (v4 pin)` | `len(blockcheck.analyzer_list(p))` → 27 (main), 29 (v4), no duplicates | yes |
+| Source generators | the same stderr lines → 7 and 7 | a scratch lister (Roslyn 4.11's `AnalyzerFileReference.GetGenerators(C#)`) over each `analyzer_list` → `27 assemblies, 7 generators`, `29 assemblies, 7 generators`: `DapperInterceptorGenerator`, `TypeAccessorInterceptorGenerator`, `LoggerMessageGenerator`, `OptionsValidatorGenerator`, `ModelReaderWriterContextGenerator`, `JsonSourceGenerator`, `TickerQIncrementalSourceGenerator` | yes |
+| The Binder is opt-in | `grep -oE "Condition=\"'\$\((Disable\|Enable)[A-Za-z]+\)' (==\|!=) 'true'\""` over `microsoft.extensions.configuration.binder/10.0.12/buildTransitive/netstandard2.0/*.targets` (the main pin's version, from `project.assets.json`) → `'$(EnableConfigurationBindingGenerator)' != 'true'` on its `<Analyzer Remove` | `grep -ci binder` over both `analyzer_list`s → 0; the generator list above has no binding generator | yes |
+| One `893 BUILT` in `tools/README.md` | `grep -c '893 BUILT' tools/README.md` → **1**, row 9 | `grep -n '892 BUILT\|76 FAILED' tools/README.md` → line 172 only, row 9's bugfix-0004 history | yes |
+
+**`grep -rn -- '--classify\|--explain\|blockcheck' .claude/`** → 7 lines in 3 files.
+`settings.json:16–18` grant the `refs` and `blockcheck` builds and `blockcheck.py`. `ralph-implement.md:143`
+says to rebuild the pins and run `--report`. `review.md:2` grants the `refs/refs.csproj` build, the
+`blockcheck.csproj` build and `blockcheck.py`, and `review.md:43` injects those two builds, then
+`--report /dev/null 2>&1 | grep -v … | tail -20`. Neither edit falsifies any of them. The analyzer
+lines are two more stderr lines, and the summary is still in the last 20. But `review.md:43` builds
+no `refs-v4`, and its grants do not reach that path, so in a checkout without `refs-v4/bin` it exits **2**.
+With `tools/blockcheck/refs-v4/bin` moved aside, `python3 tools/blockcheck.py --report /dev/null` →
+exit **2**, *no reference list at …/refs-v4/bin/Release/net9.0/refs.txt … nothing was checked*. Restored
+after: `git status --porcelain` → only the two edited files. `git log -1 -- .claude/commands/spec/review.md`
+→ `e2d5915`, spec 016, before spec 018 phase 2 added the v4 pin. Defect ledger row 8. `review.md` is not
+edited here.
+
+`pagelint` 0 errors / 89 warnings / 162 pages; `--plant` 9 of 9; `linkcheck` 170 files, 0 broken.
+
+### Task 2.9 — ledger row 8 fixed, and reconciliation against prediction row 2
+
+**Row 8, ruled *fix in 2.9, same PR*.** `.claude/commands/spec/review.md:43` now builds
+`tools/blockcheck/refs-v4/refs-v4.csproj` between the `refs` and `blockcheck` builds, the order of
+`tools/README.md` row 9's recipe. `review.md:2` gains the matching grant
+`Bash(dotnet build tools/blockcheck/refs-v4/refs-v4.csproj:*)`. So every tool the prose names is in
+`allowed-tools`, and every grant is reached by the prose (obligation 4). `grep -rn blockcheck .claude/`
+found two other places. `ralph-implement.md` grants `Bash(dotnet build:*)`, which already covers the
+v4 build, and its prose says *rebuild the pins*. `settings.json:16–17` grant the `refs` and `blockcheck`
+builds and not `refs-v4`. That file holds permission settings, so it was not changed here. A `refs-v4`
+build outside a command will prompt for permission. It does not fail.
+
+Red-proof, with `tools/blockcheck/refs-v4/bin` moved to the scratchpad. Each line was taken from the file
+(`sed -n 43p`, with the `` !` `` and the closing backtick removed) and run with `bash -o pipefail`:
+
+| Case | Output | Exit |
+|---|---|---|
+| Old line, `git show HEAD:.claude/commands/spec/review.md` (known absent) | `no reference list at …/refs-v4/bin/Release/net9.0/refs.txt: the reference project has not been restored and built, so nothing was checked` | **2** |
+| New line (known present) | rebuilds `refs-v4/bin`, then `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, `baseline: 893 blocks required to build`, `0 findings, 29 skipped` | **0** |
+
+The rebuilt `refs.txt` sorted equals the moved original. The original was put back, and after that
+`git status --porcelain` lists only `review.md`.
+
+**The nine gates**, run as `tools/README.md` lists them after the three builds (0 errors each). Each exits **0**.
+
+| Gate | Predicted (row 2) | Measured | Reconciled |
+|---|---|---|---|
+| `linkcheck` | 170 | `No broken internal links (170 files checked).` | yes |
+| `pagelint` | 0 / 89 / 162 | `0 errors, 89 warnings (using-directive debt: 89 blocks across 29 pages) across 162 pages.`, `1 block(s) marked attr-mismatch-intended` | yes |
+| `pagelint --plant` | 9 of 9 | `9 of 9 plants behave.` | yes |
+| `blockcheck --report` | 997 / 892 / 76 / 29 → **997 / 893 / 75 / 29**, baseline 892 → 893 | `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`; `0 findings, 29 skipped`; `baseline: 893 blocks required to build`; `scaffold rule: 97 units checked, 0 violations, 0 compile errors`; `pin rule: 4 pages on the v4 pin, 0 violations` | yes |
+| shape | none | `0 shape failures — 161 pages, 12 sections, deepest 4 of 4 segments, widest 12 of 20 top-level entries` | yes |
+| redirects | none | `0 redirect failures — 77 entries, 7858 bytes, all printable ASCII` | yes |
+| `versioncheck` | none | `0 stale pins of 18 examined across 5 page(s).` | yes |
+| `optioncheck` | none | `0 mismatches across 59 tables and 538 rows.` | yes |
+| `--verify` | none | `predicted 161, published 161, 161 agree` | yes |
+| `symbolcheck` | none | `No watchlisted symbols found (25 entries, 161 pages checked, 14 silenced).` | yes |
+
+The table has ten rows for nine gates because `urlmap` has two modes, shape and redirects, the same
+split as task 1.8. No gate figure differs from the prediction. The differences are in what the
+prediction did not cover:
+
+- **Analyzer and generator counts were not predicted.** `--report` prints `27 analyzer assemblies, 7
+  source generators` on the main pin and `29 analyzer assemblies, 7 source generators (v4 pin)`. Task 2.8
+  recorded the same figures, and they are now in `tools/README.md` row 9. Prediction row 2 was written
+  before #212 added these scope lines.
+- **The verdict breakdown.** The main pin gives `969 blocks, 866 built, 103 failing, 93 scaffold unit(s)`
+  and the v4 pin `28 blocks, 28 built, 0 failing, 4 scaffold unit(s)`. These were not predicted either.
+  The single verdict that moved, `Logging_5` FAILED → BUILT, is on the main pin (task 2.6).
+- **Ledger rows 3–8.** Each one changed how the work was done. None changed a gate figure:
+  - **row 3** joins the `path` field (lowercase on disk);
+  - **row 4** adds `analyzers/dotnet/`, which brings in `Dapper.AOT`'s two generators;
+  - **row 5** says task 2.7 used a planted mixed page, because no corpus block is mixed;
+  - **row 6** charges `CS9137` to the block, not the scaffold;
+  - **row 7** says `Logging.md` #5 was said FAILED and measured BUILT;
+  - **row 8** is the `review.md` fix above.
+- **A build warning, not a gate.** `dotnet build tools/blockcheck/refs-v4/refs-v4.csproj` prints one
+  warning, `System.IO.Hashing 11.0.0 doesn't support net9.0`, and 0 errors. `git diff --stat f3cd3c7 HEAD
+  -- tools/blockcheck/refs-v4 tools/blockcheck/refs` is empty, so this phase did not change the pin that
+  produces it.
+
+No page changed. `git diff --stat f3cd3c7 HEAD -- contents SUMMARY.md` is empty, so the PR asks for
+merge sign-off only.
 
 ## Phase 3 as executed
 
@@ -386,6 +765,12 @@ Nothing moved that was not predicted. PR #223 is open with `Closes #211`.
 |---|---|---|---|
 | 1 | `tools/README.md` row 1: **169 files** (design D2) | `python3 tools/linkcheck.py` → **170**; bugfix 0004's record is a file it walks | re-derivation (task 1.1 gate run) |
 | 2 | `tools/README.md:241`: the *five in-memory plants* prose (design D9, as first written) | the sentence is at line **248** | re-derivation (design review) |
+| 3 | `probe/analyzers/select.py`, which `design.md` § *Phase 2* names as the rule: a path is `packageFolders[0]` joined to the `libraries` key (`AWSSDK.DynamoDBv2/3.7.513.4/…`) | NuGet's folders on disk are lowercase: `ls ~/.nuget/packages \| grep -c '[A-Z]'` → **0** of 667, and **23** of `select.py`'s 25 paths name a package directory missing from `os.listdir` of that folder. They resolve only on a case-insensitive file system, and CI is `ubuntu-latest`. The library's `path` field (`awssdk.dynamodbv2/3.7.513.4`) is the on-disk name. **Ruled: accepted as implemented** — `analyzer_list` joins the `path` field | task 2.2 |
+| 4 | `design.md` § *Experiment A*: *"Six are source generators the tool loads"*, and the consequence *"every pinned generator except the opt-in one"* | `select.py`'s `'/cs' in dirname` filter drops the language-agnostic `analyzers/dotnet/` folder. `Dapper.AOT` 1.0.48 ships its generator `analyzers/dotnet/Dapper.AOT.Analyzers.dll` there (interceptors, gated by `[DapperAot]`), and MSBuild loads that folder in a C# project, so a reader's project loads it and `blockcheck` does not. `grep -rn 'DapperAot\|Dapper.AOT' contents` → **0**, so no verdict depends on it at this pin. **Ruled: include `analyzers/dotnet/`** — `analyzer_list` loads its assemblies beside the chosen `cs` folder, never the `vb` ones | task 2.2 |
+| 5 | Task 2.7's input: *"one block it [`second.py`] names as mixed"*, i.e. a corpus block whose second compile differs from its first. AC10 compares the two on such a block | At this commit **no** corpus block is given a `using`. `--classify` *settled after 0 round(s)*, `0 built-by-using`. `--explain` on all 75 FAILED ids → `nothing supplied` × **75**, and its second section equals its first (249 = 249 rows, sorted equal). A mixed block exists only planted: a scratch `Stopwatch` + `CS0029` page, where `--explain` and `second.py` agree (`CS0029 9:21`). **Ruled:** task 2.7 compares `--explain` with `second.py` on a planted mixed scratch page **and** on a real corpus FAILED block where both sections are equal, with `Logging_5` (builds) as the control | task 2.4 |
+| 6 | `design.md` § *Experiment A*, with Binder: *"**three** `scaffold unit does not compile` (`CS9137`, in `CommandProcessorConfigurationReferenceContext.cs`, `PipelineValidationContext.cs`, `SwitchingSchedulersContext.cs`)"*; task 2.5's Output: *"the three scaffold units … report `CS9137`"* | With Binder appended by hand to a staged `analyzers.txt`: `scaffold error:` lines **0**, and **three blocks** move `BUILT` → `FAILED 1 CS9137` — `CommandProcessorConfigurationReference_10`, `PipelineValidation_7`, `SwitchingSchedulers_7`, one on each of those units' pages (`866` → `863` built). The intercepted calls (`Configure<…>(…GetSection(…))`, `GetValue<bool>(…)`) are in the blocks; the units contain none. The error sits in a generated tree, which task 2.3's `OwnedByBlock` counts against the block; the probe patch counted every non-block tree against the scaffold. Without Binder: 0 `CS9137` either way. **Ruled: block attribution accepted** — task 2.5's Output reads *the three blocks on those units' pages*; a reader's build reports the error against their code | task 2.5 |
+| 7 | `spec/018-compile_residual/tasks.md` § *Blocks that stay FAILED* (line 4491): `Logging.md` #5 stays FAILED on `CS8795` `BuildingSendPipelineForCommand`, because `blockcheck` runs no source generator (design D7) | **Said FAILED; measured BUILT.** With the pin's generators running (`16ff3cb`), `probe/after.txt` row `BUILT contents/Logging.md 5 Logging_5 0`; `diff` against `probe/before.txt` → that row only; baselined at `16ff3cb`. 018's closed `tasks.md` is not edited and keeps the row as history (design § *Questions for the design review* 1, recommended, and task 2.6's Output) | instrument (#212, task 2.6) |
+| 8 | `.claude/commands/spec/review.md:43`, the `/spec:review` gate injection: builds `refs/refs.csproj` and `blockcheck.csproj`, then runs `blockcheck.py --report`. Its `allowed-tools` (`:2`) grants the same two builds | `tools/README.md` row 9's recipe needs **three** builds since spec 018 phase 2 added the v4 pin. With `tools/blockcheck/refs-v4/bin` moved aside, `python3 tools/blockcheck.py --report /dev/null` → exit **2**, *nothing was checked*. `review.md` was last changed at `e2d5915` (spec 016). It works today only where `refs-v4` was built by something else. **Ruled: fixed in task 2.9** — `review.md:43` builds `refs-v4/refs-v4.csproj` before `blockcheck.csproj`, and `:2` grants it. With `refs-v4/bin` moved aside, the new line exits 0 (`893 BUILT`, 0 findings) and the old line exits 2 | re-derivation (task 2.8's `.claude/` read) |
 
 ## Friction ledger
 
