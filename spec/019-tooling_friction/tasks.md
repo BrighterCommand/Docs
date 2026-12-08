@@ -236,7 +236,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     .claude/commands/spec/{tasks,implement,ralph-implement}.md` is ≥ 1 in each
   - Notes: depends on 3.3; cites, does not restate, the wording
 
-- [ ] **Task 3.5:** Check prose and permission in both directions on the three command files
+- [x] **Task 3.5:** Check prose and permission in both directions on the three command files
   - Input: standing obligation 4; the three files' frontmatter `allowed-tools`
   - Output: § *Phase 3 as executed* lists, per file, each tool its prose names against its grant, and each grant
     against the prose that reaches it, with the command used; none missing, none unreached
@@ -906,6 +906,152 @@ $ grep -c 'git diff --name-only' .claude/commands/spec/{tasks,implement,ralph-im
 (`grep -n 'allowed-tools' .claude/commands/spec/{implement,ralph-implement}.md`), which covers
 `git diff --name-only`. Nothing added names another tool; `allowed-tools` is unedited.
 
+### Task 3.5 — prose and permission, both directions, on the three command files
+
+**The instrument.** `spec/019-tooling_friction/probe/permcheck.py`, committed. Its docstring says how
+it reads a file. In short: it parses the frontmatter `allowed-tools` and lists every shell command
+the prose names. That means each inline span, `` !` ``-injection and fenced line, split on `|`, `||`,
+`&&`, `;`, `(`, and a bare repo-tool span such as `pagelint` counts as the command that runs it. It
+also lists every capitalised Claude Code tool name. Each named command is matched against the grants
+(`Bash(P:*)` = `P` or `P …`, `*` one word), and then each grant against the prose. Some reaches
+cannot be read off the text, such as a file-exists check that names no binary. Those are `RULINGS`,
+and each is pinned to a regex the prose must still match, so a ruling whose evidence is edited away
+stops applying. `--raw` prints the mechanical findings without the rulings. Spec 014 phase 6 ran the
+same check from a scratch file, so it was never committed. Nothing in `tools/` does it
+(`grep -n -i 'grant\|allowed' tools/README.md` → 0).
+
+**Mechanical findings at `e7c4257`** (`python3 spec/019-tooling_friction/probe/permcheck.py --raw
+.claude/commands/spec/{tasks,implement,ralph-implement}.md`):
+
+```text
+tasks.md            MISSING   :63  'git diff --name-only <last close> <phase base> -- contents'
+                    UNREACHED Bash(test:spec/*), Bash(wc:*), Edit
+implement.md        UNREACHED Bash(test:spec/*), Glob, Grep
+ralph-implement.md  MISSING   :9   'echo "No active spec"'
+                    MISSING   :80  'git push'
+                    UNREACHED Bash(test:*), Bash(dotnet build:*), Glob, Grep
+TOTAL: 3 missing, 10 unreached across 3 files
+```
+
+**Rulings on the three MISSING:**
+
+- **`tasks.md:63`, `git diff --name-only`**: defect ledger row 10. `/spec:tasks` never runs this
+  command. Item 7 only describes what a written spec's phases run, and they run under
+  `/spec:implement` and `/spec:ralph-implement`, which both grant `Bash(git diff:*)`. Granting it
+  to `/spec:tasks` would give that command a permission it never uses. **Fixed in the prose**:
+  item 7 now describes the measurement in words and says that `/spec:implement` step 3 carries the
+  command and runs it. Afterwards, `grep -c 'git diff --name-only'` reads `tasks.md:0`,
+  `implement.md:1`, `ralph-implement.md:1`. The `tasks.md:1` in task 3.4's count was true at
+  `e7c4257`.
+- **`ralph-implement.md:9`, `echo`**: defect ledger row 11. The Context injection is
+  `` !`cat spec/.current-spec 2>/dev/null || echo "No active spec"` ``, the same line as `tasks.md:8`
+  and `implement.md:9`, and both of those grant `Bash(echo:*)`. `ralph-implement.md` runs this line
+  itself, so the fix is the grant. `.claude/settings.json` does not allow `echo` either
+  (`grep -c echo .claude/settings.json` → 0). **Fixed in `allowed-tools`**: `Bash(echo:*)` added after
+  `Bash(cat:*)`. It permits only the command the line already runs.
+- **`ralph-implement.md:80`, `git push`**: the prose names it only to forbid it to the sub-agent
+  (*"**Never** `git commit`, `git push`"*). No grant is wanted, so this is a ruling and not an edit.
+
+**Before → after:**
+
+| File | Before | After |
+|---|---|---|
+| `tasks.md` item 7 | *Measure `git diff --name-only <last close> <phase base> -- contents` and read every block …* | *List the paths under `contents` that changed between the last close and the phase base — `/spec:implement` step 3 carries the command and runs it — and read every block …* |
+| `ralph-implement.md:2` | `allowed-tools: Bash(cat:*), Bash(test:*), …` | `allowed-tools: Bash(cat:*), Bash(echo:*), Bash(test:*), …` |
+
+**Named → grant, after the fixes** (one row per distinct name; lines are the file's own):
+
+| File | Named in prose | Line(s) | Granted by |
+|---|---|---|---|
+| `tasks.md` | `cat spec/.current-spec` | 8 | `Bash(cat:*)` |
+| | `echo "No active spec"` | 8 | `Bash(echo:*)` |
+| | `Write` | 14, 117 | `Write` |
+| | `grep -c '^- \[.\] \*\*Task'` | 115 | `Bash(grep:*)` |
+| `implement.md` | `cat …`, `echo …` | 9 | `Bash(cat:*)`, `Bash(echo:*)` |
+| | `Read` | 14, 15, 101 | `Read` |
+| | `git diff --name-only …`, `git diff --cached --stat` | 18, 83 | `Bash(git diff:*)` |
+| | `git add`, `git add -A` | 78, 82 | `Bash(git add:*)` |
+| | `grep -c …` ×2, `grep -rn …` ×2 | 24, 95, 96 | `Bash(grep:*)` |
+| | `python3 tools/{pagelint,linkcheck,symbolcheck}.py` (spans and the fence) | 57, 60, 73, 84–86 | `Bash(python3 tools/*.py:*)` |
+| | `dotnet run --project tools/optioncheck -- <paths>` | 87 | `Bash(dotnet run --project tools/optioncheck:*)` |
+| `ralph-implement.md` | `cat …`, `echo …` | 9 | `Bash(cat:*)`, `Bash(echo:*)` (added) |
+| | `AskUserQuestion` | 39 | `AskUserQuestion` |
+| | `git diff --name-only …` | 59 | `Bash(git diff:*)` |
+| | `git status --porcelain` | 66, 114 | `Bash(git status:*)` |
+| | `Agent` | 70 | `Agent` |
+| | `git commit` | 80 | `Bash(git commit:*)` |
+| | `git push` | 80 | none, by ruling: forbidden by the prose |
+| | `git add` | 118 | `Bash(git add:*)` |
+| | `pagelint`, `linkcheck`, `symbolcheck`, `blockcheck`, `versioncheck` | 118, 119, 146, 147 | `Bash(python3 tools/*.py:*)` |
+| | `optioncheck` | 119, 147 | `Bash(dotnet run --project tools/optioncheck:*)` |
+| | `grep -c …` ×2 | 157 | `Bash(grep:*)` |
+
+**Grant → prose, after the fixes.** *Command*, *named* and *verb* (lowercase `read`/`write`/`edit`,
+for those three tools only) are mechanical. *Ruled* is a judgement, and its evidence is the line cited:
+
+| File | Grant | Reached by |
+|---|---|---|
+| `tasks.md` | `Bash(cat:*)`, `Bash(echo:*)` | command, :8 |
+| | `Bash(test:spec/*)` | ruled, :12 — *a `.design-approved` file in the spec directory*, a file-exists check that names no binary (014 phase 6's precedent) |
+| | `Bash(grep:*)` | command, :115 |
+| | `Bash(wc:*)` | ruled, :45 — obligation 1's *two methods that agree*. Following 014 phase 6, this weak reach is recorded rather than removed |
+| | `Write` | named, :14, :117 |
+| | `Edit` | ruled, :15 — a `tasks.md` revised after `/spec:review` is edited, not rewritten. Weak, and recorded rather than removed |
+| | `Read` | verb, :60, 64, 67, 69, 77 |
+| `implement.md` | `Bash(cat:*)`, `Bash(echo:*)` | command, :9 |
+| | `Bash(test:spec/*)` | ruled, :13 — *a `.tasks-approved` file in the spec directory* |
+| | `Bash(grep:*)` | command, :24, 95, 96 |
+| | `Bash(git diff:*)` | command, :18, 83 |
+| | `Bash(git add:*)` | command, :78, 82 |
+| | `Bash(python3 tools/*.py:*)` | command, :57, 60, 73, 84–86 |
+| | `Bash(dotnet run --project tools/optioncheck:*)` | command, :87 |
+| | `Write`, `Edit` | verb, :19, 21 |
+| | `Read` | named, :14, 15, 101 |
+| | `Glob` | ruled, :13 — the same file-exists check, in a directory named only by pattern. This is the weakest reach in the file, recorded rather than removed |
+| | `Grep` | ruled, :14 — step 2 finds the next `- [ ]` line, and the prose's own searches are `grep` |
+| `ralph-implement.md` | `Bash(cat:*)`, `Bash(echo:*)` | command, :9 |
+| | `Bash(test:*)` | ruled, :64 — *If `RALPH_STOP` exists*, and Step 0.1's `.tasks-approved` |
+| | `Bash(grep:*)` | command, :157 |
+| | `Bash(git status:*)` | command, :66, 114 |
+| | `Bash(git diff:*)` | command, :59 |
+| | `Bash(git add:*)` | command, :118 |
+| | `Bash(git commit:*)` | command, :80 |
+| | `Bash(python3 tools/*.py:*)` | command, :118, 119, 146, 147 |
+| | `Bash(dotnet build:*)` | ruled, :146 — *rebuild the pins and `blockcheck`*, which `tools/README.md` row 9 does with `dotnet build` |
+| | `Bash(dotnet run --project tools/optioncheck:*)` | command, :119, 147 |
+| | `Read` / `Write` / `Edit` | verb, :74, 120 / :80 / :50 |
+| | `Glob` | ruled, :31 — *Verify `spec/{current-spec}/.tasks-approved` exists*, a path given as a pattern. This is the weakest reach in the file, recorded rather than removed |
+| | `Grep` | ruled, :65 — Step 1.2 selects the next unchecked task, and Step 5 counts them with `grep -c` |
+| | `Agent`, `AskUserQuestion` | named, :70, :39 |
+
+The final run: `python3 spec/019-tooling_friction/probe/permcheck.py
+.claude/commands/spec/{tasks,implement,ralph-implement}.md` → `TOTAL: 0 missing, 0 unreached across 3
+files`, exit **0**. With `--raw` it reports `1 missing, 10 unreached`: the `git push` ruling and the ten
+ruled grants, and nothing else.
+
+**Red-proof** (obligation 3). Copies were made in the scratchpad, each in its own directory so the
+basename-keyed rulings still apply:
+
+| Case | Plant | Output | Exit |
+|---|---|---|---|
+| A, grant removed | `implement.md` without `Bash(git diff:*)` | `MISSING :18 'git diff --name-only …'`, `MISSING :83 'git diff --cached --stat …'`, `2 missing, 0 unreached` | 1 |
+| B, grant added | `implement.md` with `Bash(gh:*)` | `UNREACHED Bash(gh:*)`, `0 missing, 1 unreached` | 1 |
+| C, ruling evidence removed | `ralph-implement.md` with *If `RALPH_STOP` exists at the repository root* reworded | `UNREACHED Bash(test:*)`, `0 missing, 1 unreached` | 1 |
+| D, the before | the three files at `e7c4257` (`git show HEAD:…`) | `MISSING :63 'git diff --name-only …'` (`tasks.md`), `MISSING :9 'echo "No active spec"'` (`ralph-implement.md`), `2 missing, 0 unreached` | 1 |
+| Control, the after | the three real files | `0 missing, 0 unreached` | 0 |
+
+A, B and D are the known-present half, and the control is the known-absent one.
+
+**What it does not check.** `.claude/settings.json` is not one of the three files, and it was not
+edited. Its allow-list uses the space-wildcard form (`Bash(python3 tools/linkcheck.py *)`) and holds
+no `echo`, no `git diff` and no `refs-v4` build (task 2.9 noted the last). Inside a command, the
+frontmatter grants cover these. Outside one, they prompt for permission. Claude Code's matcher for
+`Bash(test:spec/*)`, a pattern that does not end in `:*`, was not probed. The checker reads it the
+way 014's did, as `test` with an argument matching `spec/*`.
+
+**Gates.** `python3 tools/pagelint.py` → `0 errors, 89 warnings … across 162 pages`, exit 0;
+`python3 tools/linkcheck.py` → `No broken internal links (170 files checked)`, exit 0.
+
 ## Acceptance walk
 
 *(filled in phase 4)*
@@ -923,6 +1069,8 @@ $ grep -c 'git diff --name-only' .claude/commands/spec/{tasks,implement,ralph-im
 | 7 | `spec/018-compile_residual/tasks.md` § *Blocks that stay FAILED* (line 4491): `Logging.md` #5 stays FAILED on `CS8795` `BuildingSendPipelineForCommand`, because `blockcheck` runs no source generator (design D7) | **Said FAILED; measured BUILT.** With the pin's generators running (`16ff3cb`), `probe/after.txt` row `BUILT contents/Logging.md 5 Logging_5 0`; `diff` against `probe/before.txt` → that row only; baselined at `16ff3cb`. 018's closed `tasks.md` is not edited and keeps the row as history (design § *Questions for the design review* 1, recommended, and task 2.6's Output) | instrument (#212, task 2.6) |
 | 8 | `.claude/commands/spec/review.md:43`, the `/spec:review` gate injection: builds `refs/refs.csproj` and `blockcheck.csproj`, then runs `blockcheck.py --report`. Its `allowed-tools` (`:2`) grants the same two builds | `tools/README.md` row 9's recipe needs **three** builds since spec 018 phase 2 added the v4 pin. With `tools/blockcheck/refs-v4/bin` moved aside, `python3 tools/blockcheck.py --report /dev/null` → exit **2**, *nothing was checked*. `review.md` was last changed at `e2d5915` (spec 016). It works today only where `refs-v4` was built by something else. **Ruled: fixed in task 2.9** — `review.md:43` builds `refs-v4/refs-v4.csproj` before `blockcheck.csproj`, and `:2` grants it. With `refs-v4/bin` moved aside, the new line exits 0 (`893 BUILT`, 0 findings) and the old line exits 2 | re-derivation (task 2.8's `.claude/` read) |
 | 9 | `design.md` § *Experiment D*: *"The host **started** with all eight types registered"*, and the controls `ok` | `probe/pipeline-mix/Program.cs` at `95b5063` called `host.Build()` only, never `StartAsync`, and printed no registrations; each control printed ``handled=System.Collections.Generic.List`1[System.String]``, the list's type name, so it could not show its handler ran. **Repaired in task 3.1**: the probe starts and stops the host, prints the eight registered handlers, and prints `handled=1` per control. The behaviour Experiment D records is unchanged on the repaired run, so `design.md` stands | task 3.1 |
+| 10 | `.claude/commands/spec/tasks.md:63`, item 7 of *The standing obligations* (added in task 3.3): *"Measure `git diff --name-only <last close> <phase base> -- contents`"* | `tasks.md:2` `allowed-tools` grants no `git diff`, so the prose names a tool its own command cannot run. `/spec:tasks` only writes the obligation down; `/spec:implement` and `/spec:ralph-implement` run it, and both grant `Bash(git diff:*)`. **Fixed in task 3.5**: item 7 describes the measurement and points to `/spec:implement` step 3 for the command. No grant is added | instrument (`probe/permcheck.py`, task 3.5) |
+| 11 | `.claude/commands/spec/ralph-implement.md:9`, the Context injection `` !`cat spec/.current-spec 2>/dev/null \|\| echo "No active spec"` `` | `ralph-implement.md:2` grants `Bash(cat:*)` and no `echo`. `tasks.md` and `implement.md` carry the same line and grant both, and `.claude/settings.json` allows no `echo`. The line was last changed at `0dd9bbb`, when the file was created. **Fixed in task 3.5**: `Bash(echo:*)` added to `:2` | instrument (`probe/permcheck.py`, task 3.5) |
 
 ## Friction ledger
 

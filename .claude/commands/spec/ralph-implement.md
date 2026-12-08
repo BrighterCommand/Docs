@@ -1,5 +1,5 @@
 ---
-allowed-tools: Bash(cat:*), Bash(test:*), Bash(grep:*), Bash(git status:*), Bash(git diff:*), Bash(git add:*), Bash(git commit:*), Bash(python3 tools/*.py:*), Bash(dotnet build:*), Bash(dotnet run --project tools/optioncheck:*), Read, Write, Edit, Glob, Grep, Agent, AskUserQuestion
+allowed-tools: Bash(cat:*), Bash(echo:*), Bash(test:*), Bash(grep:*), Bash(git status:*), Bash(git diff:*), Bash(git add:*), Bash(git commit:*), Bash(python3 tools/*.py:*), Bash(dotnet build:*), Bash(dotnet run --project tools/optioncheck:*), Read, Write, Edit, Glob, Grep, Agent, AskUserQuestion
 description: Implement a batch of approved tasks sequentially, each delegated to a sub-agent on a planned model
 argument-hint: next N | end of phase | X.Y to X.Z
 ---
