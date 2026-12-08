@@ -1559,6 +1559,69 @@ Each issue closed one second after its PR merged, so the merge closed it.
 
 After the run, `git worktree list` shows only the main tree and `git status --porcelain` is empty.
 
+### Task 4.4 — the backwards check
+
+Run at `198d08b` (`git rev-parse HEAD`), against `2735b4d`, *spec: 019 tooling friction — requirements
+approved* (2026-11-30 22:56).
+
+#### `contents/`
+
+| Method | Command | Output |
+|---|---|---|
+| 1 | `git diff --stat 2735b4d -- contents/` | `contents/ReactorAndProactor.md \| 2 +-`, `1 file changed, 1 insertion(+), 1 deletion(-)` |
+| 2 | `git diff --name-only 2735b4d -- contents \| wc -l` | **1** |
+| 3 | `git log --name-only --format= 2735b4d..HEAD -- contents \| sort -u` | `contents/ReactorAndProactor.md` |
+
+The three agree. The one file is design § *Phase 3*'s (`design.md:238`). **Met.**
+
+#### The sibling repositories
+
+| Command | Output | Note |
+|---|---|---|
+| `git -C ../Brighter status --short` | *(empty)* | Met. HEAD `05bfe90` on `docs/0040-requirements-amendment`. Its reflog shows eight commits from 2026-12-07 08:02 to 2026-12-08 19:12, all on Brighter's own spec 0040. None names spec 019, and none came from this programme |
+| `git -C ../Darker status --short` | ` M Directory.Packages.props` and `?? Darker.sln` | **Not met.** HEAD `2f76cda` (2026-01-18) on `master`. Its reflog ends at 2026-01-18 15:35, and both files predate `2735b4d` (`stat`: `Directory.Packages.props` 2026-01-18 15:35, `Darker.sln` 2025-11-17). The diff moves ten package versions, for example `Polly` 8.5.2 → 8.6.5. The files were not touched. Ledger row 17 |
+
+#### Every changed file, against the design
+
+`git diff --stat 2735b4d` lists **31 files** (5051 insertions, 184 deletions). `git ls-files` tracks all
+31, and `git status --porcelain` is empty.
+
+| File | Commit(s) | Where `design.md` names it |
+|---|---|---|
+| `contents/ReactorAndProactor.md` | `e53721c` | `:15`, `:238` (§ *Phase 3*) |
+| `CLAUDE.md` | `301f0f6`, `21c1c6c` | `:14`, `:181` (§ *Phase 1*), `:219` (§ *Phase 2*) |
+| `tools/pagelint.py` | phase 1 | `:13`, `:180` |
+| `tools/blockcheck.py` | phase 2 | `:14`, `:215` |
+| `tools/blockcheck/Program.cs` | phase 2 | `:14`, `:216` |
+| `tools/blockcheck/baseline.tsv` | `f921ffe` | `:217` (not in `:13`–`:15`'s list) |
+| `tools/README.md` | `823fca8`, `6a88fe8`, `21c1c6c`, and `1d1c8de` (non-programme, below) | `:14`, `:182`, `:218` |
+| `.claude/commands/spec/tasks.md` | phase 3 | `:15` (the directory), `:239` |
+| `.claude/commands/spec/implement.md` | phase 3 | `:15`, `:240` |
+| `.claude/commands/spec/ralph-implement.md` | phase 3 | `:15`, `:240` |
+| `.claude/commands/spec/review.md` | `acc9a00` (task 2.9, ledger row 8) | `:15`, the directory only. No per-phase table names it; ledger row 8 is the record |
+| `spec/019-tooling_friction/probe/analyzers/{analyzers-nobinder.txt.example,blockcheck-generators.patch,select.py}`, `probe/pipeline-mix/{Program.cs,mix.csproj}` | `9700e5a`, and `9679401` for `Program.cs` | `:43` (*"the probes are in `spec/019-tooling_friction/probe/`"*); `:51`, `:54`, `:139` name the patch, `select.py` and `pipeline-mix` |
+| `spec/019-tooling_friction/probe/before.txt`, `after.txt`, `permcheck.py` | `bb1174a`, `f921ffe`, `75ac0de` | `:43`, the directory only. They were added after the design. Tasks 2.1, 2.6 and 3.5 name them |
+| `spec/019-tooling_friction/.design-approved` | `2b34101` | `:4` |
+| `spec/019-tooling_friction/design.md`, `tasks.md`, `.tasks-approved` | `9700e5a` and `2b34101`; `a2cb3ee` onward; `a239daa` | **not named.** These are the spec workflow's own artefacts. Ledger row 18 |
+| `spec/002-error_handling/.accepted`, `spec/003-pipeline-validation-at-startup/.accepted` and `.tasks-approved`, `spec/004-asyncapi/.accepted`, `spec/005-database_migration/.accepted`, `spec/006-validation-attribute/.accepted`, `spec/007-distributed_lock/.accepted`, `spec/008-replay_on_seen/.accepted` | `af9b27e` (non-programme, below) | **not named.** Ledger row 19 |
+
+`spec/019-tooling_friction/README.md` and `requirements.md` are unchanged since `2735b4d`.
+
+#### Commits in the range that are not this programme's
+
+`git log --format='%h %an %s' 2735b4d..HEAD` lists 44 commits (`git log --oneline 2735b4d..HEAD | wc -l`). Excluding the `docs: 019` and `spec: 019`
+subjects and the merges of PRs #223, #225 and #226 leaves two non-merge commits and one merged PR:
+
+| Commit | Author | Subject | Files |
+|---|---|---|---|
+| `1d1c8de` (PR #224, merged at `85625e8` with `641169a` merging `master` into it) | Ian Cooper | *tools: linkcheck row 1 reads 170 files at bugfix 0004* | `tools/README.md` row 1. The design names the file, so no row. The same figure is ledger rows 1 and 15 |
+| `af9b27e` | iancooper | *spec: record acceptance for specs 002-008* | the eight marker files above. Ledger row 19 |
+
+`git log HEAD..master` is empty, so `master` carries nothing this branch lacks.
+
+**Verdict: `contents/` met; `../Brighter` met; `../Darker` not met (row 17); "every other changed file is one
+the design names" not met for eleven files (rows 18 and 19).** Ruling needed.
+
 ## Defect ledger
 
 | # | Said | Measured | Found by |
@@ -1579,6 +1642,9 @@ After the run, `git worktree list` shows only the main tree and `git status --po
 | 14 | The same obligation, for `--plant`'s count, which § *Instruments and expected figures* (`requirements.md:96`) lists beside `pagelint` | **Said same commit; measured two.** `--plant` from each commit's `tools/pagelint.py` prints `5 of 5` at `2735b4d`, `184551b` and `1e95404`, and **`9 of 9`** at `71e62f9` (task 1.4, `EXPECTED_PLANTS = 9`). `tools/README.md` at `71e62f9` still says *rule 8's five in-memory plants*, and it moved to *nine* at `823fca8` (task 1.7). Both commits are inside PR #223. The figure is in the README's command list, not in a numbered row. **Ruled 2026-12-08: accepted as a residual** — the figures agree; the task plan scheduled the split inside one PR; next spec schedules a gate change and its README row in one task | re-derivation (task 4.3) |
 | 15 | The same obligation, for row 1 | **Said same commit; measured two, across a merge.** The files `linkcheck` walks, counted with `git ls-tree -r` under its `SKIP_DIRS`/`SKIP_FILES`, number 169 at `9b33e37~1` and **170** at `9b33e37` (bugfix 0004, which added its record). Row 1 read `**169 files` from `9b33e37` until `823fca8` (task 1.7). The stale figure itself is row 1 of this ledger. This row records only that the gate and the README moved in different commits, one of them before the spec began. **Ruled 2026-12-08: accepted as a residual** — the figures agree; the task plan scheduled the split inside one PR; next spec schedules a gate change and its README row in one task | re-derivation (task 4.3) |
 | 16 | `requirements.md:100`, § *Instruments and expected figures*: `optioncheck`'s re-run command is `python3 tools/optioncheck.py` | `python3 tools/optioncheck.py` → exit **2**, `can't open file '…/tools/optioncheck.py'`. Under that command nothing is checked. `tools/README.md` row 6's command, `dotnet run --project tools/optioncheck`, exits 0 with `0 mismatches across 59 tables and 538 rows.`. Task 4.3 used row 6's command. **Ruled 2026-12-08: accepted** — requirements typo, noted and left | re-derivation (task 4.3) |
+| 17 | Task 4.4's Output: *"`git -C ../Darker status --short` … print[s] nothing"* | **Said empty; measured two lines:** ` M Directory.Packages.props` (ten package versions moved, e.g. `Polly` 8.5.2 → 8.6.5, `Microsoft.Extensions.*` 9.0.x → 10.0.1) and `?? Darker.sln`. Both predate the spec. `stat` gives 2026-01-18 15:35 and 2025-11-17, `2735b4d` is 2026-11-30, and `git -C ../Darker reflog` ends at 2026-01-18 15:35 (`2f76cda`, still HEAD). Nothing in this programme wrote to `../Darker`. Left untouched. **Needs a ruling** | re-derivation (task 4.4) |
+| 18 | Task 4.4's Output: *"every other changed file in `git diff --stat 2735b4d` is one the design names"* | **Said named; measured three not named:** `spec/019-tooling_friction/design.md`, `tasks.md` and `.tasks-approved`. `design.md` names `probe/` (`:43`) and `.design-approved` (`:4`), but neither itself nor the task list. They are the artefacts `/spec:design` and `/spec:tasks` write. **Needs a ruling** | re-derivation (task 4.4) |
+| 19 | The same Output | **Said named; measured eight not named:** `af9b27e`, *spec: record acceptance for specs 002-008*, adds `.accepted` to `spec/002`–`spec/008` and `.tasks-approved` to `spec/003`. It is not a programme commit. It is in the range (2026-12-07 00:25, between `9700e5a` and `2b34101`) and is in every diff from `2735b4d`. **Needs a ruling** | re-derivation (task 4.4) |
 
 The ten grants that task 3.5 ruled *reached* (its § *Grant → prose* table, `ruled` rows) are kept as recorded. That is the maintainer's ruling at task 3.6, and none was removed.
 
