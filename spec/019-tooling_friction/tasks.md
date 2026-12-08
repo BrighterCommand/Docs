@@ -186,7 +186,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     § *Defect ledger* as *said FAILED; measured BUILT*, with 018's closed `tasks.md` left unedited
   - Notes: any other moved block is a finding, listed here by page and ordinal before anything is changed
 
-- [ ] **Task 2.7:** Compare `--explain` to the 018 probe
+- [x] **Task 2.7:** Compare `--explain` to the 018 probe
   - Input: AC10; `spec/018-compile_residual/probe/second.py`; one block it names as mixed
   - Output: § *Phase 2 as executed* shows `--explain <id>` against `second.py` on the same block, and the rows
     agree on code, line and column; one block that builds is also run, and prints no second-compile rows
@@ -617,6 +617,41 @@ This matches prediction row 2 for `blockcheck` (`997 / 893 / 75 / 29`, baseline 
 `Logging.md` #5 at line 4491, as history.
 
 `tools/README.md` row 9 still reads `892 BUILT, 76 FAILED`. Task 2.8 changes it (obligation 7).
+
+### Task 2.7 — `--explain` against the 018 probe
+
+The three builds first (`tools/README.md` row 9's recipe), 0 errors each. Ledger row 5's ruling sets the
+cases: a planted mixed page, a real corpus FAILED block whose two sections are equal, and `Logging_5` as
+the control. `S` is the session scratchpad. *`--explain`'s second section* means its stdout rows after
+the first compile's, split at the count stderr gives (`N blocks explained, N diagnostics`). The
+comparison is `diff` of `cut -f1-3` (id, code, `line:col`), then `diff` of the whole row as well.
+
+**The planted page.** `contents/ZzScratch027Mixed.md` exists for the run only (untracked, not in
+`SUMMARY.md`). It has an H1, a `Reference` banner, an opening sentence and one `types` block: `using
+System;`, a class `Timing` whose `Run()` holds `var watch = new Stopwatch();` and `int count = "text";`.
+`--list` → `contents/ZzScratch027Mixed.md 1 types`.
+
+| Case | `python3 tools/blockcheck.py --explain <id>` | `python3 spec/018-compile_residual/probe/second.py $S/<dir> <page>` | Agree |
+|---|---|---|---|
+| Planted mixed block, `ZzScratch027Mixed_1` (known present) | exit 0. First: `CS0246 9:25` (`Stopwatch`), `CS0029 10:21`. Stderr `second compile: 1 of 1 block(s) FAILED …, settled after 1 round(s)`, `ZzScratch027Mixed_1: using System.Diagnostics`, `1 diagnostics`. Second: `ZzScratch027Mixed_1 CS0029 11:21 Cannot implicitly convert type 'string' to 'int'` | `second.py $S/stage contents/ZzScratch027Mixed.md` exit 0: `ZzScratch027Mixed_1 CS0029 11:21 Cannot implicitly convert type 'string' to 'int'`. Stderr: `1 defect`, `settled after 1 round(s)` | yes. `diff` of id/code/`line:col` and of the whole row: no difference |
+| Corpus FAILED block, `ParameterizedQueryPatterns_2` (sections equal) | exit 0. First and second both `CS0246 11:23`, `CS0246 21:9`, `CS0117 30:17`. Stderr `settled after 0 round(s)`, `no \`using\` resolves, nothing supplied`, `3 diagnostics` | `second.py $S/stage2 contents/ParameterizedQueryPatterns.md` exit 0: 13 rows for the page's three FAILED blocks (`_2`, `_4`, `_6`, as in `probe/after.txt`). `awk -F'\t' '$1=="ParameterizedQueryPatterns_2"'` → 3 rows: `CS0246 11:23`, `CS0246 21:9`, `CS0117 30:17` | yes. `diff` of id/code/`line:col` and of the whole row: no difference |
+| `Logging_5`, a block that builds (control, known absent) | exit 0. Stdout **0 bytes**. Stderr `1 blocks explained, 0 diagnostics`, `second compile: 0 of 1 block(s) FAILED …`, `second compile: 0 diagnostics` | `second.py $S/stage3 contents/Logging.md` → stdout **0 bytes**, exit 1, `5 blocks, none FAILED: nothing to classify`, `--classify exited 2`. `second.py` reads only FAILED blocks, and `grep -cE '^FAILED\s+contents/Logging.md' probe/after.txt` → **0** | yes, neither prints a row |
+
+**Two-way, on the planted page.** Since `second.py` agrees with the second section, the second section
+has to be shown to differ from the first. On `ZzScratch027Mixed_1`, `diff <(cut -f2,3 first) <(cut -f2,3
+second)` exits **1**. The first has `CS0246 9:25` and `CS0029 10:21`, the second only `CS0029 11:21`. So
+`System.Diagnostics` removes `CS0246`, and the remaining error moves down one line for the supplied
+`using`. On `ParameterizedQueryPatterns_2` the same `diff` of the whole rows exits **0**. So the
+comparison tells a block that was given a `using` (sections differ) from one that was not (sections
+equal), and `second.py` matches `--explain` in both cases. `Logging_5` covers the third case: a block
+that builds prints neither section's rows in either instrument.
+
+After the run: `rm contents/ZzScratch027Mixed.md`, then `ls contents | grep -c ZzScratch` → **0** and
+`git status --porcelain` → empty. `--report` exit **0**: `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0
+NOT_COMPILABLE`, `0 findings, 29 skipped`, `baseline: 893 blocks required to build`. Per verdict
+`grep -cE '^<V>\s'` → 893 / 75 / 29 / 0. `diff` of the verdict rows against `probe/after.txt` → no
+difference. `pagelint` 0 errors / 89 warnings / 162 pages; `linkcheck` 170 files. Nothing differs from
+`design.md`, and the defect ledger gains no row from this task.
 
 ## Phase 3 as executed
 
