@@ -1099,7 +1099,178 @@ issue number).
 
 ## Acceptance walk
 
-*(filled in phase 4)*
+Branch `spec/019-phase-4-acceptance`, from `e975127`.
+
+### Task 4.1 — the criteria with no instrument: AC2, AC6 (wording), AC9
+
+These three are decided by the maintainer reading text against a diff. This section sets out
+each reading: the criterion, what to read, what to read it against, and what the assistant found
+when it read the same text. **The assistant prepared it. The maintainer has not yet read any of
+it**, and none of the three is met until they have. Line numbers are taken at `e975127` with the
+command shown beside them.
+
+**Phase-opening readings** (`/spec:implement` step 3), taken by the orchestrator:
+`git diff --name-only 2735b4d HEAD -- contents` → `contents/ReactorAndProactor.md` only, which
+is this spec's own task 3.2. No non-programme PR changed a block.
+
+#### AC2 — `CLAUDE.md` describes `SYNC_ONLY`
+
+**Criterion** (`requirements.md:255`–`258`): *"`CLAUDE.md` § *Handler attributes match their
+handler* and its ledger row describe `SYNC_ONLY`. **No instrument — checked by reading**, by the
+maintainer at the design review, reading both against the `pagelint.py` diff. Partial mechanical
+check: `grep -c 'SYNC_ONLY' tools/pagelint.py CLAUDE.md` is at least 1 in each."*
+
+**When.** The criterion says *at the design review*, but at that point there was no `pagelint.py`
+diff to read against. See defect ledger row 12. Task 4.1's Notes move the reading here.
+
+**The partial mechanical check.** It counts the string `SYNC_ONLY`. `grep -c` counts **lines**,
+not occurrences:
+
+```text
+$ grep -c 'SYNC_ONLY' tools/pagelint.py CLAUDE.md
+tools/pagelint.py:5
+CLAUDE.md:3
+```
+
+Second method, counting occurrences: `grep -o 'SYNC_ONLY' <file> | wc -l` → **5** and **3**. The
+two agree, so each matching line holds the string once. Both counts are ≥ 1, so the mechanical
+part passes. `grep -n 'SYNC_ONLY'` places them at `pagelint.py:200, 565, 576, 622, 740` and
+`CLAUDE.md:389, 406, 581`.
+
+**What to read.** `CLAUDE.md` § *Handler attributes match their handler*, which opens at `:378`
+(`grep -n '^### Handler attributes match' CLAUDE.md`). The text added by phase 1 (`301f0f6`) is at
+`:387`–`392` and `:406`–`407`. The ledger row is at `:581`. Each is quoted here:
+
+> `:387`–`392` *"One handler attribute has no async twin: `TimeoutPolicy`, itself `[Obsolete]` in
+> V10, held as `SYNC_ONLY` beside `PAIRED` with the command that re-derives it. For a sync-only
+> attribute the only wrong position is above `HandleAsync`, and the fix is
+> `[UseResiliencePipelineAsync]`, not a twin that does not exist. Edit both tuples there and nowhere else."*
+>
+> `:405`–`407` *"`python3 tools/pagelint.py --plant` proves the rule still fires, since the corpus's
+> one hit is marked — and does the same for `SYNC_ONLY` and for rule 9, each case beside its control."*
+>
+> `:581` *"| A sync-only handler attribute is not on `HandleAsync` | 8 (`ATTRIBUTE KIND`, via
+> `SYNC_ONLY`) | error, unless the block is marked `attr-mismatch-intended` with a reason | (the same) |"*
+
+**What to read it against.** `git diff 2735b4d HEAD -- tools/pagelint.py`. Each claim above is
+paired with the hunk that makes it true:
+
+| `CLAUDE.md` claim | `pagelint.py` at `e975127` |
+|---|---|
+| `TimeoutPolicy` is `SYNC_ONLY`, beside `PAIRED` | `:200` `SYNC_ONLY = ('TimeoutPolicy',)`, directly under `PAIRED` (`:184`–`186`) |
+| *itself `[Obsolete]` in V10* | the comment at `:191`. The evidence is in `design.md:163`, which ran `git -C ../Brighter grep … 10.8.2` → `TimeoutPolicyAttribute.cs:37`, **live**, `[Obsolete]` |
+| *with the command that re-derives it* | the recipe at `:191`–`198`. That comment also gives its limit (direct `RequestHandlerAttribute` subclasses only), which `CLAUDE.md` does not restate |
+| *the only wrong position is above `HandleAsync`* | `:565`, where `ATTR_KIND_RE` reads `PAIRED + SYNC_ONLY`. `:576` skips a `TimeoutPolicyAsync` form (*"no such twin to misplace"*). `:583` yields a sync-form attribute only when it sits above `HandleAsync` |
+| *the fix is `[UseResiliencePipelineAsync]`* | `:622`–`624`: *"[{attr}] has no async form, and is on HandleAsync. Use [UseResiliencePipelineAsync]"* |
+| *`--plant` does the same for `SYNC_ONLY` and for rule 9, each case beside its control* | `PLANTS` at `:707`. The `SYNC_ONLY` pair is at `:719` (expects ×1) and `:721` (control, ×0), followed by the four- and three-space fence pair. `EXPECTED_PLANTS = 9` is at `:732`. `python3 tools/pagelint.py --plant` → `9 of 9 plants behave.` |
+| the ledger row: *error, unless marked* | there is no separate path. `check_attribute_kind` skips a block bound by a marker before it calls `scan`, so the opt-out applies to `SYNC_ONLY` in the same way it applies to `PAIRED` |
+
+**What the assistant noticed while reading, for the maintainer to weigh.** None of these is
+ruled.
+
+- `pagelint.py`'s module docstring at `:19`–`21` still describes `ATTRIBUTE KIND` only as the
+  paired case (*"a sync handler attribute on HandleAsync, or an `...Async` one on Handle"*). It is
+  on the `pagelint.py` side, so it falls outside AC2's text. It is the tool's own list of rules,
+  and it does not mention `SYNC_ONLY`.
+- `CLAUDE.md:380`–`383` says that `ValidatePipelines()` reports a mismatch at startup. That
+  paragraph was written for `[UsePolicy]`, and phase 1 did not change it. Nobody in this spec ran
+  `ValidatePipelines()` against `[TimeoutPolicy]` on `HandleAsync`.
+
+**Verdict:** prepared by the assistant; reading by the maintainer pending.
+
+#### AC6 (wording) — `ReactorAndProactor.md:73`
+
+**Criterion** (`requirements.md:269`–`271`): *"`ReactorAndProactor.md:73` states what Brighter
+does, as run. **Instrument:** the probe program and its output are committed under `probe/`, with
+the matched case as control. The *wording* has **no instrument — checked by reading**, by the
+maintainer."* Only the wording is walked here. The instrument half belongs to task 4.2.
+
+**What to read.** `grep -n 'Mixing sync and async' contents/ReactorAndProactor.md` → `:73` (the
+sentence) and `:236`. The paragraph at `:73`, as it stands:
+
+> **Critical:** Your choice of Reactor or Proactor determines which handler and mapper types you
+> must use. Mixing sync and async handlers or middleware throws a `ConfigurationException` when
+> Brighter builds the pipeline, at the first dispatch of that request rather than when your
+> application starts; a mapper of the wrong kind is skipped without an error, as [Proactor Message
+> Mappers](#proactor-message-mappers) shows.
+
+The diff is `git diff 2735b4d HEAD -- contents/ReactorAndProactor.md`. It has one hunk,
+`@@ -70,7 +70,7 @@`, and changes one line. The text it replaced was *"…will cause runtime errors;
+a mapper of the wrong kind…"*.
+
+**What to read it against.** § *Phase 3 as executed*, Task 3.1. That is the probe
+`probe/pipeline-mix/Program.cs` run against `Paramore.Brighter` **10.8.2** from nuget.org, with the
+DLL hash matching the package cache. Each clause is set beside the evidence for it:
+
+| Clause at `:73` | Task 3.1's run |
+|---|---|
+| *throws a `ConfigurationException`* | cases 3–6, the four mixes, each print `ConfigurationException: …`. Cases 1, 2, 7 and 8, the controls, print `ok, handled=1` |
+| *when Brighter builds the pipeline* | each mix's exception follows Brighter's own `Building send [async] pipeline for command: …` log line for that request |
+| *at the first dispatch of that request* | each throw happens inside the `Send`/`SendAsync` for that request. Cases 7 and 8 still succeed after the four mixes have thrown |
+| *rather than when your application starts* | `HOST STARTED: 8 probe handlers registered: …` prints after `StartAsync` returns and before any case. Startup threw nothing |
+| the mapper clause and its anchor | not changed by this spec |
+
+**What the assistant noticed while reading, for the maintainer to weigh.** None of these is
+ruled.
+
+- *"rather than when your application starts"* is true of the probe as it ran. The probe does not
+  call `ValidatePipelines()`: `grep -c -i 'ValidatePipelines'
+  spec/019-tooling_friction/probe/pipeline-mix/Program.cs` → **0**. `CLAUDE.md:380`–`383` says that
+  `ValidatePipelines()` reports a mismatch at startup. An application that opts into it would
+  therefore see the failure at startup. Task 3.2 chose not to make that claim, because 3.1 did not
+  run validation. The sentence does not mention it either way.
+- The probe dispatches through `Send`/`SendAsync` on the command processor. The paragraph's subject
+  is the Reactor/Proactor message pump, which was not run.
+- `:236`, *"Mixing sync and async implementations causes runtime errors:"*, and the table under it
+  (`:238`–`243`, *"Reactor pump cannot dispatch to async handlers"*) keep the older, vaguer wording
+  on the same page. Task 3.2 put them out of scope (§ *Phase 3 as executed*, Task 3.2, *Measured*).
+
+**Verdict:** prepared by the assistant; reading by the maintainer pending.
+
+#### AC9 — the readings for ledger 86 and 94, where the next spec looks
+
+**Criterion** (`requirements.md:278`–`279`): *"The readings for ledger 86 and 94 exist where the
+next spec looks. **No instrument — checked by reading**, by the maintainer. The place is open
+question 4."* Open question 4 (`requirements.md:300`–`304`) recommends the command files, and
+`design.md` closes it as written: *"Requirements questions 4, 5 and 7 are closed as written"*. The
+place is therefore `.claude/commands/spec/`.
+
+**The sources.** These are 018's **friction** ledger rows, each read in its *What the next spec
+should do* column: `spec/018-compile_residual/tasks.md:4626` (**86**) and `:4634` (**94**), from
+`grep -n '^| \*\*86\*\*\|^| \*\*94\*\*' spec/018-compile_residual/tasks.md`.
+
+**Where each reading is.** Re-measured with `grep -n '^7\. \|^8\. ' .claude/commands/spec/tasks.md`,
+`sed -n 13,20p .claude/commands/spec/implement.md` and
+`grep -n 'opens a phase' .claude/commands/spec/ralph-implement.md`:
+
+| File | Where | Carries |
+|---|---|---|
+| `.claude/commands/spec/tasks.md` | § *The standing obligations* (`:40`), item **7** at `:62`–`66` and item **8** at `:67`–`70` | the obligations a newly written spec inherits. Item 7 describes the measurement in words and points to `/spec:implement` step 3 for the command (defect ledger row 10). Each item cites its 018 row |
+| `.claude/commands/spec/implement.md` | *Your Task* step **3**, `:15`–`20`, conditioned on *"If the task is the first of its phase"* | both readings, with the command `git diff --name-only <last close> <phase base> -- contents` at `:18`, and citations to `/spec:tasks` items 7 and 8 and 018 rows 86 and 94 |
+| `.claude/commands/spec/ralph-implement.md` | **Step 0** (`:27`, *"This runs once, before any task"*), item **4** at `:58`–`60` | a pointer to `implement.md` step 3 plus the command string. The orchestrator takes the readings before Step 1 and passes what they find to the phase's first sub-agent |
+
+The command string is counted with `grep -c 'git diff --name-only'
+.claude/commands/spec/{tasks,implement,ralph-implement}.md` → `tasks.md:0`, `implement.md:1`,
+`ralph-implement.md:1`. That is the end state that row 10 ruled intended. Permission was checked
+in both directions by `python3 spec/019-tooling_friction/probe/permcheck.py
+.claude/commands/spec/{tasks,implement,ralph-implement}.md` → `0 missing, 0 unreached` (task 3.6).
+
+**What the assistant noticed while reading, for the maintainer to weigh.** None of these is
+ruled.
+
+- The readings bind wherever `/spec:tasks`, `/spec:implement` or `/spec:ralph-implement` runs.
+  A spec whose `tasks.md` was written before `e7f85fb` (task 3.3) carries the old six obligations.
+  It reaches the readings only through `implement.md` step 3, and that step fires only on the first
+  task of a phase.
+- Row 86's own *What the next spec should do* also says *"…against AC9 and AC10 as its own"* and
+  names the helper `probe/readings.py`. `tasks.md` item 7 cites the row for both rather than
+  restating them (obligation 5).
+
+**Verdict:** prepared by the assistant; reading by the maintainer pending.
+
+**Gates at this task.** `python3 tools/pagelint.py` → `0 errors, 89 warnings … across 162 pages`, exit 0;
+`python3 tools/linkcheck.py` → `No broken internal links (170 files checked).`, exit 0;
+`python3 tools/pagelint.py --plant` → `9 of 9 plants behave.`
 
 ## Defect ledger
 
@@ -1116,6 +1287,7 @@ issue number).
 | 9 | `design.md` § *Experiment D*: *"The host **started** with all eight types registered"*, and the controls `ok` | `probe/pipeline-mix/Program.cs` at `95b5063` called `host.Build()` only, never `StartAsync`, and printed no registrations; each control printed ``handled=System.Collections.Generic.List`1[System.String]``, the list's type name, so it could not show its handler ran. **Repaired in task 3.1**: the probe starts and stops the host, prints the eight registered handlers, and prints `handled=1` per control. The behaviour Experiment D records is unchanged on the repaired run, so `design.md` stands. **Ruled: accepted** — spot-checked at task 3.1, and the maintainer chose to continue | task 3.1 |
 | 10 | `.claude/commands/spec/tasks.md:63`, item 7 of *The standing obligations* (added in task 3.3): *"Measure `git diff --name-only <last close> <phase base> -- contents`"* | `tasks.md:2` `allowed-tools` grants no `git diff`, so the prose names a tool its own command cannot run. `/spec:tasks` only writes the obligation down; `/spec:implement` and `/spec:ralph-implement` run it, and both grant `Bash(git diff:*)`. **Fixed in task 3.5**: item 7 describes the measurement and points to `/spec:implement` step 3 for the command. No grant is added. **Ruled: accepted.** Task 3.4's count string, `grep -c 'git diff --name-only'`, now reads `tasks.md` **0**, `implement.md` **1**, `ralph-implement.md` **1**. That is the intended end state, not a failure of task 3.4 | instrument (`probe/permcheck.py`, task 3.5) |
 | 11 | `.claude/commands/spec/ralph-implement.md:9`, the Context injection `` !`cat spec/.current-spec 2>/dev/null \|\| echo "No active spec"` `` | `ralph-implement.md:2` grants `Bash(cat:*)` and no `echo`. `tasks.md` and `implement.md` carry the same line and grant both, and `.claude/settings.json` allows no `echo`. The line was last changed at `0dd9bbb`, when the file was created. **Fixed in task 3.5**: `Bash(echo:*)` added to `:2`. **Ruled: accepted** | instrument (`probe/permcheck.py`, task 3.5) |
+| 12 | `requirements.md:256`–`257`, AC2: *"checked by reading, by the maintainer **at the design review**, reading both against the `pagelint.py` diff"* | The design was approved at `2b34101` (2026-12-07 00:26). `git diff --stat 2735b4d 2b34101 -- tools/pagelint.py CLAUDE.md` is empty. The first `pagelint.py` change is `184551b` (task 1.2, 07:44) and the `CLAUDE.md` text is `301f0f6` (task 1.6, 07:49), both later: `git merge-base --is-ancestor 2b34101 184551b` → true. When the design was reviewed there was no diff to read. Task 4.1's Notes move the reading to phase 4, and § *Acceptance walk*, Task 4.1, prepares it there. **Needs a ruling**: does the maintainer's reading at task 4.1 stand in for *at the design review*? | re-derivation (task 4.1) |
 
 The ten grants that task 3.5 ruled *reached* (its § *Grant → prose* table, `ruled` rows) are kept as recorded. That is the maintainer's ruling at task 3.6, and none was removed.
 
