@@ -70,7 +70,7 @@ With a Proactor your handlers, mappers and middleware should be async.
 
 ## Handler and Mapper Requirements
 
-**Critical:** Your choice of Reactor or Proactor determines which handler and mapper types you must use. Mixing sync and async handlers or middleware will cause runtime errors; a mapper of the wrong kind is skipped without an error, as [Proactor Message Mappers](#proactor-message-mappers) shows.
+**Critical:** Your choice of Reactor or Proactor determines which handler and mapper types you must use. Mixing sync and async handlers or middleware throws a `ConfigurationException` when Brighter builds the pipeline, at the first dispatch of that request rather than when your application starts; a mapper of the wrong kind is skipped without an error, as [Proactor Message Mappers](#proactor-message-mappers) shows.
 
 ### Reactor Pattern Requirements
 

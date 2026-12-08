@@ -217,7 +217,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     `ConfigurationException`, the four controls do not, and the host starts with all eight registered
   - Notes: standing obligation 11; this re-runs after phase 2 so the recorded run is the one the sentence cites
 
-- [ ] **Task 3.2:** Reword the `**Critical:**` sentence in `contents/ReactorAndProactor.md`
+- [x] **Task 3.2:** Reword the `**Critical:**` sentence in `contents/ReactorAndProactor.md`
   - Input: `contents/ReactorAndProactor.md:73`; task 3.1's output
   - Output: the sentence replacing *"will cause runtime errors"* says mixing throws `ConfigurationException`
     when Brighter builds the pipeline, at the first dispatch of that request, not at startup; the banner,
@@ -803,6 +803,34 @@ Nothing differs from Experiment D's behaviour. Task 3.2's sentence may cite this
 **Gates, unchanged.** `python3 tools/pagelint.py` → `0 errors, 89 warnings … across 162 pages`, exit 0;
 `python3 tools/linkcheck.py` → `No broken internal links (170 files checked)`; `python3 tools/pagelint.py
 --plant` → `9 of 9 plants behave`. `git status --short` → `probe/pipeline-mix/Program.cs` and this file.
+
+### Task 3.2 — the `**Critical:**` sentence
+
+**Measured.** `grep -n 'Mixing sync and async' contents/ReactorAndProactor.md` → line **73** (the
+sentence) and line 236 (*"Mixing sync and async implementations causes runtime errors:"*, the
+§ *What Happens If You Mix Them?* lead-in, outside this task).
+
+**Old:** *"Mixing sync and async handlers or middleware will cause runtime errors; a mapper of the wrong
+kind is skipped without an error, as [Proactor Message Mappers](#proactor-message-mappers) shows."*
+
+**New:** *"Mixing sync and async handlers or middleware throws a `ConfigurationException` when Brighter
+builds the pipeline, at the first dispatch of that request rather than when your application starts; a
+mapper of the wrong kind is skipped without an error, as [Proactor Message Mappers](#proactor-message-mappers)
+shows."*
+
+Every claim in the new clause is in task 3.1's run: the exception type (cases 3–6), *when Brighter builds
+the pipeline* (each throw follows Brighter's `Building send [async] pipeline` log line), *first dispatch …
+not at startup* (`HOST STARTED` with all eight registered, before any case). It names no exception message
+and links no `ValidatePipelines()` claim, since 3.1 did not run validation. The mapper clause and its anchor
+are unchanged.
+
+**Diff.** `git diff --stat` → `contents/ReactorAndProactor.md | 2 +-`, `1 file changed, 1 insertion(+),
+1 deletion(-)`; banner, opening sentence and `##` headings untouched.
+
+**Gates.** `python3 tools/pagelint.py contents/ReactorAndProactor.md` → `0 errors, 1 warnings`, exit 0;
+`python3 tools/pagelint.py` → `0 errors, 89 warnings … across 162 pages`, exit 0; `python3 tools/linkcheck.py`
+→ `No broken internal links (170 files checked)`, exit 0; `python3 tools/urlmap.py --verify` → `predicted 161,
+published 161, 161 agree`, exit 0.
 
 ## Acceptance walk
 
