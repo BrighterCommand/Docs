@@ -242,7 +242,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     against the prose that reaches it, with the command used; none missing, none unreached
   - Notes: the check is a script or a grep, committed or quoted, not an impression
 
-- [ ] **Task 3.6:** Reconcile, then open the phase's pull request
+- [x] **Task 3.6:** Reconcile, then open the phase's pull request
   - Input: § *Predicted gate movement*; `tools/README.md` § *One phase is one pull request*
   - Output: § *Phase 3 as executed* has the nine gates against prediction row 3; PR open; **the sign-off asked
     for names the changed page and the head-ref deletion** in the same breath, since a published page changed
@@ -1052,6 +1052,51 @@ way 014's did, as `test` with an argument matching `spec/*`.
 **Gates.** `python3 tools/pagelint.py` → `0 errors, 89 warnings … across 162 pages`, exit 0;
 `python3 tools/linkcheck.py` → `No broken internal links (170 files checked)`, exit 0.
 
+### Task 3.6 — reconciliation against prediction row 3
+
+**Rulings.** Defect ledger rows 9, 10 and 11 are ruled *accepted*, and task 3.5's ten ruled grants are
+kept as recorded (the note under the ledger).
+
+**The nine gates**, run as `tools/README.md` lists them, after the three builds in row 9's recipe
+(`refs`, `refs-v4`, `blockcheck`, each `-c Release`, 0 errors). Each exits **0**.
+
+| Gate | Predicted (row 3) | Measured | Reconciled |
+|---|---|---|---|
+| `linkcheck` | 170 | `No broken internal links (170 files checked).` | yes |
+| `pagelint` | 0 / 89 / 162 | `0 errors, 89 warnings (using-directive debt: 89 blocks across 29 pages) across 162 pages.`, `1 block(s) marked attr-mismatch-intended` | yes |
+| `pagelint --plant` | 9 of 9 | `9 of 9 plants behave.` | yes |
+| `blockcheck --report` | 997 / 893 / 75 / 29 | `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`; `0 findings, 29 skipped`; `baseline: 893 blocks required to build`; `scaffold rule: 97 units checked, 0 violations, 0 compile errors`; `pin rule: 4 pages on the v4 pin, 0 violations` | yes |
+| shape | none | `0 shape failures — 161 pages, 12 sections, deepest 4 of 4 segments, widest 12 of 20 top-level entries` | yes |
+| redirects | none | `0 redirect failures — 77 entries, 7858 bytes, all printable ASCII` | yes |
+| `versioncheck` | none | `0 stale pins of 18 examined across 5 page(s).` | yes |
+| `optioncheck` | none | `0 mismatches across 59 tables and 538 rows.` | yes |
+| `--verify` | none | `predicted 161, published 161, 161 agree` | yes |
+| `symbolcheck` | none | `No watchlisted symbols found (25 entries, 161 pages checked, 14 silenced).` | yes |
+
+The table has ten rows for nine gates because `urlmap` has two modes, as in tasks 1.8 and 2.9. No gate
+figure differs from the prediction. The scope lines the prediction does not cover are also unmoved from
+task 2.9: `27 analyzer assemblies, 7 source generators` and `29 … (v4 pin)`; `969 blocks, 866 built, 103
+failing, 93 scaffold unit(s)` and `28 blocks, 28 built, 0 failing, 4 scaffold unit(s) (v4 pin)`.
+
+**The changed page moved no block, measured two ways.** `git diff -U0 95b5063 HEAD -- contents` has one
+hunk, `@@ -73 +73 @@`, and `` head -72 contents/ReactorAndProactor.md | grep -c '^ \{0,3\}```' `` → **0**, so
+line 73 is prose, outside every fence. The page's fence count is 28 at `95b5063` and 28 at `HEAD`. Then
+the `--report` output file at this commit was diffed against phase 2's (written before `e53721c`) and
+they are **identical**. `ReactorAndProactor.md` holds 14 rows there, 13 BUILT and 1 SKIPPED.
+
+**Obligation 4, re-run.** `python3 spec/019-tooling_friction/probe/permcheck.py
+.claude/commands/spec/{tasks,implement,ralph-implement}.md` → `TOTAL: 0 missing, 0 unreached across 3
+files`, exit **0**, the same result as task 3.5's final run.
+
+**`tools/README.md`: no figure moves.** Every row 1–9 figure equals its measurement above, so obligation 7
+has no row to change and `tools/README.md` is not edited.
+
+**The page.** `git diff --stat 95b5063 HEAD -- contents SUMMARY.md` → `contents/ReactorAndProactor.md | 2
++-`, `1 file changed, 1 insertion(+), 1 deletion(-)`. A published page changed, so the PR asks for merge
+sign-off naming `contents/ReactorAndProactor.md` and the head-ref deletion in the same breath. No URL
+moved: `--verify` → `161 agree`. Phase 3 closes no issue (`design.md:262` names ledger 86, 92, 94 and no
+issue number).
+
 ## Acceptance walk
 
 *(filled in phase 4)*
@@ -1068,9 +1113,11 @@ way 014's did, as `test` with an argument matching `spec/*`.
 | 6 | `design.md` § *Experiment A*, with Binder: *"**three** `scaffold unit does not compile` (`CS9137`, in `CommandProcessorConfigurationReferenceContext.cs`, `PipelineValidationContext.cs`, `SwitchingSchedulersContext.cs`)"*; task 2.5's Output: *"the three scaffold units … report `CS9137`"* | With Binder appended by hand to a staged `analyzers.txt`: `scaffold error:` lines **0**, and **three blocks** move `BUILT` → `FAILED 1 CS9137` — `CommandProcessorConfigurationReference_10`, `PipelineValidation_7`, `SwitchingSchedulers_7`, one on each of those units' pages (`866` → `863` built). The intercepted calls (`Configure<…>(…GetSection(…))`, `GetValue<bool>(…)`) are in the blocks; the units contain none. The error sits in a generated tree, which task 2.3's `OwnedByBlock` counts against the block; the probe patch counted every non-block tree against the scaffold. Without Binder: 0 `CS9137` either way. **Ruled: block attribution accepted** — task 2.5's Output reads *the three blocks on those units' pages*; a reader's build reports the error against their code | task 2.5 |
 | 7 | `spec/018-compile_residual/tasks.md` § *Blocks that stay FAILED* (line 4491): `Logging.md` #5 stays FAILED on `CS8795` `BuildingSendPipelineForCommand`, because `blockcheck` runs no source generator (design D7) | **Said FAILED; measured BUILT.** With the pin's generators running (`16ff3cb`), `probe/after.txt` row `BUILT contents/Logging.md 5 Logging_5 0`; `diff` against `probe/before.txt` → that row only; baselined at `16ff3cb`. 018's closed `tasks.md` is not edited and keeps the row as history (design § *Questions for the design review* 1, recommended, and task 2.6's Output) | instrument (#212, task 2.6) |
 | 8 | `.claude/commands/spec/review.md:43`, the `/spec:review` gate injection: builds `refs/refs.csproj` and `blockcheck.csproj`, then runs `blockcheck.py --report`. Its `allowed-tools` (`:2`) grants the same two builds | `tools/README.md` row 9's recipe needs **three** builds since spec 018 phase 2 added the v4 pin. With `tools/blockcheck/refs-v4/bin` moved aside, `python3 tools/blockcheck.py --report /dev/null` → exit **2**, *nothing was checked*. `review.md` was last changed at `e2d5915` (spec 016). It works today only where `refs-v4` was built by something else. **Ruled: fixed in task 2.9** — `review.md:43` builds `refs-v4/refs-v4.csproj` before `blockcheck.csproj`, and `:2` grants it. With `refs-v4/bin` moved aside, the new line exits 0 (`893 BUILT`, 0 findings) and the old line exits 2 | re-derivation (task 2.8's `.claude/` read) |
-| 9 | `design.md` § *Experiment D*: *"The host **started** with all eight types registered"*, and the controls `ok` | `probe/pipeline-mix/Program.cs` at `95b5063` called `host.Build()` only, never `StartAsync`, and printed no registrations; each control printed ``handled=System.Collections.Generic.List`1[System.String]``, the list's type name, so it could not show its handler ran. **Repaired in task 3.1**: the probe starts and stops the host, prints the eight registered handlers, and prints `handled=1` per control. The behaviour Experiment D records is unchanged on the repaired run, so `design.md` stands | task 3.1 |
-| 10 | `.claude/commands/spec/tasks.md:63`, item 7 of *The standing obligations* (added in task 3.3): *"Measure `git diff --name-only <last close> <phase base> -- contents`"* | `tasks.md:2` `allowed-tools` grants no `git diff`, so the prose names a tool its own command cannot run. `/spec:tasks` only writes the obligation down; `/spec:implement` and `/spec:ralph-implement` run it, and both grant `Bash(git diff:*)`. **Fixed in task 3.5**: item 7 describes the measurement and points to `/spec:implement` step 3 for the command. No grant is added | instrument (`probe/permcheck.py`, task 3.5) |
-| 11 | `.claude/commands/spec/ralph-implement.md:9`, the Context injection `` !`cat spec/.current-spec 2>/dev/null \|\| echo "No active spec"` `` | `ralph-implement.md:2` grants `Bash(cat:*)` and no `echo`. `tasks.md` and `implement.md` carry the same line and grant both, and `.claude/settings.json` allows no `echo`. The line was last changed at `0dd9bbb`, when the file was created. **Fixed in task 3.5**: `Bash(echo:*)` added to `:2` | instrument (`probe/permcheck.py`, task 3.5) |
+| 9 | `design.md` § *Experiment D*: *"The host **started** with all eight types registered"*, and the controls `ok` | `probe/pipeline-mix/Program.cs` at `95b5063` called `host.Build()` only, never `StartAsync`, and printed no registrations; each control printed ``handled=System.Collections.Generic.List`1[System.String]``, the list's type name, so it could not show its handler ran. **Repaired in task 3.1**: the probe starts and stops the host, prints the eight registered handlers, and prints `handled=1` per control. The behaviour Experiment D records is unchanged on the repaired run, so `design.md` stands. **Ruled: accepted** — spot-checked at task 3.1, and the maintainer chose to continue | task 3.1 |
+| 10 | `.claude/commands/spec/tasks.md:63`, item 7 of *The standing obligations* (added in task 3.3): *"Measure `git diff --name-only <last close> <phase base> -- contents`"* | `tasks.md:2` `allowed-tools` grants no `git diff`, so the prose names a tool its own command cannot run. `/spec:tasks` only writes the obligation down; `/spec:implement` and `/spec:ralph-implement` run it, and both grant `Bash(git diff:*)`. **Fixed in task 3.5**: item 7 describes the measurement and points to `/spec:implement` step 3 for the command. No grant is added. **Ruled: accepted.** Task 3.4's count string, `grep -c 'git diff --name-only'`, now reads `tasks.md` **0**, `implement.md` **1**, `ralph-implement.md` **1**. That is the intended end state, not a failure of task 3.4 | instrument (`probe/permcheck.py`, task 3.5) |
+| 11 | `.claude/commands/spec/ralph-implement.md:9`, the Context injection `` !`cat spec/.current-spec 2>/dev/null \|\| echo "No active spec"` `` | `ralph-implement.md:2` grants `Bash(cat:*)` and no `echo`. `tasks.md` and `implement.md` carry the same line and grant both, and `.claude/settings.json` allows no `echo`. The line was last changed at `0dd9bbb`, when the file was created. **Fixed in task 3.5**: `Bash(echo:*)` added to `:2`. **Ruled: accepted** | instrument (`probe/permcheck.py`, task 3.5) |
+
+The ten grants that task 3.5 ruled *reached* (its § *Grant → prose* table, `ruled` rows) are kept as recorded. That is the maintainer's ruling at task 3.6, and none was removed.
 
 ## Friction ledger
 
