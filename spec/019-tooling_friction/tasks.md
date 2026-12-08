@@ -201,7 +201,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     '--classify\|--explain\|blockcheck' .claude/` read for anything those edits falsify
   - Notes: standing obligation 7 — one commit with the number
 
-- [ ] **Task 2.9:** Reconcile, then open the phase's pull request
+- [x] **Task 2.9:** Reconcile, then open the phase's pull request
   - Input: § *Predicted gate movement*; `tools/README.md` § *One phase is one pull request*
   - Output: § *Phase 2 as executed* has the nine gates against prediction row 2, every difference explained;
     PR open with `Closes #212`; `python3 tools/pagelint.py --plant` still **9 of 9**
@@ -687,6 +687,70 @@ edited here.
 
 `pagelint` 0 errors / 89 warnings / 162 pages; `--plant` 9 of 9; `linkcheck` 170 files, 0 broken.
 
+### Task 2.9 — ledger row 8 fixed, and reconciliation against prediction row 2
+
+**Row 8, ruled *fix in 2.9, same PR*.** `.claude/commands/spec/review.md:43` now builds
+`tools/blockcheck/refs-v4/refs-v4.csproj` between the `refs` and `blockcheck` builds, the order of
+`tools/README.md` row 9's recipe. `review.md:2` gains the matching grant
+`Bash(dotnet build tools/blockcheck/refs-v4/refs-v4.csproj:*)`. So every tool the prose names is in
+`allowed-tools`, and every grant is reached by the prose (obligation 4). `grep -rn blockcheck .claude/`
+found two other places. `ralph-implement.md` grants `Bash(dotnet build:*)`, which already covers the
+v4 build, and its prose says *rebuild the pins*. `settings.json:16–17` grant the `refs` and `blockcheck`
+builds and not `refs-v4`. That file holds permission settings, so it was not changed here. A `refs-v4`
+build outside a command will prompt for permission. It does not fail.
+
+Red-proof, with `tools/blockcheck/refs-v4/bin` moved to the scratchpad. Each line was taken from the file
+(`sed -n 43p`, with the `` !` `` and the closing backtick removed) and run with `bash -o pipefail`:
+
+| Case | Output | Exit |
+|---|---|---|
+| Old line, `git show HEAD:.claude/commands/spec/review.md` (known absent) | `no reference list at …/refs-v4/bin/Release/net9.0/refs.txt: the reference project has not been restored and built, so nothing was checked` | **2** |
+| New line (known present) | rebuilds `refs-v4/bin`, then `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, `baseline: 893 blocks required to build`, `0 findings, 29 skipped` | **0** |
+
+The rebuilt `refs.txt` sorted equals the moved original. The original was put back, and after that
+`git status --porcelain` lists only `review.md`.
+
+**The nine gates**, run as `tools/README.md` lists them after the three builds (0 errors each). Each exits **0**.
+
+| Gate | Predicted (row 2) | Measured | Reconciled |
+|---|---|---|---|
+| `linkcheck` | 170 | `No broken internal links (170 files checked).` | yes |
+| `pagelint` | 0 / 89 / 162 | `0 errors, 89 warnings (using-directive debt: 89 blocks across 29 pages) across 162 pages.`, `1 block(s) marked attr-mismatch-intended` | yes |
+| `pagelint --plant` | 9 of 9 | `9 of 9 plants behave.` | yes |
+| `blockcheck --report` | 997 / 892 / 76 / 29 → **997 / 893 / 75 / 29**, baseline 892 → 893 | `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`; `0 findings, 29 skipped`; `baseline: 893 blocks required to build`; `scaffold rule: 97 units checked, 0 violations, 0 compile errors`; `pin rule: 4 pages on the v4 pin, 0 violations` | yes |
+| shape | none | `0 shape failures — 161 pages, 12 sections, deepest 4 of 4 segments, widest 12 of 20 top-level entries` | yes |
+| redirects | none | `0 redirect failures — 77 entries, 7858 bytes, all printable ASCII` | yes |
+| `versioncheck` | none | `0 stale pins of 18 examined across 5 page(s).` | yes |
+| `optioncheck` | none | `0 mismatches across 59 tables and 538 rows.` | yes |
+| `--verify` | none | `predicted 161, published 161, 161 agree` | yes |
+| `symbolcheck` | none | `No watchlisted symbols found (25 entries, 161 pages checked, 14 silenced).` | yes |
+
+The table has ten rows for nine gates because `urlmap` has two modes, shape and redirects, the same
+split as task 1.8. No gate figure differs from the prediction. The differences are in what the
+prediction did not cover:
+
+- **Analyzer and generator counts were not predicted.** `--report` prints `27 analyzer assemblies, 7
+  source generators` on the main pin and `29 analyzer assemblies, 7 source generators (v4 pin)`. Task 2.8
+  recorded the same figures, and they are now in `tools/README.md` row 9. Prediction row 2 was written
+  before #212 added these scope lines.
+- **The verdict breakdown.** The main pin gives `969 blocks, 866 built, 103 failing, 93 scaffold unit(s)`
+  and the v4 pin `28 blocks, 28 built, 0 failing, 4 scaffold unit(s)`. These were not predicted either.
+  The single verdict that moved, `Logging_5` FAILED → BUILT, is on the main pin (task 2.6).
+- **Ledger rows 3–8.** Each one changed how the work was done. None changed a gate figure:
+  - **row 3** joins the `path` field (lowercase on disk);
+  - **row 4** adds `analyzers/dotnet/`, which brings in `Dapper.AOT`'s two generators;
+  - **row 5** says task 2.7 used a planted mixed page, because no corpus block is mixed;
+  - **row 6** charges `CS9137` to the block, not the scaffold;
+  - **row 7** says `Logging.md` #5 was said FAILED and measured BUILT;
+  - **row 8** is the `review.md` fix above.
+- **A build warning, not a gate.** `dotnet build tools/blockcheck/refs-v4/refs-v4.csproj` prints one
+  warning, `System.IO.Hashing 11.0.0 doesn't support net9.0`, and 0 errors. `git diff --stat f3cd3c7 HEAD
+  -- tools/blockcheck/refs-v4 tools/blockcheck/refs` is empty, so this phase did not change the pin that
+  produces it.
+
+No page changed. `git diff --stat f3cd3c7 HEAD -- contents SUMMARY.md` is empty, so the PR asks for
+merge sign-off only.
+
 ## Phase 3 as executed
 
 *(filled during phase 3)*
@@ -706,7 +770,7 @@ edited here.
 | 5 | Task 2.7's input: *"one block it [`second.py`] names as mixed"*, i.e. a corpus block whose second compile differs from its first. AC10 compares the two on such a block | At this commit **no** corpus block is given a `using`. `--classify` *settled after 0 round(s)*, `0 built-by-using`. `--explain` on all 75 FAILED ids → `nothing supplied` × **75**, and its second section equals its first (249 = 249 rows, sorted equal). A mixed block exists only planted: a scratch `Stopwatch` + `CS0029` page, where `--explain` and `second.py` agree (`CS0029 9:21`). **Ruled:** task 2.7 compares `--explain` with `second.py` on a planted mixed scratch page **and** on a real corpus FAILED block where both sections are equal, with `Logging_5` (builds) as the control | task 2.4 |
 | 6 | `design.md` § *Experiment A*, with Binder: *"**three** `scaffold unit does not compile` (`CS9137`, in `CommandProcessorConfigurationReferenceContext.cs`, `PipelineValidationContext.cs`, `SwitchingSchedulersContext.cs`)"*; task 2.5's Output: *"the three scaffold units … report `CS9137`"* | With Binder appended by hand to a staged `analyzers.txt`: `scaffold error:` lines **0**, and **three blocks** move `BUILT` → `FAILED 1 CS9137` — `CommandProcessorConfigurationReference_10`, `PipelineValidation_7`, `SwitchingSchedulers_7`, one on each of those units' pages (`866` → `863` built). The intercepted calls (`Configure<…>(…GetSection(…))`, `GetValue<bool>(…)`) are in the blocks; the units contain none. The error sits in a generated tree, which task 2.3's `OwnedByBlock` counts against the block; the probe patch counted every non-block tree against the scaffold. Without Binder: 0 `CS9137` either way. **Ruled: block attribution accepted** — task 2.5's Output reads *the three blocks on those units' pages*; a reader's build reports the error against their code | task 2.5 |
 | 7 | `spec/018-compile_residual/tasks.md` § *Blocks that stay FAILED* (line 4491): `Logging.md` #5 stays FAILED on `CS8795` `BuildingSendPipelineForCommand`, because `blockcheck` runs no source generator (design D7) | **Said FAILED; measured BUILT.** With the pin's generators running (`16ff3cb`), `probe/after.txt` row `BUILT contents/Logging.md 5 Logging_5 0`; `diff` against `probe/before.txt` → that row only; baselined at `16ff3cb`. 018's closed `tasks.md` is not edited and keeps the row as history (design § *Questions for the design review* 1, recommended, and task 2.6's Output) | instrument (#212, task 2.6) |
-| 8 | `.claude/commands/spec/review.md:43`, the `/spec:review` gate injection: builds `refs/refs.csproj` and `blockcheck.csproj`, then runs `blockcheck.py --report`. Its `allowed-tools` (`:2`) grants the same two builds | `tools/README.md` row 9's recipe needs **three** builds since spec 018 phase 2 added the v4 pin. With `tools/blockcheck/refs-v4/bin` moved aside, `python3 tools/blockcheck.py --report /dev/null` → exit **2**, *nothing was checked*. `review.md` was last changed at `e2d5915` (spec 016). It works today only where `refs-v4` was built by something else. **Unruled** | re-derivation (task 2.8's `.claude/` read) |
+| 8 | `.claude/commands/spec/review.md:43`, the `/spec:review` gate injection: builds `refs/refs.csproj` and `blockcheck.csproj`, then runs `blockcheck.py --report`. Its `allowed-tools` (`:2`) grants the same two builds | `tools/README.md` row 9's recipe needs **three** builds since spec 018 phase 2 added the v4 pin. With `tools/blockcheck/refs-v4/bin` moved aside, `python3 tools/blockcheck.py --report /dev/null` → exit **2**, *nothing was checked*. `review.md` was last changed at `e2d5915` (spec 016). It works today only where `refs-v4` was built by something else. **Ruled: fixed in task 2.9** — `review.md:43` builds `refs-v4/refs-v4.csproj` before `blockcheck.csproj`, and `:2` grants it. With `refs-v4/bin` moved aside, the new line exits 0 (`893 BUILT`, 0 findings) and the old line exits 2 | re-derivation (task 2.8's `.claude/` read) |
 
 ## Friction ledger
 
