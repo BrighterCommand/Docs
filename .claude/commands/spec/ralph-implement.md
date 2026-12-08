@@ -55,6 +55,9 @@ This runs once, before any task.
 
    Ask the user, once, whether to proceed with the plan or change a model. That is the last
    question the loop asks unless it pauses.
+4. **If the batch opens a phase**, the orchestrator takes the two readings `implement.md` step 3
+   cites from `/spec:tasks` items 7 and 8 — `git diff --name-only <last close> <phase base> -- contents`
+   first — before Step 1, and passes what they find to the phase's first sub-agent.
 
 ## Step 1: Before each task
 

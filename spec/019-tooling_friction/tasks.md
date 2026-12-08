@@ -230,7 +230,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     and every block a non-programme PR changed (ledger 86); a recurrence check is a shape check over blocks
     through `pagelint.Page`, committed, and red-proven three ways (ledger 94)
 
-- [ ] **Task 3.4:** Add the same two to `implement.md` and `ralph-implement.md`
+- [x] **Task 3.4:** Add the same two to `implement.md` and `ralph-implement.md`
   - Input: `.claude/commands/spec/implement.md` (`:15`), `.claude/commands/spec/ralph-implement.md`
   - Output: each file carries both readings at the step that opens a phase; `grep -c 'git diff --name-only'
     .claude/commands/spec/{tasks,implement,ralph-implement}.md` is ≥ 1 in each
@@ -865,6 +865,46 @@ names `git diff --name-only` as an obligation the *written spec* carries into it
 `/spec:implement` and `/spec:ralph-implement` (both grant `Bash(git diff:*)`); `/spec:tasks` itself does
 not run it. Whether that prose *reaches* the tool in `tasks.md` is task 3.5's ruling; `allowed-tools`
 is unedited here.
+
+### Task 3.4 — the two readings in `/spec:implement` and `/spec:ralph-implement`
+
+**Where.** `implement.md` has no step headed *phase*; a phase opens at its first task, so the readings
+join **step 3** of *Your Task* (`:15`, *Read the spec's standing obligations*), conditioned on the task
+being its phase's first. `ralph-implement.md` opens a batch in **Step 0** (*This runs once, before any
+task*), so it gains item **4** there, a pointer to `implement.md` step 3 plus the command string —
+consistent with its *cites that one and does not restate it* (`:18`–`:22`). Both cite `/spec:tasks`
+items 7 and 8 (and 018 friction rows 86, 94) rather than copying their wording.
+
+**Added to `implement.md` step 3**, after *deliberately not restated per task*:
+
+```markdown
+. **If the task is the first of its phase**, open the phase
+   with the two readings `/spec:tasks` § *The standing obligations* items 7 and 8 carry: run
+   `git diff --name-only <last close> <phase base> -- contents` and read every block a
+   non-programme PR changed as the phase's own (018 friction ledger row 86); and write any
+   recurrence check the phase needs as a shape check over blocks, red-proven three ways (row 94)
+```
+
+**Added to `ralph-implement.md` Step 0**, as item 4 after the model-plan question:
+
+```markdown
+4. **If the batch opens a phase**, the orchestrator takes the two readings `implement.md` step 3
+   cites from `/spec:tasks` items 7 and 8 — `git diff --name-only <last close> <phase base> -- contents`
+   first — before Step 1, and passes what they find to the phase's first sub-agent.
+```
+
+**Count** (the string counted is `git diff --name-only`):
+
+```text
+$ grep -c 'git diff --name-only' .claude/commands/spec/{tasks,implement,ralph-implement}.md
+.claude/commands/spec/tasks.md:1
+.claude/commands/spec/ralph-implement.md:1
+.claude/commands/spec/implement.md:1
+```
+
+**Permission, for task 3.5.** Both files' `allowed-tools` grant `Bash(git diff:*)`
+(`grep -n 'allowed-tools' .claude/commands/spec/{implement,ralph-implement}.md`), which covers
+`git diff --name-only`. Nothing added names another tool; `allowed-tools` is unedited.
 
 ## Acceptance walk
 
