@@ -224,7 +224,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     opening sentence and every `##` heading are untouched (`git diff --stat` shows one line changed)
   - Notes: re-measure the line with `grep -n 'Mixing sync and async' contents/ReactorAndProactor.md`
 
-- [ ] **Task 3.3:** Add the two readings to `.claude/commands/spec/tasks.md`
+- [x] **Task 3.3:** Add the two readings to `.claude/commands/spec/tasks.md`
   - Input: `.claude/commands/spec/tasks.md` (standing obligations at `:40`); `design.md` § *Phase 3*
   - Output: two bullets: a phase opens by reading `git diff --name-only <last close> <phase base> -- contents`
     and every block a non-programme PR changed (ledger 86); a recurrence check is a shape check over blocks
@@ -831,6 +831,40 @@ are unchanged.
 `python3 tools/pagelint.py` → `0 errors, 89 warnings … across 162 pages`, exit 0; `python3 tools/linkcheck.py`
 → `No broken internal links (170 files checked)`, exit 0; `python3 tools/urlmap.py --verify` → `predicted 161,
 published 161, 161 agree`, exit 0.
+
+### Task 3.3 — the two readings in `/spec:tasks`
+
+**Sources.** Both rows are 018's *friction* ledger, not its defect ledger (whose rows 86 and 94 are a
+`JsonSerialisationOptions` listing and `services.AddResiliencePipeline`, lines 4600 and 4608):
+`spec/018-compile_residual/tasks.md:4626` (**86**, *A bugfix PR between phases falls outside every
+reading*) and `:4634` (**94**, *A recurrence grep written for the words finds the instance …*), each
+read in its *What the next spec should do* column. `grep -n '^| \*\*86\*\*\|^| \*\*94\*\*'
+spec/018-compile_residual/tasks.md` → those two lines. Both match `design.md` § *Phase 3*'s paraphrase;
+the helpers they name exist (`spec/018-compile_residual/probe/readings.py`, `probe/mapper_members.py`).
+
+**Where.** `.claude/commands/spec/tasks.md` § *The standing obligations*, as items **7** and **8** of the
+numbered list, after *Predict gate movement* (6); *Whatever this spec's own subject adds* moves 7 → **9**.
+Nothing in `.claude/` cites that list by number (`grep -rn 'obligation [0-9]' .claude/commands/` → two
+hits in `ralph-implement.md`, 6 and 7, each a spec's own obligation list, not this one).
+
+**Added:**
+
+```markdown
+7. **A phase opens by reading what merged since the last close.** Measure
+   `git diff --name-only <last close> <phase base> -- contents` and read every block a
+   non-programme PR changed as the phase's own. Why, and the helper that does it:
+   `spec/018-compile_residual/tasks.md` § *Friction ledger*, row 86
+8. **A recurrence check is a shape check over blocks, not a grep for the words** — fences read
+   through `pagelint.Page`, committed, and red-proven three ways before its row is written: it
+   reads the defect at *Before*, 0 at *After*, and a planted recurrence in the repaired shape. Why:
+   the same ledger, row 94
+```
+
+**Permission, for task 3.5.** `tasks.md`'s `allowed-tools` grants no `git diff` and no `python3`. Item 7
+names `git diff --name-only` as an obligation the *written spec* carries into its phases, which run under
+`/spec:implement` and `/spec:ralph-implement` (both grant `Bash(git diff:*)`); `/spec:tasks` itself does
+not run it. Whether that prose *reaches* the tool in `tasks.md` is task 3.5's ruling; `allowed-tools`
+is unedited here.
 
 ## Acceptance walk
 
