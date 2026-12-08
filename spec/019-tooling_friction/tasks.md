@@ -211,38 +211,38 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
 
 ## Phase 3 — the readings and one sentence *(6 tasks, one PR, changes one page)*
 
-- [ ] **Task 3.1:** Re-run the mixed-pipeline probe against 10.8.2
+- [x] **Task 3.1:** Re-run the mixed-pipeline probe against 10.8.2
   - Input: `design.md` § *Experiment D*; `probe/pipeline-mix`
   - Output: § *Phase 3 as executed* holds the probe's output for all eight cases: the four mixes throw
     `ConfigurationException`, the four controls do not, and the host starts with all eight registered
   - Notes: standing obligation 11; this re-runs after phase 2 so the recorded run is the one the sentence cites
 
-- [ ] **Task 3.2:** Reword the `**Critical:**` sentence in `contents/ReactorAndProactor.md`
+- [x] **Task 3.2:** Reword the `**Critical:**` sentence in `contents/ReactorAndProactor.md`
   - Input: `contents/ReactorAndProactor.md:73`; task 3.1's output
   - Output: the sentence replacing *"will cause runtime errors"* says mixing throws `ConfigurationException`
     when Brighter builds the pipeline, at the first dispatch of that request, not at startup; the banner,
     opening sentence and every `##` heading are untouched (`git diff --stat` shows one line changed)
   - Notes: re-measure the line with `grep -n 'Mixing sync and async' contents/ReactorAndProactor.md`
 
-- [ ] **Task 3.3:** Add the two readings to `.claude/commands/spec/tasks.md`
+- [x] **Task 3.3:** Add the two readings to `.claude/commands/spec/tasks.md`
   - Input: `.claude/commands/spec/tasks.md` (standing obligations at `:40`); `design.md` § *Phase 3*
   - Output: two bullets: a phase opens by reading `git diff --name-only <last close> <phase base> -- contents`
     and every block a non-programme PR changed (ledger 86); a recurrence check is a shape check over blocks
     through `pagelint.Page`, committed, and red-proven three ways (ledger 94)
 
-- [ ] **Task 3.4:** Add the same two to `implement.md` and `ralph-implement.md`
+- [x] **Task 3.4:** Add the same two to `implement.md` and `ralph-implement.md`
   - Input: `.claude/commands/spec/implement.md` (`:15`), `.claude/commands/spec/ralph-implement.md`
   - Output: each file carries both readings at the step that opens a phase; `grep -c 'git diff --name-only'
     .claude/commands/spec/{tasks,implement,ralph-implement}.md` is ≥ 1 in each
   - Notes: depends on 3.3; cites, does not restate, the wording
 
-- [ ] **Task 3.5:** Check prose and permission in both directions on the three command files
+- [x] **Task 3.5:** Check prose and permission in both directions on the three command files
   - Input: standing obligation 4; the three files' frontmatter `allowed-tools`
   - Output: § *Phase 3 as executed* lists, per file, each tool its prose names against its grant, and each grant
     against the prose that reaches it, with the command used; none missing, none unreached
   - Notes: the check is a script or a grep, committed or quoted, not an impression
 
-- [ ] **Task 3.6:** Reconcile, then open the phase's pull request
+- [x] **Task 3.6:** Reconcile, then open the phase's pull request
   - Input: § *Predicted gate movement*; `tools/README.md` § *One phase is one pull request*
   - Output: § *Phase 3 as executed* has the nine gates against prediction row 3; PR open; **the sign-off asked
     for names the changed page and the head-ref deletion** in the same breath, since a published page changed
@@ -753,7 +753,349 @@ merge sign-off only.
 
 ## Phase 3 as executed
 
-*(filled during phase 3)*
+Branch `spec/019-phase-3-readings`, from `95b5063`. Brighter `10.8.2` from NuGet.
+
+### Task 3.1 — the mixed-pipeline probe, re-run against 10.8.2
+
+**What ran.** `probe/pipeline-mix`, copied to a scratch directory with a `global.json` pinning SDK
+`9.0.100` (`dotnet --version` → `9.0.100`), then `dotnet run`, exit **0**. Nothing references
+`../Brighter`.
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| `Paramore.Brighter` resolved | `obj/project.assets.json`, `libraries` → `Paramore.Brighter/10.8.2`, `type: package`, path `paramore.brighter/10.8.2`; `Paramore.Brighter.Extensions.DependencyInjection/10.8.2` likewise; `project` libraries → none | `shasum -a 256` of `bin/Debug/net9.0/Paramore.Brighter.dll` equals `~/.nuget/packages/paramore.brighter/10.8.2/lib/net9.0/Paramore.Brighter.dll` (`3c3c02e0…af45a`); that package's `.nupkg.metadata` `source` is `https://api.nuget.org/v3/index.json` | yes |
+
+**The probe changed in three ways before the recorded run**, all in `Program.cs` and none in a case
+(see defect ledger row 9): the host is started with `app.StartAsync()` and stopped after case 8, a
+`HOST STARTED` line prints the probe's registered handlers, and each control prints its handler count.
+
+**The output**, `grep -E '^(HOST|[1-8] )'`:
+
+```text
+HOST STARTED: 8 probe handlers registered: AsyncAsyncAttrH, AsyncOnly2H, AsyncOnlyH, AsyncSyncAttrH, SyncAsyncAttrH, SyncOnly2H, SyncOnlyH, SyncSyncAttrH
+1 control   Send, sync handler: ok, handled=1
+2 control   SendAsync, async handler: ok, handled=1
+3 mix       Send, only an async handler: ConfigurationException: Error when building pipeline, see inner Exception for details <- InvalidCastException: Unable to cast object of type 'AsyncOnly2H' to type 'Paramore.Brighter.IHandleRequests'.
+4 mix       SendAsync, only a sync handler: ConfigurationException: Error when building pipeline, see inner Exception for details <- InvalidCastException: Unable to cast object of type 'SyncOnly2H' to type 'Paramore.Brighter.IHandleRequestsAsync'.
+5 mix       SendAsync, async handler + sync attribute: ConfigurationException: All handlers in an async pipeline must derive from IHandleRequestsAsync. You cannot have a mixed pipeline by i
+6 mix       Send, sync handler + async attribute: ConfigurationException: All handlers in a pipeline must derive from IHandleRequests. You cannot have a mixed pipeline by including han
+7 control   SendAsync, async handler + async attribute: ok, handled=1
+8 control   Send, sync handler + sync attribute: ok, handled=1
+HOST STOPPED
+```
+
+The four mixes (3–6) throw `ConfigurationException` and the four controls (1, 2, 7, 8) do not, each
+control's handler running once. This is `design.md` § *Experiment D*, case for case, with the same
+exception and inner exception in each.
+
+**When it throws: at the dispatch, not at startup.** Three observations, from the full log:
+
+- `HOST STARTED` prints after `StartAsync` returns, with all eight handlers registered, and before
+  any case. Startup threw nothing, with the four mixed handlers registered
+- each mix's exception is printed immediately after Brighter's own log line for that request,
+  `Building send pipeline for command: AsyncOnly2 …` (case 3) and `Building send async pipeline for
+  command: …` (cases 4–6). The throw is inside the pipeline build that `Send`/`SendAsync` triggers
+- cases 7 and 8 succeed after the four mixes have thrown, and the host stops cleanly. A mix fails only
+  its own request's dispatch
+
+Nothing differs from Experiment D's behaviour. Task 3.2's sentence may cite this run.
+
+**Gates, unchanged.** `python3 tools/pagelint.py` → `0 errors, 89 warnings … across 162 pages`, exit 0;
+`python3 tools/linkcheck.py` → `No broken internal links (170 files checked)`; `python3 tools/pagelint.py
+--plant` → `9 of 9 plants behave`. `git status --short` → `probe/pipeline-mix/Program.cs` and this file.
+
+### Task 3.2 — the `**Critical:**` sentence
+
+**Measured.** `grep -n 'Mixing sync and async' contents/ReactorAndProactor.md` → line **73** (the
+sentence) and line 236 (*"Mixing sync and async implementations causes runtime errors:"*, the
+§ *What Happens If You Mix Them?* lead-in, outside this task).
+
+**Old:** *"Mixing sync and async handlers or middleware will cause runtime errors; a mapper of the wrong
+kind is skipped without an error, as [Proactor Message Mappers](#proactor-message-mappers) shows."*
+
+**New:** *"Mixing sync and async handlers or middleware throws a `ConfigurationException` when Brighter
+builds the pipeline, at the first dispatch of that request rather than when your application starts; a
+mapper of the wrong kind is skipped without an error, as [Proactor Message Mappers](#proactor-message-mappers)
+shows."*
+
+Every claim in the new clause is in task 3.1's run: the exception type (cases 3–6), *when Brighter builds
+the pipeline* (each throw follows Brighter's `Building send [async] pipeline` log line), *first dispatch …
+not at startup* (`HOST STARTED` with all eight registered, before any case). It names no exception message
+and links no `ValidatePipelines()` claim, since 3.1 did not run validation. The mapper clause and its anchor
+are unchanged.
+
+**Diff.** `git diff --stat` → `contents/ReactorAndProactor.md | 2 +-`, `1 file changed, 1 insertion(+),
+1 deletion(-)`; banner, opening sentence and `##` headings untouched.
+
+**Gates.** `python3 tools/pagelint.py contents/ReactorAndProactor.md` → `0 errors, 1 warnings`, exit 0;
+`python3 tools/pagelint.py` → `0 errors, 89 warnings … across 162 pages`, exit 0; `python3 tools/linkcheck.py`
+→ `No broken internal links (170 files checked)`, exit 0; `python3 tools/urlmap.py --verify` → `predicted 161,
+published 161, 161 agree`, exit 0.
+
+### Task 3.3 — the two readings in `/spec:tasks`
+
+**Sources.** Both rows are 018's *friction* ledger, not its defect ledger (whose rows 86 and 94 are a
+`JsonSerialisationOptions` listing and `services.AddResiliencePipeline`, lines 4600 and 4608):
+`spec/018-compile_residual/tasks.md:4626` (**86**, *A bugfix PR between phases falls outside every
+reading*) and `:4634` (**94**, *A recurrence grep written for the words finds the instance …*), each
+read in its *What the next spec should do* column. `grep -n '^| \*\*86\*\*\|^| \*\*94\*\*'
+spec/018-compile_residual/tasks.md` → those two lines. Both match `design.md` § *Phase 3*'s paraphrase;
+the helpers they name exist (`spec/018-compile_residual/probe/readings.py`, `probe/mapper_members.py`).
+
+**Where.** `.claude/commands/spec/tasks.md` § *The standing obligations*, as items **7** and **8** of the
+numbered list, after *Predict gate movement* (6); *Whatever this spec's own subject adds* moves 7 → **9**.
+Nothing in `.claude/` cites that list by number (`grep -rn 'obligation [0-9]' .claude/commands/` → two
+hits in `ralph-implement.md`, 6 and 7, each a spec's own obligation list, not this one).
+
+**Added:**
+
+```markdown
+7. **A phase opens by reading what merged since the last close.** Measure
+   `git diff --name-only <last close> <phase base> -- contents` and read every block a
+   non-programme PR changed as the phase's own. Why, and the helper that does it:
+   `spec/018-compile_residual/tasks.md` § *Friction ledger*, row 86
+8. **A recurrence check is a shape check over blocks, not a grep for the words** — fences read
+   through `pagelint.Page`, committed, and red-proven three ways before its row is written: it
+   reads the defect at *Before*, 0 at *After*, and a planted recurrence in the repaired shape. Why:
+   the same ledger, row 94
+```
+
+**Permission, for task 3.5.** `tasks.md`'s `allowed-tools` grants no `git diff` and no `python3`. Item 7
+names `git diff --name-only` as an obligation the *written spec* carries into its phases, which run under
+`/spec:implement` and `/spec:ralph-implement` (both grant `Bash(git diff:*)`); `/spec:tasks` itself does
+not run it. Whether that prose *reaches* the tool in `tasks.md` is task 3.5's ruling; `allowed-tools`
+is unedited here.
+
+### Task 3.4 — the two readings in `/spec:implement` and `/spec:ralph-implement`
+
+**Where.** `implement.md` has no step headed *phase*; a phase opens at its first task, so the readings
+join **step 3** of *Your Task* (`:15`, *Read the spec's standing obligations*), conditioned on the task
+being its phase's first. `ralph-implement.md` opens a batch in **Step 0** (*This runs once, before any
+task*), so it gains item **4** there, a pointer to `implement.md` step 3 plus the command string —
+consistent with its *cites that one and does not restate it* (`:18`–`:22`). Both cite `/spec:tasks`
+items 7 and 8 (and 018 friction rows 86, 94) rather than copying their wording.
+
+**Added to `implement.md` step 3**, after *deliberately not restated per task*:
+
+```markdown
+. **If the task is the first of its phase**, open the phase
+   with the two readings `/spec:tasks` § *The standing obligations* items 7 and 8 carry: run
+   `git diff --name-only <last close> <phase base> -- contents` and read every block a
+   non-programme PR changed as the phase's own (018 friction ledger row 86); and write any
+   recurrence check the phase needs as a shape check over blocks, red-proven three ways (row 94)
+```
+
+**Added to `ralph-implement.md` Step 0**, as item 4 after the model-plan question:
+
+```markdown
+4. **If the batch opens a phase**, the orchestrator takes the two readings `implement.md` step 3
+   cites from `/spec:tasks` items 7 and 8 — `git diff --name-only <last close> <phase base> -- contents`
+   first — before Step 1, and passes what they find to the phase's first sub-agent.
+```
+
+**Count** (the string counted is `git diff --name-only`):
+
+```text
+$ grep -c 'git diff --name-only' .claude/commands/spec/{tasks,implement,ralph-implement}.md
+.claude/commands/spec/tasks.md:1
+.claude/commands/spec/ralph-implement.md:1
+.claude/commands/spec/implement.md:1
+```
+
+**Permission, for task 3.5.** Both files' `allowed-tools` grant `Bash(git diff:*)`
+(`grep -n 'allowed-tools' .claude/commands/spec/{implement,ralph-implement}.md`), which covers
+`git diff --name-only`. Nothing added names another tool; `allowed-tools` is unedited.
+
+### Task 3.5 — prose and permission, both directions, on the three command files
+
+**The instrument.** `spec/019-tooling_friction/probe/permcheck.py`, committed. Its docstring says how
+it reads a file. In short: it parses the frontmatter `allowed-tools` and lists every shell command
+the prose names. That means each inline span, `` !` ``-injection and fenced line, split on `|`, `||`,
+`&&`, `;`, `(`, and a bare repo-tool span such as `pagelint` counts as the command that runs it. It
+also lists every capitalised Claude Code tool name. Each named command is matched against the grants
+(`Bash(P:*)` = `P` or `P …`, `*` one word), and then each grant against the prose. Some reaches
+cannot be read off the text, such as a file-exists check that names no binary. Those are `RULINGS`,
+and each is pinned to a regex the prose must still match, so a ruling whose evidence is edited away
+stops applying. `--raw` prints the mechanical findings without the rulings. Spec 014 phase 6 ran the
+same check from a scratch file, so it was never committed. Nothing in `tools/` does it
+(`grep -n -i 'grant\|allowed' tools/README.md` → 0).
+
+**Mechanical findings at `e7c4257`** (`python3 spec/019-tooling_friction/probe/permcheck.py --raw
+.claude/commands/spec/{tasks,implement,ralph-implement}.md`):
+
+```text
+tasks.md            MISSING   :63  'git diff --name-only <last close> <phase base> -- contents'
+                    UNREACHED Bash(test:spec/*), Bash(wc:*), Edit
+implement.md        UNREACHED Bash(test:spec/*), Glob, Grep
+ralph-implement.md  MISSING   :9   'echo "No active spec"'
+                    MISSING   :80  'git push'
+                    UNREACHED Bash(test:*), Bash(dotnet build:*), Glob, Grep
+TOTAL: 3 missing, 10 unreached across 3 files
+```
+
+**Rulings on the three MISSING:**
+
+- **`tasks.md:63`, `git diff --name-only`**: defect ledger row 10. `/spec:tasks` never runs this
+  command. Item 7 only describes what a written spec's phases run, and they run under
+  `/spec:implement` and `/spec:ralph-implement`, which both grant `Bash(git diff:*)`. Granting it
+  to `/spec:tasks` would give that command a permission it never uses. **Fixed in the prose**:
+  item 7 now describes the measurement in words and says that `/spec:implement` step 3 carries the
+  command and runs it. Afterwards, `grep -c 'git diff --name-only'` reads `tasks.md:0`,
+  `implement.md:1`, `ralph-implement.md:1`. The `tasks.md:1` in task 3.4's count was true at
+  `e7c4257`.
+- **`ralph-implement.md:9`, `echo`**: defect ledger row 11. The Context injection is
+  `` !`cat spec/.current-spec 2>/dev/null || echo "No active spec"` ``, the same line as `tasks.md:8`
+  and `implement.md:9`, and both of those grant `Bash(echo:*)`. `ralph-implement.md` runs this line
+  itself, so the fix is the grant. `.claude/settings.json` does not allow `echo` either
+  (`grep -c echo .claude/settings.json` → 0). **Fixed in `allowed-tools`**: `Bash(echo:*)` added after
+  `Bash(cat:*)`. It permits only the command the line already runs.
+- **`ralph-implement.md:80`, `git push`**: the prose names it only to forbid it to the sub-agent
+  (*"**Never** `git commit`, `git push`"*). No grant is wanted, so this is a ruling and not an edit.
+
+**Before → after:**
+
+| File | Before | After |
+|---|---|---|
+| `tasks.md` item 7 | *Measure `git diff --name-only <last close> <phase base> -- contents` and read every block …* | *List the paths under `contents` that changed between the last close and the phase base — `/spec:implement` step 3 carries the command and runs it — and read every block …* |
+| `ralph-implement.md:2` | `allowed-tools: Bash(cat:*), Bash(test:*), …` | `allowed-tools: Bash(cat:*), Bash(echo:*), Bash(test:*), …` |
+
+**Named → grant, after the fixes** (one row per distinct name; lines are the file's own):
+
+| File | Named in prose | Line(s) | Granted by |
+|---|---|---|---|
+| `tasks.md` | `cat spec/.current-spec` | 8 | `Bash(cat:*)` |
+| | `echo "No active spec"` | 8 | `Bash(echo:*)` |
+| | `Write` | 14, 117 | `Write` |
+| | `grep -c '^- \[.\] \*\*Task'` | 115 | `Bash(grep:*)` |
+| `implement.md` | `cat …`, `echo …` | 9 | `Bash(cat:*)`, `Bash(echo:*)` |
+| | `Read` | 14, 15, 101 | `Read` |
+| | `git diff --name-only …`, `git diff --cached --stat` | 18, 83 | `Bash(git diff:*)` |
+| | `git add`, `git add -A` | 78, 82 | `Bash(git add:*)` |
+| | `grep -c …` ×2, `grep -rn …` ×2 | 24, 95, 96 | `Bash(grep:*)` |
+| | `python3 tools/{pagelint,linkcheck,symbolcheck}.py` (spans and the fence) | 57, 60, 73, 84–86 | `Bash(python3 tools/*.py:*)` |
+| | `dotnet run --project tools/optioncheck -- <paths>` | 87 | `Bash(dotnet run --project tools/optioncheck:*)` |
+| `ralph-implement.md` | `cat …`, `echo …` | 9 | `Bash(cat:*)`, `Bash(echo:*)` (added) |
+| | `AskUserQuestion` | 39 | `AskUserQuestion` |
+| | `git diff --name-only …` | 59 | `Bash(git diff:*)` |
+| | `git status --porcelain` | 66, 114 | `Bash(git status:*)` |
+| | `Agent` | 70 | `Agent` |
+| | `git commit` | 80 | `Bash(git commit:*)` |
+| | `git push` | 80 | none, by ruling: forbidden by the prose |
+| | `git add` | 118 | `Bash(git add:*)` |
+| | `pagelint`, `linkcheck`, `symbolcheck`, `blockcheck`, `versioncheck` | 118, 119, 146, 147 | `Bash(python3 tools/*.py:*)` |
+| | `optioncheck` | 119, 147 | `Bash(dotnet run --project tools/optioncheck:*)` |
+| | `grep -c …` ×2 | 157 | `Bash(grep:*)` |
+
+**Grant → prose, after the fixes.** *Command*, *named* and *verb* (lowercase `read`/`write`/`edit`,
+for those three tools only) are mechanical. *Ruled* is a judgement, and its evidence is the line cited:
+
+| File | Grant | Reached by |
+|---|---|---|
+| `tasks.md` | `Bash(cat:*)`, `Bash(echo:*)` | command, :8 |
+| | `Bash(test:spec/*)` | ruled, :12 — *a `.design-approved` file in the spec directory*, a file-exists check that names no binary (014 phase 6's precedent) |
+| | `Bash(grep:*)` | command, :115 |
+| | `Bash(wc:*)` | ruled, :45 — obligation 1's *two methods that agree*. Following 014 phase 6, this weak reach is recorded rather than removed |
+| | `Write` | named, :14, :117 |
+| | `Edit` | ruled, :15 — a `tasks.md` revised after `/spec:review` is edited, not rewritten. Weak, and recorded rather than removed |
+| | `Read` | verb, :60, 64, 67, 69, 77 |
+| `implement.md` | `Bash(cat:*)`, `Bash(echo:*)` | command, :9 |
+| | `Bash(test:spec/*)` | ruled, :13 — *a `.tasks-approved` file in the spec directory* |
+| | `Bash(grep:*)` | command, :24, 95, 96 |
+| | `Bash(git diff:*)` | command, :18, 83 |
+| | `Bash(git add:*)` | command, :78, 82 |
+| | `Bash(python3 tools/*.py:*)` | command, :57, 60, 73, 84–86 |
+| | `Bash(dotnet run --project tools/optioncheck:*)` | command, :87 |
+| | `Write`, `Edit` | verb, :19, 21 |
+| | `Read` | named, :14, 15, 101 |
+| | `Glob` | ruled, :13 — the same file-exists check, in a directory named only by pattern. This is the weakest reach in the file, recorded rather than removed |
+| | `Grep` | ruled, :14 — step 2 finds the next `- [ ]` line, and the prose's own searches are `grep` |
+| `ralph-implement.md` | `Bash(cat:*)`, `Bash(echo:*)` | command, :9 |
+| | `Bash(test:*)` | ruled, :64 — *If `RALPH_STOP` exists*, and Step 0.1's `.tasks-approved` |
+| | `Bash(grep:*)` | command, :157 |
+| | `Bash(git status:*)` | command, :66, 114 |
+| | `Bash(git diff:*)` | command, :59 |
+| | `Bash(git add:*)` | command, :118 |
+| | `Bash(git commit:*)` | command, :80 |
+| | `Bash(python3 tools/*.py:*)` | command, :118, 119, 146, 147 |
+| | `Bash(dotnet build:*)` | ruled, :146 — *rebuild the pins and `blockcheck`*, which `tools/README.md` row 9 does with `dotnet build` |
+| | `Bash(dotnet run --project tools/optioncheck:*)` | command, :119, 147 |
+| | `Read` / `Write` / `Edit` | verb, :74, 120 / :80 / :50 |
+| | `Glob` | ruled, :31 — *Verify `spec/{current-spec}/.tasks-approved` exists*, a path given as a pattern. This is the weakest reach in the file, recorded rather than removed |
+| | `Grep` | ruled, :65 — Step 1.2 selects the next unchecked task, and Step 5 counts them with `grep -c` |
+| | `Agent`, `AskUserQuestion` | named, :70, :39 |
+
+The final run: `python3 spec/019-tooling_friction/probe/permcheck.py
+.claude/commands/spec/{tasks,implement,ralph-implement}.md` → `TOTAL: 0 missing, 0 unreached across 3
+files`, exit **0**. With `--raw` it reports `1 missing, 10 unreached`: the `git push` ruling and the ten
+ruled grants, and nothing else.
+
+**Red-proof** (obligation 3). Copies were made in the scratchpad, each in its own directory so the
+basename-keyed rulings still apply:
+
+| Case | Plant | Output | Exit |
+|---|---|---|---|
+| A, grant removed | `implement.md` without `Bash(git diff:*)` | `MISSING :18 'git diff --name-only …'`, `MISSING :83 'git diff --cached --stat …'`, `2 missing, 0 unreached` | 1 |
+| B, grant added | `implement.md` with `Bash(gh:*)` | `UNREACHED Bash(gh:*)`, `0 missing, 1 unreached` | 1 |
+| C, ruling evidence removed | `ralph-implement.md` with *If `RALPH_STOP` exists at the repository root* reworded | `UNREACHED Bash(test:*)`, `0 missing, 1 unreached` | 1 |
+| D, the before | the three files at `e7c4257` (`git show HEAD:…`) | `MISSING :63 'git diff --name-only …'` (`tasks.md`), `MISSING :9 'echo "No active spec"'` (`ralph-implement.md`), `2 missing, 0 unreached` | 1 |
+| Control, the after | the three real files | `0 missing, 0 unreached` | 0 |
+
+A, B and D are the known-present half, and the control is the known-absent one.
+
+**What it does not check.** `.claude/settings.json` is not one of the three files, and it was not
+edited. Its allow-list uses the space-wildcard form (`Bash(python3 tools/linkcheck.py *)`) and holds
+no `echo`, no `git diff` and no `refs-v4` build (task 2.9 noted the last). Inside a command, the
+frontmatter grants cover these. Outside one, they prompt for permission. Claude Code's matcher for
+`Bash(test:spec/*)`, a pattern that does not end in `:*`, was not probed. The checker reads it the
+way 014's did, as `test` with an argument matching `spec/*`.
+
+**Gates.** `python3 tools/pagelint.py` → `0 errors, 89 warnings … across 162 pages`, exit 0;
+`python3 tools/linkcheck.py` → `No broken internal links (170 files checked)`, exit 0.
+
+### Task 3.6 — reconciliation against prediction row 3
+
+**Rulings.** Defect ledger rows 9, 10 and 11 are ruled *accepted*, and task 3.5's ten ruled grants are
+kept as recorded (the note under the ledger).
+
+**The nine gates**, run as `tools/README.md` lists them, after the three builds in row 9's recipe
+(`refs`, `refs-v4`, `blockcheck`, each `-c Release`, 0 errors). Each exits **0**.
+
+| Gate | Predicted (row 3) | Measured | Reconciled |
+|---|---|---|---|
+| `linkcheck` | 170 | `No broken internal links (170 files checked).` | yes |
+| `pagelint` | 0 / 89 / 162 | `0 errors, 89 warnings (using-directive debt: 89 blocks across 29 pages) across 162 pages.`, `1 block(s) marked attr-mismatch-intended` | yes |
+| `pagelint --plant` | 9 of 9 | `9 of 9 plants behave.` | yes |
+| `blockcheck --report` | 997 / 893 / 75 / 29 | `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`; `0 findings, 29 skipped`; `baseline: 893 blocks required to build`; `scaffold rule: 97 units checked, 0 violations, 0 compile errors`; `pin rule: 4 pages on the v4 pin, 0 violations` | yes |
+| shape | none | `0 shape failures — 161 pages, 12 sections, deepest 4 of 4 segments, widest 12 of 20 top-level entries` | yes |
+| redirects | none | `0 redirect failures — 77 entries, 7858 bytes, all printable ASCII` | yes |
+| `versioncheck` | none | `0 stale pins of 18 examined across 5 page(s).` | yes |
+| `optioncheck` | none | `0 mismatches across 59 tables and 538 rows.` | yes |
+| `--verify` | none | `predicted 161, published 161, 161 agree` | yes |
+| `symbolcheck` | none | `No watchlisted symbols found (25 entries, 161 pages checked, 14 silenced).` | yes |
+
+The table has ten rows for nine gates because `urlmap` has two modes, as in tasks 1.8 and 2.9. No gate
+figure differs from the prediction. The scope lines the prediction does not cover are also unmoved from
+task 2.9: `27 analyzer assemblies, 7 source generators` and `29 … (v4 pin)`; `969 blocks, 866 built, 103
+failing, 93 scaffold unit(s)` and `28 blocks, 28 built, 0 failing, 4 scaffold unit(s) (v4 pin)`.
+
+**The changed page moved no block, measured two ways.** `git diff -U0 95b5063 HEAD -- contents` has one
+hunk, `@@ -73 +73 @@`, and `` head -72 contents/ReactorAndProactor.md | grep -c '^ \{0,3\}```' `` → **0**, so
+line 73 is prose, outside every fence. The page's fence count is 28 at `95b5063` and 28 at `HEAD`. Then
+the `--report` output file at this commit was diffed against phase 2's (written before `e53721c`) and
+they are **identical**. `ReactorAndProactor.md` holds 14 rows there, 13 BUILT and 1 SKIPPED.
+
+**Obligation 4, re-run.** `python3 spec/019-tooling_friction/probe/permcheck.py
+.claude/commands/spec/{tasks,implement,ralph-implement}.md` → `TOTAL: 0 missing, 0 unreached across 3
+files`, exit **0**, the same result as task 3.5's final run.
+
+**`tools/README.md`: no figure moves.** Every row 1–9 figure equals its measurement above, so obligation 7
+has no row to change and `tools/README.md` is not edited.
+
+**The page.** `git diff --stat 95b5063 HEAD -- contents SUMMARY.md` → `contents/ReactorAndProactor.md | 2
++-`, `1 file changed, 1 insertion(+), 1 deletion(-)`. A published page changed, so the PR asks for merge
+sign-off naming `contents/ReactorAndProactor.md` and the head-ref deletion in the same breath. No URL
+moved: `--verify` → `161 agree`. Phase 3 closes no issue (`design.md:262` names ledger 86, 92, 94 and no
+issue number).
 
 ## Acceptance walk
 
@@ -771,6 +1113,11 @@ merge sign-off only.
 | 6 | `design.md` § *Experiment A*, with Binder: *"**three** `scaffold unit does not compile` (`CS9137`, in `CommandProcessorConfigurationReferenceContext.cs`, `PipelineValidationContext.cs`, `SwitchingSchedulersContext.cs`)"*; task 2.5's Output: *"the three scaffold units … report `CS9137`"* | With Binder appended by hand to a staged `analyzers.txt`: `scaffold error:` lines **0**, and **three blocks** move `BUILT` → `FAILED 1 CS9137` — `CommandProcessorConfigurationReference_10`, `PipelineValidation_7`, `SwitchingSchedulers_7`, one on each of those units' pages (`866` → `863` built). The intercepted calls (`Configure<…>(…GetSection(…))`, `GetValue<bool>(…)`) are in the blocks; the units contain none. The error sits in a generated tree, which task 2.3's `OwnedByBlock` counts against the block; the probe patch counted every non-block tree against the scaffold. Without Binder: 0 `CS9137` either way. **Ruled: block attribution accepted** — task 2.5's Output reads *the three blocks on those units' pages*; a reader's build reports the error against their code | task 2.5 |
 | 7 | `spec/018-compile_residual/tasks.md` § *Blocks that stay FAILED* (line 4491): `Logging.md` #5 stays FAILED on `CS8795` `BuildingSendPipelineForCommand`, because `blockcheck` runs no source generator (design D7) | **Said FAILED; measured BUILT.** With the pin's generators running (`16ff3cb`), `probe/after.txt` row `BUILT contents/Logging.md 5 Logging_5 0`; `diff` against `probe/before.txt` → that row only; baselined at `16ff3cb`. 018's closed `tasks.md` is not edited and keeps the row as history (design § *Questions for the design review* 1, recommended, and task 2.6's Output) | instrument (#212, task 2.6) |
 | 8 | `.claude/commands/spec/review.md:43`, the `/spec:review` gate injection: builds `refs/refs.csproj` and `blockcheck.csproj`, then runs `blockcheck.py --report`. Its `allowed-tools` (`:2`) grants the same two builds | `tools/README.md` row 9's recipe needs **three** builds since spec 018 phase 2 added the v4 pin. With `tools/blockcheck/refs-v4/bin` moved aside, `python3 tools/blockcheck.py --report /dev/null` → exit **2**, *nothing was checked*. `review.md` was last changed at `e2d5915` (spec 016). It works today only where `refs-v4` was built by something else. **Ruled: fixed in task 2.9** — `review.md:43` builds `refs-v4/refs-v4.csproj` before `blockcheck.csproj`, and `:2` grants it. With `refs-v4/bin` moved aside, the new line exits 0 (`893 BUILT`, 0 findings) and the old line exits 2 | re-derivation (task 2.8's `.claude/` read) |
+| 9 | `design.md` § *Experiment D*: *"The host **started** with all eight types registered"*, and the controls `ok` | `probe/pipeline-mix/Program.cs` at `95b5063` called `host.Build()` only, never `StartAsync`, and printed no registrations; each control printed ``handled=System.Collections.Generic.List`1[System.String]``, the list's type name, so it could not show its handler ran. **Repaired in task 3.1**: the probe starts and stops the host, prints the eight registered handlers, and prints `handled=1` per control. The behaviour Experiment D records is unchanged on the repaired run, so `design.md` stands. **Ruled: accepted** — spot-checked at task 3.1, and the maintainer chose to continue | task 3.1 |
+| 10 | `.claude/commands/spec/tasks.md:63`, item 7 of *The standing obligations* (added in task 3.3): *"Measure `git diff --name-only <last close> <phase base> -- contents`"* | `tasks.md:2` `allowed-tools` grants no `git diff`, so the prose names a tool its own command cannot run. `/spec:tasks` only writes the obligation down; `/spec:implement` and `/spec:ralph-implement` run it, and both grant `Bash(git diff:*)`. **Fixed in task 3.5**: item 7 describes the measurement and points to `/spec:implement` step 3 for the command. No grant is added. **Ruled: accepted.** Task 3.4's count string, `grep -c 'git diff --name-only'`, now reads `tasks.md` **0**, `implement.md` **1**, `ralph-implement.md` **1**. That is the intended end state, not a failure of task 3.4 | instrument (`probe/permcheck.py`, task 3.5) |
+| 11 | `.claude/commands/spec/ralph-implement.md:9`, the Context injection `` !`cat spec/.current-spec 2>/dev/null \|\| echo "No active spec"` `` | `ralph-implement.md:2` grants `Bash(cat:*)` and no `echo`. `tasks.md` and `implement.md` carry the same line and grant both, and `.claude/settings.json` allows no `echo`. The line was last changed at `0dd9bbb`, when the file was created. **Fixed in task 3.5**: `Bash(echo:*)` added to `:2`. **Ruled: accepted** | instrument (`probe/permcheck.py`, task 3.5) |
+
+The ten grants that task 3.5 ruled *reached* (its § *Grant → prose* table, `ruled` rows) are kept as recorded. That is the maintainer's ruling at task 3.6, and none was removed.
 
 ## Friction ledger
 

@@ -1,5 +1,5 @@
 ---
-allowed-tools: Bash(cat:*), Bash(test:*), Bash(grep:*), Bash(git status:*), Bash(git diff:*), Bash(git add:*), Bash(git commit:*), Bash(python3 tools/*.py:*), Bash(dotnet build:*), Bash(dotnet run --project tools/optioncheck:*), Read, Write, Edit, Glob, Grep, Agent, AskUserQuestion
+allowed-tools: Bash(cat:*), Bash(echo:*), Bash(test:*), Bash(grep:*), Bash(git status:*), Bash(git diff:*), Bash(git add:*), Bash(git commit:*), Bash(python3 tools/*.py:*), Bash(dotnet build:*), Bash(dotnet run --project tools/optioncheck:*), Read, Write, Edit, Glob, Grep, Agent, AskUserQuestion
 description: Implement a batch of approved tasks sequentially, each delegated to a sub-agent on a planned model
 argument-hint: next N | end of phase | X.Y to X.Z
 ---
@@ -55,6 +55,9 @@ This runs once, before any task.
 
    Ask the user, once, whether to proceed with the plan or change a model. That is the last
    question the loop asks unless it pauses.
+4. **If the batch opens a phase**, the orchestrator takes the two readings `implement.md` step 3
+   cites from `/spec:tasks` items 7 and 8 — `git diff --name-only <last close> <phase base> -- contents`
+   first — before Step 1, and passes what they find to the phase's first sub-agent.
 
 ## Step 1: Before each task
 
