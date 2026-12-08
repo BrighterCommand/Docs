@@ -177,7 +177,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
     folder has been renamed exits **2** with "nothing was checked", while the intact pin exits 0
   - Notes: the scratch pages are staged outside `contents/` and deleted
 
-- [ ] **Task 2.6:** Run `--report` after, diff against *before*, and write the baseline row
+- [x] **Task 2.6:** Run `--report` after, diff against *before*, and write the baseline row
   - Input: `before.txt`; `tools/blockcheck/baseline.tsv`; `design.md` § *Experiment A*
   - Output: `after.txt`; `diff <(grep -E '^(BUILT|FAILED|SKIPPED)\s' before.txt) <(… after.txt)` prints exactly
     **one** changed row, `Logging.md` #5 FAILED → BUILT, with **0 findings**; `baseline.tsv` gains
@@ -571,6 +571,53 @@ Ledger row 5 is ruled (below), and the ruling binds task 2.7: `--explain` is com
 planted mixed scratch page **and** on a real corpus FAILED block whose two sections are equal, with
 `Logging_5` (builds) as the control.
 
+### Task 2.6 — the *after*, and the baseline row
+
+The three builds first (`tools/README.md` row 9's recipe), 0 errors each. `--report` was run once
+with `baseline.tsv` untouched, and its verdict rows were diffed against `probe/before.txt` before
+anything was changed. `diff <(grep -E '^(BUILT|FAILED|SKIPPED)\s' probe/before.txt) <(… <scratch>)`
+gave one changed row, `FAILED contents/Logging.md 5 Logging_5 1 CS8795` → `BUILT … 0`. **No other
+block moved**, so there is no finding to list. The run exited **1** with one finding, *BUILT, not in
+the baseline. Add: `contents/Logging.md 5 LoggingContext.cs <ref>`*.
+
+**The row.** `baseline.tsv` gains `contents/Logging.md	5	LoggingContext.cs	16ff3cb`, beside the page's
+rows 1–4, and the header gains a paragraph for spec 019 phase 2 in the style of the paragraphs above it.
+
+- **Ref `16ff3cb`, not this branch's HEAD.** The file's header defines `ref` as *the commit the block was
+  measured BUILT at*. Its rows follow that rule: each carries the commit that made the block build, not
+  the commit that added the row (`Telemetry.md` #9 is at `7564acc` and was added at `9b33e37`;
+  `HealthChecks.md` #4–5 are at `96a6c72` and were added at `2feba25`). `Logging.md` #5 is FAILED at
+  `f3cd3c7` (`probe/before.txt`), still FAILED at `0b8695b` (task 2.2's `after22.txt`, no row moved), and
+  BUILT at `16ff3cb` (task 2.3), where `Program.cs` first runs the generators. `git diff --stat 16ff3cb
+  HEAD -- contents/ tools/blockcheck/ SUMMARY.md` is empty, so no page, unit or Roslyn tool has changed
+  since then. `git diff --stat 16ff3cb HEAD` names only `tasks.md`, `tools/README.md` (the `--explain`
+  bullet) and `blockcheck.py` (task 2.4's `second_compile`). `--explain` does not affect a verdict, and the
+  verdict rows above did not move.
+- **Scaffold `LoggingContext.cs`, as `Block.name` records it.** `load_scaffold()['contents/Logging.md'].name`
+  → `'LoggingContext.cs'` at HEAD **and** in a detached `git worktree` at `16ff3cb`. The finding's *Add:* line
+  names the same string.
+
+**Logging.md #5's ordinal, re-measured at `16ff3cb`** (obligation 9), in that worktree (removed after):
+
+| Method 1 | Method 2 | Agree |
+|---|---|---|
+| `python3 tools/blockcheck.py --list \| grep Logging.md` → ordinals 1–5, the fifth `types` | `` grep -nE '^ {0,3}```' contents/Logging.md `` → the fifth ```` ```csharp ```` opens at line **121**, the line `--report`'s finding cites (`contents/Logging.md:121 block 5`) | yes |
+
+**`probe/after.txt`** is `python3 tools/blockcheck.py --report probe/after.txt` with the row in, exit **0**:
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| `--report` | summary: `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`; `0 findings, 29 skipped`; `baseline: 893 blocks required to build`; `scaffold rule: 97 units checked, 0 violations, 0 compile errors`; `pin rule: 4 pages on the v4 pin, 0 violations`; 579 / 580 reference assemblies | `grep -cE '^(BUILT\|FAILED\|SKIPPED\|NOT_COMPILABLE)\s' after.txt` → 997; per verdict `grep -cE '^<V>\s'` → 893 / 75 / 29 / 0 | yes |
+| Rows moved since *before* | `diff <(grep -E '^(BUILT\|FAILED\|SKIPPED)\s' probe/before.txt) <(… probe/after.txt)` → exactly one, `504c504`, `Logging_5` FAILED `CS8795` → BUILT | the same `diff` on the pre-row scratch report → the same one row, so writing the row moved no verdict | yes |
+| Baseline 893 | `grep -vcE '^\s*(#\|$)' tools/blockcheck/baseline.tsv` → **893** | `diff` of the baseline's `page<TAB>ordinal` pairs, sorted, against `after.txt`'s BUILT rows' → no difference, so the list equals the built set in both directions | yes |
+
+This matches prediction row 2 for `blockcheck` (`997 / 893 / 75 / 29`, baseline 892 → 893, 0 findings).
+`pagelint` 0 errors / 89 warnings / 162 pages; `linkcheck` 170 files. Defect ledger row 7 is D7.
+`spec/018-compile_residual/tasks.md` is not edited. Its § *Blocks that stay FAILED* still lists
+`Logging.md` #5 at line 4491, as history.
+
+`tools/README.md` row 9 still reads `892 BUILT, 76 FAILED`. Task 2.8 changes it (obligation 7).
+
 ## Phase 3 as executed
 
 *(filled during phase 3)*
@@ -589,6 +636,7 @@ planted mixed scratch page **and** on a real corpus FAILED block whose two secti
 | 4 | `design.md` § *Experiment A*: *"Six are source generators the tool loads"*, and the consequence *"every pinned generator except the opt-in one"* | `select.py`'s `'/cs' in dirname` filter drops the language-agnostic `analyzers/dotnet/` folder. `Dapper.AOT` 1.0.48 ships its generator `analyzers/dotnet/Dapper.AOT.Analyzers.dll` there (interceptors, gated by `[DapperAot]`), and MSBuild loads that folder in a C# project, so a reader's project loads it and `blockcheck` does not. `grep -rn 'DapperAot\|Dapper.AOT' contents` → **0**, so no verdict depends on it at this pin. **Ruled: include `analyzers/dotnet/`** — `analyzer_list` loads its assemblies beside the chosen `cs` folder, never the `vb` ones | task 2.2 |
 | 5 | Task 2.7's input: *"one block it [`second.py`] names as mixed"*, i.e. a corpus block whose second compile differs from its first. AC10 compares the two on such a block | At this commit **no** corpus block is given a `using`. `--classify` *settled after 0 round(s)*, `0 built-by-using`. `--explain` on all 75 FAILED ids → `nothing supplied` × **75**, and its second section equals its first (249 = 249 rows, sorted equal). A mixed block exists only planted: a scratch `Stopwatch` + `CS0029` page, where `--explain` and `second.py` agree (`CS0029 9:21`). **Ruled:** task 2.7 compares `--explain` with `second.py` on a planted mixed scratch page **and** on a real corpus FAILED block where both sections are equal, with `Logging_5` (builds) as the control | task 2.4 |
 | 6 | `design.md` § *Experiment A*, with Binder: *"**three** `scaffold unit does not compile` (`CS9137`, in `CommandProcessorConfigurationReferenceContext.cs`, `PipelineValidationContext.cs`, `SwitchingSchedulersContext.cs`)"*; task 2.5's Output: *"the three scaffold units … report `CS9137`"* | With Binder appended by hand to a staged `analyzers.txt`: `scaffold error:` lines **0**, and **three blocks** move `BUILT` → `FAILED 1 CS9137` — `CommandProcessorConfigurationReference_10`, `PipelineValidation_7`, `SwitchingSchedulers_7`, one on each of those units' pages (`866` → `863` built). The intercepted calls (`Configure<…>(…GetSection(…))`, `GetValue<bool>(…)`) are in the blocks; the units contain none. The error sits in a generated tree, which task 2.3's `OwnedByBlock` counts against the block; the probe patch counted every non-block tree against the scaffold. Without Binder: 0 `CS9137` either way. **Ruled: block attribution accepted** — task 2.5's Output reads *the three blocks on those units' pages*; a reader's build reports the error against their code | task 2.5 |
+| 7 | `spec/018-compile_residual/tasks.md` § *Blocks that stay FAILED* (line 4491): `Logging.md` #5 stays FAILED on `CS8795` `BuildingSendPipelineForCommand`, because `blockcheck` runs no source generator (design D7) | **Said FAILED; measured BUILT.** With the pin's generators running (`16ff3cb`), `probe/after.txt` row `BUILT contents/Logging.md 5 Logging_5 0`; `diff` against `probe/before.txt` → that row only; baselined at `16ff3cb`. 018's closed `tasks.md` is not edited and keeps the row as history (design § *Questions for the design review* 1, recommended, and task 2.6's Output) | instrument (#212, task 2.6) |
 
 ## Friction ledger
 
