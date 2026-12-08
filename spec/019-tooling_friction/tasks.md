@@ -252,7 +252,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
 
 ## Phase 4 — Acceptance *(7 tasks, one PR, no page touched)*
 
-- [ ] **Task 4.1:** Walk the criteria with no instrument first: **2, 6 (wording) and 9**
+- [x] **Task 4.1:** Walk the criteria with no instrument first: **2, 6 (wording) and 9**
   - Input: `requirements.md` § *Acceptance criteria*; the diffs of phases 1–3
   - Output: § *Acceptance walk* records, for each of the three, what was read, against what, and by whom; AC2 also
     shows `grep -c 'SYNC_ONLY' tools/pagelint.py CLAUDE.md`
@@ -1176,7 +1176,7 @@ ruled.
   paragraph was written for `[UsePolicy]`, and phase 1 did not change it. Nobody in this spec ran
   `ValidatePipelines()` against `[TimeoutPolicy]` on `HandleAsync`.
 
-**Verdict:** prepared by the assistant; reading by the maintainer pending.
+**Verdict:** prepared by the assistant; read by the maintainer on 2026-12-08 and accepted.
 
 #### AC6 (wording) — `ReactorAndProactor.md:73`
 
@@ -1225,7 +1225,7 @@ ruled.
   (`:238`–`243`, *"Reactor pump cannot dispatch to async handlers"*) keep the older, vaguer wording
   on the same page. Task 3.2 put them out of scope (§ *Phase 3 as executed*, Task 3.2, *Measured*).
 
-**Verdict:** prepared by the assistant; reading by the maintainer pending.
+**Verdict:** prepared by the assistant; read by the maintainer on 2026-12-08 and accepted.
 
 #### AC9 — the readings for ledger 86 and 94, where the next spec looks
 
@@ -1266,7 +1266,7 @@ ruled.
   names the helper `probe/readings.py`. `tasks.md` item 7 cites the row for both rather than
   restating them (obligation 5).
 
-**Verdict:** prepared by the assistant; reading by the maintainer pending.
+**Verdict:** prepared by the assistant; read by the maintainer on 2026-12-08 and accepted.
 
 **Gates at this task.** `python3 tools/pagelint.py` → `0 errors, 89 warnings … across 162 pages`, exit 0;
 `python3 tools/linkcheck.py` → `No broken internal links (170 files checked).`, exit 0;
@@ -1287,7 +1287,7 @@ ruled.
 | 9 | `design.md` § *Experiment D*: *"The host **started** with all eight types registered"*, and the controls `ok` | `probe/pipeline-mix/Program.cs` at `95b5063` called `host.Build()` only, never `StartAsync`, and printed no registrations; each control printed ``handled=System.Collections.Generic.List`1[System.String]``, the list's type name, so it could not show its handler ran. **Repaired in task 3.1**: the probe starts and stops the host, prints the eight registered handlers, and prints `handled=1` per control. The behaviour Experiment D records is unchanged on the repaired run, so `design.md` stands. **Ruled: accepted** — spot-checked at task 3.1, and the maintainer chose to continue | task 3.1 |
 | 10 | `.claude/commands/spec/tasks.md:63`, item 7 of *The standing obligations* (added in task 3.3): *"Measure `git diff --name-only <last close> <phase base> -- contents`"* | `tasks.md:2` `allowed-tools` grants no `git diff`, so the prose names a tool its own command cannot run. `/spec:tasks` only writes the obligation down; `/spec:implement` and `/spec:ralph-implement` run it, and both grant `Bash(git diff:*)`. **Fixed in task 3.5**: item 7 describes the measurement and points to `/spec:implement` step 3 for the command. No grant is added. **Ruled: accepted.** Task 3.4's count string, `grep -c 'git diff --name-only'`, now reads `tasks.md` **0**, `implement.md` **1**, `ralph-implement.md` **1**. That is the intended end state, not a failure of task 3.4 | instrument (`probe/permcheck.py`, task 3.5) |
 | 11 | `.claude/commands/spec/ralph-implement.md:9`, the Context injection `` !`cat spec/.current-spec 2>/dev/null \|\| echo "No active spec"` `` | `ralph-implement.md:2` grants `Bash(cat:*)` and no `echo`. `tasks.md` and `implement.md` carry the same line and grant both, and `.claude/settings.json` allows no `echo`. The line was last changed at `0dd9bbb`, when the file was created. **Fixed in task 3.5**: `Bash(echo:*)` added to `:2`. **Ruled: accepted** | instrument (`probe/permcheck.py`, task 3.5) |
-| 12 | `requirements.md:256`–`257`, AC2: *"checked by reading, by the maintainer **at the design review**, reading both against the `pagelint.py` diff"* | The design was approved at `2b34101` (2026-12-07 00:26). `git diff --stat 2735b4d 2b34101 -- tools/pagelint.py CLAUDE.md` is empty. The first `pagelint.py` change is `184551b` (task 1.2, 07:44) and the `CLAUDE.md` text is `301f0f6` (task 1.6, 07:49), both later: `git merge-base --is-ancestor 2b34101 184551b` → true. When the design was reviewed there was no diff to read. Task 4.1's Notes move the reading to phase 4, and § *Acceptance walk*, Task 4.1, prepares it there. **Needs a ruling**: does the maintainer's reading at task 4.1 stand in for *at the design review*? | re-derivation (task 4.1) |
+| 12 | `requirements.md:256`–`257`, AC2: *"checked by reading, by the maintainer **at the design review**, reading both against the `pagelint.py` diff"* | The design was approved at `2b34101` (2026-12-07 00:26). `git diff --stat 2735b4d 2b34101 -- tools/pagelint.py CLAUDE.md` is empty. The first `pagelint.py` change is `184551b` (task 1.2, 07:44) and the `CLAUDE.md` text is `301f0f6` (task 1.6, 07:49), both later: `git merge-base --is-ancestor 2b34101 184551b` → true. When the design was reviewed there was no diff to read. Task 4.1's Notes move the reading to phase 4, and § *Acceptance walk*, Task 4.1, prepares it there. ****Ruled: the maintainer's reading at acceptance (2026-12-08) stands in for the design review**, since no diff existed at that review | re-derivation (task 4.1) |
 
 The ten grants that task 3.5 ruled *reached* (its § *Grant → prose* table, `ruled` rows) are kept as recorded. That is the maintainer's ruling at task 3.6, and none was removed.
 
