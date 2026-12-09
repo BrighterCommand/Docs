@@ -1,8 +1,7 @@
 # Spec 019: Tooling Friction
 
 **Created:** 2026-11-23
-**Status:** **Complete — 30 of 30; ready for acceptance.** `.accepted` pending the maintainer's approval of
-the walk. The residual gap is the last item of § *Status Checklist*
+**Status:** **Accepted 2026-12-09 — 30 of 30.** The maintainer approved the walk; `.accepted` is written. The residual gap is the last item of § *Status Checklist*
 
 > **Re-derive this README before executing it.** It was written before anyone looked — check every
 > count and every named gap against the tree, with the command beside the figure.
@@ -110,7 +109,7 @@ Re-derive each figure before relying on it.
       The backwards check met for `contents/` and `../Brighter`, with rows 17–19 ruled accepted 2026-12-08
       (task 4.4). Defect ledger: 21 rows, 5 found by instrument and 16 by re-derivation. Friction ledger:
       101–111
-- [ ] Spec closed — pending: `.accepted` is written only after the maintainer approves the walk. **The
+- [x] Spec closed — the maintainer approved the walk on 2026-12-09 and `.accepted` is written. **The
       line the next spec starts from is obligation 4 with no standing gate:** `probe/permcheck.py` over all
       ten `.claude/commands/spec/*.md` reports `1 missing, 17 unreached`, none ruled, and
       `.claude/settings.json` grants no `refs-v4` build, `echo` or `git diff` (friction 105), and it leads because it
@@ -119,8 +118,7 @@ Re-derive each figure before relying on it.
 
 ## Next Steps
 
-1. The maintainer approves the walk (`tasks.md` § *Acceptance walk*), and `.accepted` is written
-2. The next spec starts from the residual line above, with `tasks.md` § *Friction ledger* 101–111 as its
+1. The next spec starts from the residual line above, with `tasks.md` § *Friction ledger* 101–111 as its
    inputs
 
 ## Notes

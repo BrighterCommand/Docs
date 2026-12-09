@@ -1,6 +1,6 @@
 # Spec 019: Tooling Friction — Tasks
 
-**Status:** **Complete — 30 of 30; ready for acceptance.** `.accepted` pending the maintainer's approval of § *Acceptance walk*. `README.md` § *Status Checklist* names the residual gap the next spec starts from. Tasks **APPROVED 2026-12-07** — `.tasks-approved`.
+**Status:** **Accepted 2026-12-09 — 30 of 30.** The maintainer approved § *Acceptance walk*; `.accepted` is written. `README.md` § *Status Checklist* names the residual gap the next spec starts from. Tasks **APPROVED 2026-12-07** — `.tasks-approved`.
 **Requirements:** approved 2026-11-23 · **Design:** approved 2026-12-07
 
 **Four phases, 30 tasks, one pull request per phase.** Phases merge under `tools/README.md`
