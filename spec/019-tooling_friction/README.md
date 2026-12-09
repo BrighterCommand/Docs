@@ -1,7 +1,7 @@
 # Spec 019: Tooling Friction
 
 **Created:** 2026-11-23
-**Status:** Requirements Phase
+**Status:** **Accepted 2026-12-09 — 30 of 30.** The maintainer approved the walk; `.accepted` is written. The residual gap is the last item of § *Status Checklist*
 
 > **Re-derive this README before executing it.** It was written before anyone looked — check every
 > count and every named gap against the tree, with the command beside the figure.
@@ -93,21 +93,33 @@ Re-derive each figure before relying on it.
 
 ## Status Checklist
 
-- [ ] Requirements gathered
-- [ ] Requirements reviewed and approved
-- [ ] Documentation outline created
-- [ ] Outline reviewed and approved
-- [ ] Writing tasks identified
-- [ ] Writing complete
-- [ ] Documentation reviewed
-- [ ] Spec closed
+- [x] Requirements gathered — `requirements.md`, 2026-11-23
+- [x] Requirements reviewed and approved — 2026-11-23, `.requirements-approved` (committed at `2735b4d`)
+- [x] Documentation outline created — `design.md`, 2026-12-01
+- [x] Outline reviewed and approved — 2026-12-07, `.design-approved` (`2b34101`)
+- [x] Writing tasks identified — `tasks.md`, 30 tasks in four phases, 2026-12-07, `.tasks-approved` (`a239daa`)
+- [x] Writing complete — **30 of 30**, re-derived:
+      `grep -c '^- \[x\] \*\*Task' spec/019-tooling_friction/tasks.md` against
+      `grep -c '^- \[.\] \*\*Task' spec/019-tooling_friction/tasks.md`.
+      PRs #223 (phase 1, closed #211), #225 (phase 2, closed #212), #226 (phase 3), and the phase 4 PR
+- [x] Documentation reviewed — `tasks.md` § *Acceptance walk*. AC2, AC6 (wording) and AC9 read by the
+      maintainer and accepted, 2026-12-08 (task 4.1). AC1, AC3, AC4, AC5 and AC10 met by instrument, AC1 on
+      design D8's *at least one more* reading (task 4.2). AC7's figures and AC8 met; AC7's same-commit clause
+      not met, and ruled a residual 2026-12-08 (task 4.3, defect rows 13–15, row 21 confirmed 2026-12-09).
+      The backwards check met for `contents/` and `../Brighter`, with rows 17–19 ruled accepted 2026-12-08
+      (task 4.4). Defect ledger: 21 rows, 5 found by instrument and 16 by re-derivation. Friction ledger:
+      101–111
+- [x] Spec closed — the maintainer approved the walk on 2026-12-09 and `.accepted` is written. **The
+      line the next spec starts from is obligation 4 with no standing gate:** `probe/permcheck.py` over all
+      ten `.claude/commands/spec/*.md` reports `1 missing, 17 unreached`, none ruled, and
+      `.claude/settings.json` grants no `refs-v4` build, `echo` or `git diff` (friction 105), and it leads because it
+      is the one residual the record leaves unruled and its class produced defect rows 8, 10 and 11, one of which
+      let a `/spec:review` gate run check nothing
 
 ## Next Steps
 
-1. Re-derive the counts above
-2. Read `SUMMARY.md` for where this sits, and `contents/` for what already covers it
-3. Read `tools/pagelint.py`, `tools/blockcheck.py`, `CLAUDE.md`, `tools/README.md` and specs 016–018
-4. Run `/spec:requirements`, and get the requirements approved before going further
+1. The next spec starts from the residual line above, with `tasks.md` § *Friction ledger* 101–111 as its
+   inputs
 
 ## Notes
 

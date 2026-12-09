@@ -1,6 +1,6 @@
 # Spec 019: Tooling Friction — Tasks
 
-**Status:** **APPROVED 2026-12-07** — `.tasks-approved`
+**Status:** **Accepted 2026-12-09 — 30 of 30.** The maintainer approved § *Acceptance walk*; `.accepted` is written. `README.md` § *Status Checklist* names the residual gap the next spec starts from. Tasks **APPROVED 2026-12-07** — `.tasks-approved`.
 **Requirements:** approved 2026-11-23 · **Design:** approved 2026-12-07
 
 **Four phases, 30 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -252,43 +252,43 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
 
 ## Phase 4 — Acceptance *(7 tasks, one PR, no page touched)*
 
-- [ ] **Task 4.1:** Walk the criteria with no instrument first: **2, 6 (wording) and 9**
+- [x] **Task 4.1:** Walk the criteria with no instrument first: **2, 6 (wording) and 9**
   - Input: `requirements.md` § *Acceptance criteria*; the diffs of phases 1–3
   - Output: § *Acceptance walk* records, for each of the three, what was read, against what, and by whom; AC2 also
     shows `grep -c 'SYNC_ONLY' tools/pagelint.py CLAUDE.md`
   - Notes: the maintainer reads AC2's `CLAUDE.md` text against the `pagelint.py` diff, AC6's sentence and AC9's
     placement
 
-- [ ] **Task 4.2:** Walk the criteria that have an instrument: **1, 3, 4, 5 and 10**
+- [x] **Task 4.2:** Walk the criteria that have an instrument: **1, 3, 4, 5 and 10**
   - Input: `requirements.md` § *Acceptance criteria*; the red-proof outputs of phases 1 and 2
   - Output: § *Acceptance walk* names, per criterion, the command and its output, re-run at close rather than
     quoted from the phase
 
-- [ ] **Task 4.3:** Walk AC7 and AC8: every gate against its README row, and both issues closed
+- [x] **Task 4.3:** Walk AC7 and AC8: every gate against its README row, and both issues closed
   - Input: `tools/README.md` rows 1–9; AC7, AC8
   - Output: the nine gate commands, `python3 tools/urlmap.py` and `--verify`, each with output beside the
     README figure; `gh issue view 211 --json state,closedByPullRequestsReferences` and `212` showing CLOSED
     with the merged PR; `git log -p -- tools/README.md` shows each moved figure moved in its own commit
   - Notes: a gate reporting exit 2 is recorded as unchecked, never as clean
 
-- [ ] **Task 4.4:** Run the backwards check
+- [x] **Task 4.4:** Run the backwards check
   - Input: the ref the spec started from (`2735b4d`)
   - Output: `git diff --stat 2735b4d -- contents/` lists **only** `contents/ReactorAndProactor.md`; `git -C ../Brighter status --short`
     and `git -C ../Darker status --short` print nothing, and every other changed file in
     `git diff --stat 2735b4d` is one the design names
   - Notes: anything else is recorded in § *Defect ledger*, not tidied away
 
-- [ ] **Task 4.5:** Write the defect ledger
+- [x] **Task 4.5:** Write the defect ledger
   - Input: every *said / measured* row recorded in phases 1–3, and design D1–D10
   - Output: § *Defect ledger* with a *found by* column distinguishing the instrument's wins from the
     re-derivation's; D7 (*said FAILED; measured BUILT*) and D8 (*AC1 said one more; measured four*) are rows
 
-- [ ] **Task 4.6:** Write the friction ledger
+- [x] **Task 4.6:** Write the friction ledger
   - Input: the spec's own record of where the workflow got in the way
   - Output: § *Friction ledger*, numbered from **101**, continuing 018's 81–100, one row per cost with what it
     cost and what the next spec should do
 
-- [ ] **Task 4.7:** Close: README checklist and the residual gap
+- [x] **Task 4.7:** Close: README checklist and the residual gap
   - Input: `spec/019-tooling_friction/README.md`; § *Defect ledger*
   - Output: the README's status and checklist updated to the finished state; one sentence naming the residual
     gap, which is the line the next spec starts from; the totals line below matches `grep -c '^- \[.\] \*\*Task'`
@@ -1099,31 +1099,589 @@ issue number).
 
 ## Acceptance walk
 
-*(filled in phase 4)*
+Branch `spec/019-phase-4-acceptance`, from `e975127`.
+
+### Task 4.1 — the criteria with no instrument: AC2, AC6 (wording), AC9
+
+These three are decided by the maintainer reading text against a diff. This section sets out
+each reading: the criterion, what to read, what to read it against, and what the assistant found
+when it read the same text. **The assistant prepared it. The maintainer has not yet read any of
+it**, and none of the three is met until they have. Line numbers are taken at `e975127` with the
+command shown beside them.
+
+**Phase-opening readings** (`/spec:implement` step 3), taken by the orchestrator:
+`git diff --name-only 2735b4d HEAD -- contents` → `contents/ReactorAndProactor.md` only, which
+is this spec's own task 3.2. No non-programme PR changed a block.
+
+#### AC2 — `CLAUDE.md` describes `SYNC_ONLY`
+
+**Criterion** (`requirements.md:255`–`258`): *"`CLAUDE.md` § *Handler attributes match their
+handler* and its ledger row describe `SYNC_ONLY`. **No instrument — checked by reading**, by the
+maintainer at the design review, reading both against the `pagelint.py` diff. Partial mechanical
+check: `grep -c 'SYNC_ONLY' tools/pagelint.py CLAUDE.md` is at least 1 in each."*
+
+**When.** The criterion says *at the design review*, but at that point there was no `pagelint.py`
+diff to read against. See defect ledger row 12. Task 4.1's Notes move the reading here.
+
+**The partial mechanical check.** It counts the string `SYNC_ONLY`. `grep -c` counts **lines**,
+not occurrences:
+
+```text
+$ grep -c 'SYNC_ONLY' tools/pagelint.py CLAUDE.md
+tools/pagelint.py:5
+CLAUDE.md:3
+```
+
+Second method, counting occurrences: `grep -o 'SYNC_ONLY' <file> | wc -l` → **5** and **3**. The
+two agree, so each matching line holds the string once. Both counts are ≥ 1, so the mechanical
+part passes. `grep -n 'SYNC_ONLY'` places them at `pagelint.py:200, 565, 576, 622, 740` and
+`CLAUDE.md:389, 406, 581`.
+
+**What to read.** `CLAUDE.md` § *Handler attributes match their handler*, which opens at `:378`
+(`grep -n '^### Handler attributes match' CLAUDE.md`). The text added by phase 1 (`301f0f6`) is at
+`:387`–`392` and `:406`–`407`. The ledger row is at `:581`. Each is quoted here:
+
+> `:387`–`392` *"One handler attribute has no async twin: `TimeoutPolicy`, itself `[Obsolete]` in
+> V10, held as `SYNC_ONLY` beside `PAIRED` with the command that re-derives it. For a sync-only
+> attribute the only wrong position is above `HandleAsync`, and the fix is
+> `[UseResiliencePipelineAsync]`, not a twin that does not exist. Edit both tuples there and nowhere else."*
+>
+> `:405`–`407` *"`python3 tools/pagelint.py --plant` proves the rule still fires, since the corpus's
+> one hit is marked — and does the same for `SYNC_ONLY` and for rule 9, each case beside its control."*
+>
+> `:581` *"| A sync-only handler attribute is not on `HandleAsync` | 8 (`ATTRIBUTE KIND`, via
+> `SYNC_ONLY`) | error, unless the block is marked `attr-mismatch-intended` with a reason | (the same) |"*
+
+**What to read it against.** `git diff 2735b4d HEAD -- tools/pagelint.py`. Each claim above is
+paired with the hunk that makes it true:
+
+| `CLAUDE.md` claim | `pagelint.py` at `e975127` |
+|---|---|
+| `TimeoutPolicy` is `SYNC_ONLY`, beside `PAIRED` | `:200` `SYNC_ONLY = ('TimeoutPolicy',)`, directly under `PAIRED` (`:184`–`186`) |
+| *itself `[Obsolete]` in V10* | the comment at `:191`. The evidence is in `design.md:163`, which ran `git -C ../Brighter grep … 10.8.2` → `TimeoutPolicyAttribute.cs:37`, **live**, `[Obsolete]` |
+| *with the command that re-derives it* | the recipe at `:191`–`198`. That comment also gives its limit (direct `RequestHandlerAttribute` subclasses only), which `CLAUDE.md` does not restate |
+| *the only wrong position is above `HandleAsync`* | `:565`, where `ATTR_KIND_RE` reads `PAIRED + SYNC_ONLY`. `:576` skips a `TimeoutPolicyAsync` form (*"no such twin to misplace"*). `:583` yields a sync-form attribute only when it sits above `HandleAsync` |
+| *the fix is `[UseResiliencePipelineAsync]`* | `:622`–`624`: *"[{attr}] has no async form, and is on HandleAsync. Use [UseResiliencePipelineAsync]"* |
+| *`--plant` does the same for `SYNC_ONLY` and for rule 9, each case beside its control* | `PLANTS` at `:707`. The `SYNC_ONLY` pair is at `:719` (expects ×1) and `:721` (control, ×0), followed by the four- and three-space fence pair. `EXPECTED_PLANTS = 9` is at `:732`. `python3 tools/pagelint.py --plant` → `9 of 9 plants behave.` |
+| the ledger row: *error, unless marked* | there is no separate path. `check_attribute_kind` skips a block bound by a marker before it calls `scan`, so the opt-out applies to `SYNC_ONLY` in the same way it applies to `PAIRED` |
+
+**What the assistant noticed while reading, for the maintainer to weigh.** None of these is
+ruled.
+
+- `pagelint.py`'s module docstring at `:19`–`21` still describes `ATTRIBUTE KIND` only as the
+  paired case (*"a sync handler attribute on HandleAsync, or an `...Async` one on Handle"*). It is
+  on the `pagelint.py` side, so it falls outside AC2's text. It is the tool's own list of rules,
+  and it does not mention `SYNC_ONLY`.
+- `CLAUDE.md:380`–`383` says that `ValidatePipelines()` reports a mismatch at startup. That
+  paragraph was written for `[UsePolicy]`, and phase 1 did not change it. Nobody in this spec ran
+  `ValidatePipelines()` against `[TimeoutPolicy]` on `HandleAsync`.
+
+**Verdict:** prepared by the assistant; read by the maintainer on 2026-12-08 and accepted.
+
+#### AC6 (wording) — `ReactorAndProactor.md:73`
+
+**Criterion** (`requirements.md:269`–`271`): *"`ReactorAndProactor.md:73` states what Brighter
+does, as run. **Instrument:** the probe program and its output are committed under `probe/`, with
+the matched case as control. The *wording* has **no instrument — checked by reading**, by the
+maintainer."* Only the wording is walked here. The instrument half belongs to task 4.2.
+
+**What to read.** `grep -n 'Mixing sync and async' contents/ReactorAndProactor.md` → `:73` (the
+sentence) and `:236`. The paragraph at `:73`, as it stands:
+
+> **Critical:** Your choice of Reactor or Proactor determines which handler and mapper types you
+> must use. Mixing sync and async handlers or middleware throws a `ConfigurationException` when
+> Brighter builds the pipeline, at the first dispatch of that request rather than when your
+> application starts; a mapper of the wrong kind is skipped without an error, as [Proactor Message
+> Mappers](#proactor-message-mappers) shows.
+
+The diff is `git diff 2735b4d HEAD -- contents/ReactorAndProactor.md`. It has one hunk,
+`@@ -70,7 +70,7 @@`, and changes one line. The text it replaced was *"…will cause runtime errors;
+a mapper of the wrong kind…"*.
+
+**What to read it against.** § *Phase 3 as executed*, Task 3.1. That is the probe
+`probe/pipeline-mix/Program.cs` run against `Paramore.Brighter` **10.8.2** from nuget.org, with the
+DLL hash matching the package cache. Each clause is set beside the evidence for it:
+
+| Clause at `:73` | Task 3.1's run |
+|---|---|
+| *throws a `ConfigurationException`* | cases 3–6, the four mixes, each print `ConfigurationException: …`. Cases 1, 2, 7 and 8, the controls, print `ok, handled=1` |
+| *when Brighter builds the pipeline* | each mix's exception follows Brighter's own `Building send [async] pipeline for command: …` log line for that request |
+| *at the first dispatch of that request* | each throw happens inside the `Send`/`SendAsync` for that request. Cases 7 and 8 still succeed after the four mixes have thrown |
+| *rather than when your application starts* | `HOST STARTED: 8 probe handlers registered: …` prints after `StartAsync` returns and before any case. Startup threw nothing |
+| the mapper clause and its anchor | not changed by this spec |
+
+**What the assistant noticed while reading, for the maintainer to weigh.** None of these is
+ruled.
+
+- *"rather than when your application starts"* is true of the probe as it ran. The probe does not
+  call `ValidatePipelines()`: `grep -c -i 'ValidatePipelines'
+  spec/019-tooling_friction/probe/pipeline-mix/Program.cs` → **0**. `CLAUDE.md:380`–`383` says that
+  `ValidatePipelines()` reports a mismatch at startup. An application that opts into it would
+  therefore see the failure at startup. Task 3.2 chose not to make that claim, because 3.1 did not
+  run validation. The sentence does not mention it either way.
+- The probe dispatches through `Send`/`SendAsync` on the command processor. The paragraph's subject
+  is the Reactor/Proactor message pump, which was not run.
+- `:236`, *"Mixing sync and async implementations causes runtime errors:"*, and the table under it
+  (`:238`–`243`, *"Reactor pump cannot dispatch to async handlers"*) keep the older, vaguer wording
+  on the same page. Task 3.2 put them out of scope (§ *Phase 3 as executed*, Task 3.2, *Measured*).
+
+**Verdict:** prepared by the assistant; read by the maintainer on 2026-12-08 and accepted.
+
+#### AC9 — the readings for ledger 86 and 94, where the next spec looks
+
+**Criterion** (`requirements.md:278`–`279`): *"The readings for ledger 86 and 94 exist where the
+next spec looks. **No instrument — checked by reading**, by the maintainer. The place is open
+question 4."* Open question 4 (`requirements.md:300`–`304`) recommends the command files, and
+`design.md` closes it as written: *"Requirements questions 4, 5 and 7 are closed as written"*. The
+place is therefore `.claude/commands/spec/`.
+
+**The sources.** These are 018's **friction** ledger rows, each read in its *What the next spec
+should do* column: `spec/018-compile_residual/tasks.md:4626` (**86**) and `:4634` (**94**), from
+`grep -n '^| \*\*86\*\*\|^| \*\*94\*\*' spec/018-compile_residual/tasks.md`.
+
+**Where each reading is.** Re-measured with `grep -n '^7\. \|^8\. ' .claude/commands/spec/tasks.md`,
+`sed -n 13,20p .claude/commands/spec/implement.md` and
+`grep -n 'opens a phase' .claude/commands/spec/ralph-implement.md`:
+
+| File | Where | Carries |
+|---|---|---|
+| `.claude/commands/spec/tasks.md` | § *The standing obligations* (`:40`), item **7** at `:62`–`66` and item **8** at `:67`–`70` | the obligations a newly written spec inherits. Item 7 describes the measurement in words and points to `/spec:implement` step 3 for the command (defect ledger row 10). Each item cites its 018 row |
+| `.claude/commands/spec/implement.md` | *Your Task* step **3**, `:15`–`20`, conditioned on *"If the task is the first of its phase"* | both readings, with the command `git diff --name-only <last close> <phase base> -- contents` at `:18`, and citations to `/spec:tasks` items 7 and 8 and 018 rows 86 and 94 |
+| `.claude/commands/spec/ralph-implement.md` | **Step 0** (`:27`, *"This runs once, before any task"*), item **4** at `:58`–`60` | a pointer to `implement.md` step 3 plus the command string. The orchestrator takes the readings before Step 1 and passes what they find to the phase's first sub-agent |
+
+The command string is counted with `grep -c 'git diff --name-only'
+.claude/commands/spec/{tasks,implement,ralph-implement}.md` → `tasks.md:0`, `implement.md:1`,
+`ralph-implement.md:1`. That is the end state that row 10 ruled intended. Permission was checked
+in both directions by `python3 spec/019-tooling_friction/probe/permcheck.py
+.claude/commands/spec/{tasks,implement,ralph-implement}.md` → `0 missing, 0 unreached` (task 3.6).
+
+**What the assistant noticed while reading, for the maintainer to weigh.** None of these is
+ruled.
+
+- The readings bind wherever `/spec:tasks`, `/spec:implement` or `/spec:ralph-implement` runs.
+  A spec whose `tasks.md` was written before `e7f85fb` (task 3.3) carries the old six obligations.
+  It reaches the readings only through `implement.md` step 3, and that step fires only on the first
+  task of a phase.
+- Row 86's own *What the next spec should do* also says *"…against AC9 and AC10 as its own"* and
+  names the helper `probe/readings.py`. `tasks.md` item 7 cites the row for both rather than
+  restating them (obligation 5).
+
+**Verdict:** prepared by the assistant; read by the maintainer on 2026-12-08 and accepted.
+
+**Gates at this task.** `python3 tools/pagelint.py` → `0 errors, 89 warnings … across 162 pages`, exit 0;
+`python3 tools/linkcheck.py` → `No broken internal links (170 files checked).`, exit 0;
+`python3 tools/pagelint.py --plant` → `9 of 9 plants behave.`
+
+### Task 4.2 — the criteria with an instrument: AC1, AC3, AC4, AC5, AC10
+
+Every command below was re-run at `0d531c3`, not quoted from phases 1 and 2. The three builds
+(`tools/README.md` row 9's recipe) ran first, under the default SDK (11.0.100), with 0 errors each.
+`refs-v4` printed the one `System.IO.Hashing 11.0.0 doesn't support net9.0` warning that task 2.9
+records. `S` is the session scratchpad.
+
+**The scratch pages.** Five pages were written to `S`: `ZzScratch042TimeoutAsync`,
+`…TimeoutSync`, `…Fence4`, `…Fence3` and `…Mixed`. Each has an H1, a `Reference` banner, an opening
+sentence and one case. `pagelint.py <path>` refuses a path outside `contents/`, and so does
+`blockcheck.py --explain <id>`. So each instrument ran two ways, as in tasks 1.5 and 2.7.
+**Method 1** used the module API on the page in `S`. **Method 2** used the real CLI on a copy in
+`contents/` (untracked, not in `SUMMARY.md`), and the copy was deleted straight after its run. At the
+end, `ls contents | grep -c ZzScratch` → **0** and `git status --porcelain` → empty.
+
+#### AC1 — `[TimeoutPolicy]` above `HandleAsync` is an error under rule 8
+
+**Criterion** (`requirements.md:251`–`254`): *"`[TimeoutPolicy]` above `HandleAsync` is an error
+under rule 8. **Instrument:** a scratch page carrying it under `python3 tools/pagelint.py <scratch>`
+reports `ATTRIBUTE KIND` ×1, and a *control* with `[TimeoutPolicy]` above `Handle` reports 0. Mirror
+it as a plant: `python3 tools/pagelint.py --plant` prints one more OK line than the **5** it prints
+today."*
+
+| Case | Method 1, `pagelint.check_attribute_kind(Page(…))` | Method 2, `python3 tools/pagelint.py contents/ZzScratch042<case>.md` |
+|---|---|---|
+| `[TimeoutPolicy]` above `HandleAsync` (known present) | `ATTRIBUTE KIND` ×**1** | ×1, exit **1**; repo-wide with the page present → `1 errors, 89 warnings … across 163 pages.`, exit **1** |
+| `[TimeoutPolicy]` above `Handle` (control, known absent) | ×**0** | `0 errors, 0 warnings across 1 pages.`, exit **0** |
+
+```text
+contents/ZzScratch042TimeoutAsync.md:14: ATTRIBUTE KIND: [TimeoutPolicy] has no async form, and is on HandleAsync. Use [UseResiliencePipelineAsync], or mark the block <!-- pagelint: attr-mismatch-intended <reason> --> if the mismatch is the point
+```
+
+**The plant half.** The string counted is a line that opens `OK ` in `--plant`'s stdout (obligation 10).
+*Today* in the criterion means the commit the spec started from, `2735b4d`. That commit's
+`tools/pagelint.py` and `tools/linkcheck.py` were extracted with `git show` into `S/old/`, and
+`--plant` was run from there.
+
+| Commit | `grep -c '^OK ' <stdout>` | The summary line | Exit |
+|---|---|---|---|
+| `2735b4d` | **5** | `5 of 5 plants behave.` | 0 |
+| `0d531c3` | **9** | `9 of 9 plants behave.` | 0 |
+
+The `^FAIL` count is 0 at both commits. The two `SYNC_ONLY` plants print
+`OK sync-only [TimeoutPolicy] on HandleAsync: ATTRIBUTE KIND x1, expected x1` and
+`OK sync-only [TimeoutPolicy] on Handle: ATTRIBUTE KIND x0, expected x0`.
+
+**Said one more; measured four.** This is design D8 (`design.md:36`, and § *Questions for the design
+review* 2), which task 4.5 is to enter in the § *Defect ledger* as *"AC1 said one more; measured
+four"*. It is not entered here. Two of the four new plants are AC1's: the case and its control. The
+other two are AC4's fence pair. The design recommended reading AC1 as *at least one more*, and the
+design was approved with that recommendation in it.
+
+**Verdict: met.** The case gives ×1 and the control ×0 by both methods. `--plant` prints 9 `OK` lines
+against 5, which is at least one more.
+
+#### AC3 — `Logging.md` #5 builds
+
+**Criterion** (`requirements.md:259`–`262`): *"`Logging.md` #5 builds. **Instrument:** `python3
+tools/blockcheck.py --report` — FAILED falls by at least 1, BUILT rises by the same, and 0 findings.
+Every other block whose status moved is **listed in `tasks.md`**; the join is a command, e.g.
+`python3 tools/blockcheck.py --report > after.txt` diffed against a `before.txt` taken at the commit
+before the change, on the 10.8.2 pin."*
+
+`python3 tools/blockcheck.py --report S/report.txt`, exit **0**:
+
+```text
+27 analyzer assemblies, 7 source generators
+969 blocks, 866 built, 103 failing, 93 scaffold unit(s)
+29 analyzer assemblies, 7 source generators (v4 pin)
+28 blocks, 28 built, 0 failing, 4 scaffold unit(s) (v4 pin)
+997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE
+baseline: 893 blocks required to build
+scaffold rule: 97 units checked, 0 violations, 0 compile errors
+pin rule: 4 pages on the v4 pin, 0 violations
+0 findings, 29 skipped
+```
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| Verdicts, now against *before* | the summary line above: 893 / 75 / 29 / 0 | `grep -cE '^<V>\s'` per verdict over `S/report.txt` → 893 / 75 / 29 / 0; over `probe/before.txt` → 892 / 76 / 29 / 0. FAILED −1, BUILT +1 | yes |
+| Rows that moved | `diff <(grep -E '^(BUILT\|FAILED\|SKIPPED\|NOT_COMPILABLE)\s' probe/before.txt) <(… S/report.txt)` → one hunk, `504c504`: `FAILED contents/Logging.md 5 Logging_5 1 CS8795` → `BUILT … 0` | the same `diff` against `probe/after.txt` → exit **0**, no difference, so nothing has moved since task 2.6 | yes |
+| Baseline | `baseline: 893 blocks required to build` | `grep -vcE '^\s*(#\|$)' tools/blockcheck/baseline.tsv` → **893**; its row `contents/Logging.md 5 LoggingContext.cs 16ff3cb` | yes |
+| `Logging.md` #5's ordinal (obligation 9) | `python3 tools/blockcheck.py --list \| grep Logging.md` → ordinals 1–5, the fifth `types` | `` grep -nE '^ {0,3}```' contents/Logging.md \| awk 'NR%2==1' \| sed -n 5p `` → `121:```csharp` | yes |
+
+No other block moved, so no block needs listing. **Two-way, on the generators.** Logging.md's five
+blocks were staged into `S/stage` with `blockcheck.stage_by_pin`, which wrote the tool's own
+27-line `analyzers.txt`. The Roslyn tool (`dotnet tools/blockcheck/bin/Release/net9.0/blockcheck.dll
+S/stage/main <refs.txt>`) then ran twice. The list was emptied in the staged copy only.
+
+| `analyzers.txt` | stderr | `Logging_5` |
+|---|---|---|
+| as written (known present) | `27 analyzer assemblies, 7 source generators`; `5 blocks, 5 built, 0 failing` | `BUILT 0` |
+| emptied with `: >` (known absent) | `0 analyzer assemblies, 0 source generators`; `5 blocks, 4 built, 1 failing` | `FAILED 1 CS8795` |
+
+Through the CLI, `python3 tools/blockcheck.py --explain Logging_5` → exit 0, stdout **0 bytes**,
+stderr `1 blocks explained, 0 diagnostics`, `second compile: 0 diagnostics`.
+
+**Verdict: met.** FAILED falls by 1, BUILT rises by 1, there are 0 findings, and the only row that
+moved is `Logging_5`.
+
+#### AC4 — a fence at four spaces is an error
+
+**Criterion** (`requirements.md:263`–`265`): *"A fence at four spaces is an error. **Instrument:** a
+plant for it under `--plant`, plus `python3 tools/pagelint.py` reporting 0 `INDENTED FENCE` across the
+corpus (the 24 three-space fences remain legal, so **a plant at three spaces expects 0 hits**)."*
+
+The strings counted are `INDENTED FENCE` in `pagelint`'s output, and a line matching
+`^( {4,}|\t)(`{3,}|~{3,})` (obligation 10).
+
+| Figure | Method 1 | Method 2 | Agree |
+|---|---|---|---|
+| The plant pair | `--plant` → `OK a csharp fence at four spaces: INDENTED FENCE x1, expected x1` and `OK a csharp fence at three spaces: INDENTED FENCE x0, expected x0` | the scratch pages: `…Fence4` → `check_indented_fence` ×**1**, and the CLI reports `contents/ZzScratch042Fence4.md:7: INDENTED FENCE: …`, exit **1**, or repo-wide `1 errors … across 163 pages.`, exit **1**. `…Fence3` (control) → ×**0**, CLI `0 errors, 0 warnings`, exit **0** | yes |
+| Corpus `INDENTED FENCE` | `python3 tools/pagelint.py` → exit 0, `0 errors, 89 warnings (using-directive debt: 89 blocks across 29 pages) across 162 pages.`; `grep -c 'INDENTED FENCE'` over its output → **0** | `grep -rnE '^( {4,}\|\t)(`{3,}\|~{3,})' contents/ README.md \| wc -l` → **0**; `check_indented_fence` summed over every `Page` → **0** | yes |
+| The 24 three-space fences | `grep -rnE '^ {3}(`{3,}\|~{3,})' contents/ \| wc -l` → **24** lines (`CloudEventsSupport.md` 12, `CustomScheduler.md` 8, `PostgreSQLMessageBroker.md` 2, `Telemetry.md` 2) | `Page.blocks` opening-fence indent histogram → `{0: 1205, 3: 12}`: 12 blocks, each with an opening and a closing fence, so 24 lines | yes |
+
+**Verdict: met.**
+
+#### AC5 — `--plant` fails when a plant is removed
+
+**Criterion** (`requirements.md:266`–`268`): *"`--plant` fails when a plant is removed.
+**Instrument:** delete one plant locally, run `python3 tools/pagelint.py --plant; echo $?` → non-zero;
+restore it → 0. This **is a red-proof** and its output goes in `tasks.md`."*
+
+Task 1.5 deleted the three-space fence plant. This run deleted a different one, `sync-only
+[TimeoutPolicy] on HandleAsync`. It removed the entry's two lines from `PLANTS` in the working tree,
+then restored them with `git checkout tools/pagelint.py`:
+
+```text
+$ git diff --stat tools/pagelint.py                               # one plant deleted
+ tools/pagelint.py | 2 --
+$ python3 tools/pagelint.py --plant; echo "exit $?"
+OK     sync attribute on HandleAsync: ATTRIBUTE KIND x1, expected x1
+OK     ...Async attribute on Handle: ATTRIBUTE KIND x1, expected x1
+OK     matched pair, sync on Handle: ATTRIBUTE KIND x0, expected x0
+OK     mismatch under a marker with a reason: ATTRIBUTE KIND x0, expected x0
+OK     a marker with no reason: ATTRIBUTE KIND MARKER x1, expected x1
+OK     sync-only [TimeoutPolicy] on Handle: ATTRIBUTE KIND x0, expected x0
+OK     a csharp fence at four spaces: INDENTED FENCE x1, expected x1
+OK     a csharp fence at three spaces: INDENTED FENCE x0, expected x0
+
+PLANTS has 8 entries, EXPECTED_PLANTS is 9: the table and the count must change together.
+exit 1
+
+$ git checkout tools/pagelint.py                                  # restored
+$ python3 tools/pagelint.py --plant; echo "exit $?"
+9 of 9 plants behave.
+exit 0
+```
+
+Every remaining plant still prints `OK` when one is deleted. So the failure comes from the declared
+count, which is what ledger 89 asks for, and not from a misbehaving plant. Afterwards
+`git diff --stat tools/pagelint.py` → empty.
+
+**Verdict: met.**
+
+#### AC10 — `--explain` prints the second compile
+
+**Criterion** (`requirements.md:280`–`281`): *"`--explain` prints the second compile.
+**Instrument:** run it on a block 018 found mixed (`probe/second.py` names them) and compare to that
+script's output."* No corpus block is mixed at this commit, so defect ledger row 5's ruling sets the
+cases: a planted mixed page, a corpus FAILED block whose two sections are equal, and `Logging_5` as
+the control. `--explain`'s second section is its stdout after the first compile's rows, split at the
+count that stderr gives.
+
+| Case | `python3 tools/blockcheck.py --explain <id>` | `python3 spec/018-compile_residual/probe/second.py S/<dir> <page>` | Agree |
+|---|---|---|---|
+| Planted `ZzScratch042Mixed_1`: `using System;`, then `new Stopwatch()` and `int count = "text";` (known present) | exit 0. First: `CS0246 9:25` (`Stopwatch`), `CS0029 10:21`. Stderr `1 blocks explained, 2 diagnostics`, `settled after 1 round(s)`, `ZzScratch042Mixed_1: using System.Diagnostics`, `1 diagnostics`. Second: `CS0029 11:21 Cannot implicitly convert type 'string' to 'int'` | exit 0: `ZzScratch042Mixed_1 CS0029 11:21 Cannot implicitly convert type 'string' to 'int'`; stderr `1 defect`, `settled after 1 round(s)` | yes. `diff` of `cut -f1-3` and of the whole row → exit 0 |
+| Corpus `ParameterizedQueryPatterns_2` (sections equal) | exit 0. The first and second sections are both `CS0246 11:23`, `CS0246 21:9`, `CS0117 30:17`. Stderr `settled after 0 round(s)`, `no \`using\` resolves, nothing supplied`, `3 diagnostics` | exit 0, 13 rows for the page. `awk -F'\t' '$1=="ParameterizedQueryPatterns_2"'` → the same three | yes. `diff` of the whole rows → exit 0 |
+| `Logging_5`, which builds (control, known absent) | exit 0, stdout **0 bytes**, `second compile: 0 of 1 block(s) FAILED`, `0 diagnostics` | stdout **0 bytes**, exit 1, `5 blocks, none FAILED: nothing to classify`, `--classify exited 2` | yes, neither prints a row |
+
+**Two-way.** On the planted block, `diff` of the first section's code and `line:col` against the
+second's exits **1**: `CS0246 9:25` and `CS0029 10:21` against `CS0029 11:21`. On
+`ParameterizedQueryPatterns_2` the same `diff` exits **0**. So `--explain` shows two different
+sections when it supplies a `using`, and equal ones when it does not. `second.py` agrees with it both
+times.
+
+**Verdict: met.**
+
+#### Task 4.2 summary
+
+| AC | Instrument, re-run at `0d531c3` | Red-proof or control, both directions | Verdict |
+|---|---|---|---|
+| 1 | scratch case ×1, control ×0; `--plant` 9 `OK` lines against 5 at `2735b4d` | case ×1 against control ×0, by API and by CLI | met. Said one more; measured four (design D8) |
+| 3 | `--report` 997 / 893 / 75 / 29, 0 findings, one moved row | `Logging_5` BUILT with `analyzers.txt`, FAILED `CS8795` with it emptied | met |
+| 4 | corpus 0 `INDENTED FENCE`, by two methods | four spaces ×1 against three ×0, as plant and as scratch page | met |
+| 5 | `--plant` exit 1 with a plant deleted | exit 0 and `9 of 9` once restored | met |
+| 10 | `--explain` agrees with `second.py` row for row | sections differ on the planted block and are equal on the corpus block; `Logging_5` prints nothing in either | met |
+
+No criterion is unmet, and no mismatch appeared other than D8. The defect ledger gains no row from
+this task.
+
+**Gates at this task.** `python3 tools/pagelint.py` → `0 errors, 89 warnings … across 162 pages`, exit 0;
+`python3 tools/linkcheck.py` → `No broken internal links (170 files checked).`, exit 0;
+`python3 tools/pagelint.py --plant` → `9 of 9 plants behave.`, exit 0; `blockcheck --report` as in AC3, exit 0.
+
+### Task 4.3 — AC7 and AC8: every gate against its README row, and both issues closed
+
+Every command was re-run at `3482d00`, not quoted from a phase. The three builds in row 9's recipe ran
+first under the default SDK (11.0.100): 0 errors each, and `refs-v4` printed its one
+`System.IO.Hashing` warning. `S` is the session scratchpad.
+
+#### AC7 — every gate figure at close matches `tools/README.md`
+
+**Criterion** (`requirements.md:272`–`275`): *"Every gate figure at close matches `tools/README.md`.
+**Instrument:** run the commands in § *Instruments and expected figures*, `python3 tools/urlmap.py` and
+its `--verify`, and compare each to its row; `linkcheck` reports 0 orphans. Where a figure moved, the
+README row moved with it **in the same commit** (`git log -p -- tools/README.md`)."*
+
+**The figures.** Each command is the README row's own. Method 2 counts the same thing a different way.
+
+| # | Command, exit | README figure | Measured (method 1: the gate) | Method 2 | Agrees |
+|---|---|---|---|---|---|
+| 1 | `python3 tools/linkcheck.py`, **0** | 170 files, 0 broken | `No broken internal links (170 files checked).`; `grep -c ORPHAN` → **0** | `find` over the tree, pruning `SKIP_DIRS` and `SKIP_FILES` (`tools/linkcheck.py:52`–`55`) → **170**; `git ls-files '*.md'` under the same filter → **170** | yes |
+| 2 | `python3 tools/pagelint.py`, **0** | 0 errors, 89 warnings, 162 pages; 1 block marked | `0 errors, 89 warnings (using-directive debt: 89 blocks across 29 pages) across 162 pages.`; `1 block(s) marked attr-mismatch-intended` (`PipelineValidation.md:275`) | `ls contents/*.md \| wc -l` + `README.md` → **162**; `grep -c 'USING DIRECTIVES (warning)'` → **89**; finding lines without `(warning)` → **1**, the marker line only | yes |
+| — | `python3 tools/pagelint.py --plant`, **0** | *nine in-memory plants* (the README's `--plant` line) | `9 of 9 plants behave.` | `grep -c '^OK '` → **9**, `grep -c '^FAIL'` → **0**; `EXPECTED_PLANTS = 9` | yes |
+| 3 | `python3 tools/urlmap.py --check-shape`, **0** | 161 pages, 12 sections, widest 12 of 20, deepest 4 of 4 | `0 shape failures — 161 pages, 12 sections, deepest 4 of 4 segments, widest 12 of 20 top-level entries` | `grep -c 'contents/' SUMMARY.md` → **161**; `grep -c '^## ' SUMMARY.md` → **12** | yes |
+| 4 | `python3 tools/urlmap.py --check-redirects`, **0** | 77 entries, 7858 bytes | `0 redirect failures — 77 entries, 7858 bytes, all printable ASCII` | non-comment lines under `redirects:` in `.gitbook.yaml` → **77**; `wc -c .gitbook.yaml` → **7858** | yes |
+| 5 | `python3 tools/versioncheck.py`, **0** | 0 stale pins of 18, across 5 pages | `0 stale pins of 18 examined across 5 page(s).` | `--version X.Y.Z` and `Version="X.Y.Z"` on a `Paramore.Brighter*` package, counted over `TUTORIAL_PAGES` (`tools/versioncheck.py:80`) → 4 + 6 + 5 + 2 + 1 = **18** over **5** pages | yes |
+| 6 | `dotnet run --project tools/optioncheck`, **0** | 0 mismatches across 59 tables, 538 rows | `0 mismatches across 59 tables and 538 rows.` | none taken: the figure is the gate's own walk of the marked tables, and no independent count was made | yes, by one method |
+| 7 | `python3 tools/urlmap.py --verify`, **0** | 161 predicted = 161 published | `predicted 161, published 161, 161 agree` | `python3 tools/urlmap.py` (no flag), exit **0** → **161** tab-separated rows, which is the predicted side | yes |
+| 8 | `python3 tools/symbolcheck.py`, **0** | 0 findings — 25 entries, 161 pages, 14 silenced | `No watchlisted symbols found (25 entries, 161 pages checked, 14 silenced).` | `grep -vcE '^\s*(#\|$)' tools/symbolwatch.tsv` → 26, less its header row → **25** | yes |
+| 9 | `python3 tools/blockcheck.py --report S/report.txt`, **0** | 997 / 893 / 75 / 29 / 0, 0 findings, 29 skipped; 579 and 580 reference assemblies; 27, 7 and 29, 7; v4 28 of 28; 97 units, 0, 0; 4 pages, 0 | `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`; `579` / `580 reference assemblies`; `27 analyzer assemblies, 7 source generators` / `29 …, 7 … (v4 pin)`; `28 blocks, 28 built`; `baseline: 893`; `scaffold rule: 97 units checked, 0 violations, 0 compile errors`; `pin rule: 4 pages on the v4 pin, 0 violations`; `0 findings, 29 skipped` | `grep -cE '^<V>\s'` per verdict over `S/report.txt` → 893 / 75 / 29 / 0; `.dll` lines in each pin's `refs.txt` → **579** and **580**; `len(blockcheck.analyzer_list(pin))` → **27** and **29**; baseline rows → **893**; 93 + 4 per-pin scaffold units → **97**. The generator count, 7, was taken by one method | yes |
+
+No gate exited 2 under its README command. **One command in the criterion's own table does.**
+`requirements.md:100` gives `optioncheck`'s re-run command as `python3 tools/optioncheck.py`, which
+exits **2** (`can't open file … tools/optioncheck.py`). Under that command `optioncheck` is
+**unchecked**, not clean. Row 6's command, `dotnet run --project tools/optioncheck`, is the one
+recorded above. Defect ledger row 16.
+
+**The figures agree.** All ten figures match their README entries, `linkcheck` reports 0 orphans, and
+no gate exited 2 under its README command.
+
+**The same-commit clause.** Obligation 7 (`tasks.md:42`) and the constraint at
+`requirements.md:235`–`236` say *"Every commit that changes a gate figure changes the
+`tools/README.md` row in the same commit"*. The wording names the commit, not the PR. Three commits
+changed `tools/README.md` after `2735b4d`
+(`git log --oneline 2735b4d..HEAD -- tools/README.md`): `823fca8`, `6a88fe8` and `21c1c6c`. Each
+gate's output was measured at the commits on either side of the change. `blockcheck --report` ran in
+detached worktrees under `S`, with its three builds done in each, and `--plant` ran from each commit's
+`tools/pagelint.py` and `tools/linkcheck.py`, extracted with `git show` into `S`.
+
+| Figure | Gate output before → after, at the commit that moved it | README figure moved at | Same commit? |
+|---|---|---|---|
+| Row 1, `linkcheck` files | 169 at `9b33e37~1` → **170** at `9b33e37` (bugfix 0004, before this spec), counted with `git ls-tree -r` under linkcheck's filter | `823fca8` (task 1.7): `**169 files` → `**170 files` | **no** — row 15 |
+| `--plant` count | `5 of 5` at `2735b4d`, `184551b` and `1e95404` → **`9 of 9`** at `71e62f9` (task 1.4; `EXPECTED_PLANTS = 9` first appears there) | `823fca8` (task 1.7): *five in-memory plants* → *nine*. At `71e62f9` the README still said *five* | **no** — row 14 |
+| Row 9, verdicts | `0b8695b` → `892 BUILT, 76 FAILED`, exit 0 → `16ff3cb` (task 2.3) → **`893 BUILT, 75 FAILED`**. The verdict `diff` between the two is one row: `FAILED … Logging_5 1 CS8795` → `BUILT … 0` | `21c1c6c` (task 2.8). At `16ff3cb` and `f921ffe` row 9 still reads `892 BUILT, 76 FAILED` | **no** — row 13 |
+| Row 9, analyzer scope lines | absent at `0b8695b` → `27 analyzer assemblies, 7 source generators` and `29, 7 (v4 pin)` at `16ff3cb` | `21c1c6c` | **no** — row 13 |
+| Row 9, baseline | `baseline: 892` at `16ff3cb` → **893** at `f921ffe` (task 2.6), with `1 findings`, exit **1** at `16ff3cb` (`Logging.md:121 block 5 -- BUILT, not in the baseline`) → `0 findings`, exit **0** at `f921ffe` | `21c1c6c`, in the *Row 9 moved* paragraph (*"the baseline went 892 → 893"*) | **no** — row 13 |
+| `--explain` prose | not a figure. `6a88fe8` (task 2.4) changed the README's description of `--explain`'s output in the commit that changed `--explain` | `6a88fe8` | yes |
+
+At `f921ffe` the report's verdict rows equal the close's (`diff` exit **0**). So nothing has moved
+since then, and the README has agreed with the gate since `21c1c6c`.
+
+**Where the split came from.** The approved task list schedules it. Task 1.4 moves the plant count and
+task 1.7 moves its prose. Task 2.3 moves row 9's verdicts, task 2.6 its baseline, and task 2.8 the row
+(`tasks.md` *Task 1.7*: *"Notes: depends on 1.4"*; *Task 2.8*: *"Update `tools/README.md` … with the
+figures"*). Each split stayed inside one PR (#223 and #225). Row 1's figure moved before the spec
+began, and this spec repaired the row.
+
+**Verdict: the figures are met; the same-commit clause is not.** Every figure at close matches its row.
+But three README figures, row 9's among them, moved in a later commit than the one that moved the gate.
+The clause reads *commit*, not *PR*, so it is recorded in ledger rows 13–15 and left for the
+maintainer's ruling.
+
+#### AC8 — #211 and #212 are closed by merged PRs
+
+**Criterion** (`requirements.md:276`–`277`): *"#211 and #212 are closed by merged PRs. **Instrument:**
+`gh issue view 211 --json state,closedByPullRequestsReferences` and `212`."*
+
+| Issue | `state` | `closedByPullRequestsReferences` | `closedAt` | `gh pr view N --json state,mergedAt,mergeCommit` |
+|---|---|---|---|---|
+| #211 | `CLOSED` | `[{number: 223, repository: BrighterCommand/Docs}]` | 2026-12-07T07:56:38Z | #223 `MERGED` 2026-12-07T07:56:37Z, `f3cd3c7`, *spec 019 phase 1: pagelint — SYNC_ONLY, INDENTED FENCE, plant count* |
+| #212 | `CLOSED` | `[{number: 225, repository: BrighterCommand/Docs}]` | 2026-12-08T19:04:01Z | #225 `MERGED` 2026-12-08T19:04:00Z, `95b5063`, *spec 019 phase 2: blockcheck — source generators (#212), --explain's second compile* |
+
+Each issue closed one second after its PR merged, so the merge closed it.
+
+**Verdict: met.**
+
+#### Task 4.3 summary
+
+| AC | Instrument, re-run at `3482d00` | Verdict |
+|---|---|---|
+| 7 | nine rows, `--plant`, `urlmap.py` and `--verify`: every figure agrees with its README entry, 0 orphans, no exit 2 under a README command | figures **met**. Same-commit clause **not met** for row 9 and the `--plant` prose within their PRs, and for row 1 across bugfix 0004 (rows 13–15). Ruling needed |
+| 8 | `gh issue view` 211 and 212 → `CLOSED` by #223 and #225, both `MERGED` | met |
+
+After the run, `git worktree list` shows only the main tree and `git status --porcelain` is empty.
+
+### Task 4.4 — the backwards check
+
+Run at `198d08b` (`git rev-parse HEAD`), against `2735b4d`, *spec: 019 tooling friction — requirements
+approved* (2026-11-30 22:56).
+
+#### `contents/`
+
+| Method | Command | Output |
+|---|---|---|
+| 1 | `git diff --stat 2735b4d -- contents/` | `contents/ReactorAndProactor.md \| 2 +-`, `1 file changed, 1 insertion(+), 1 deletion(-)` |
+| 2 | `git diff --name-only 2735b4d -- contents \| wc -l` | **1** |
+| 3 | `git log --name-only --format= 2735b4d..HEAD -- contents \| sort -u` | `contents/ReactorAndProactor.md` |
+
+The three agree. The one file is design § *Phase 3*'s (`design.md:238`). **Met.**
+
+#### The sibling repositories
+
+| Command | Output | Note |
+|---|---|---|
+| `git -C ../Brighter status --short` | *(empty)* | Met. HEAD `05bfe90` on `docs/0040-requirements-amendment`. Its reflog shows eight commits from 2026-12-07 08:02 to 2026-12-08 19:12, all on Brighter's own spec 0040. None names spec 019, and none came from this programme |
+| `git -C ../Darker status --short` | ` M Directory.Packages.props` and `?? Darker.sln` | **Not met.** HEAD `2f76cda` (2026-01-18) on `master`. Its reflog ends at 2026-01-18 15:35, and both files predate `2735b4d` (`stat`: `Directory.Packages.props` 2026-01-18 15:35, `Darker.sln` 2025-11-17). The diff moves ten package versions, for example `Polly` 8.5.2 → 8.6.5. The files were not touched. Ledger row 17 |
+
+#### Every changed file, against the design
+
+`git diff --stat 2735b4d` lists **31 files** (5051 insertions, 184 deletions). `git ls-files` tracks all
+31, and `git status --porcelain` is empty.
+
+| File | Commit(s) | Where `design.md` names it |
+|---|---|---|
+| `contents/ReactorAndProactor.md` | `e53721c` | `:15`, `:238` (§ *Phase 3*) |
+| `CLAUDE.md` | `301f0f6`, `21c1c6c` | `:14`, `:181` (§ *Phase 1*), `:219` (§ *Phase 2*) |
+| `tools/pagelint.py` | phase 1 | `:13`, `:180` |
+| `tools/blockcheck.py` | phase 2 | `:14`, `:215` |
+| `tools/blockcheck/Program.cs` | phase 2 | `:14`, `:216` |
+| `tools/blockcheck/baseline.tsv` | `f921ffe` | `:217` (not in `:13`–`:15`'s list) |
+| `tools/README.md` | `823fca8`, `6a88fe8`, `21c1c6c`, and `1d1c8de` (non-programme, below) | `:14`, `:182`, `:218` |
+| `.claude/commands/spec/tasks.md` | phase 3 | `:15` (the directory), `:239` |
+| `.claude/commands/spec/implement.md` | phase 3 | `:15`, `:240` |
+| `.claude/commands/spec/ralph-implement.md` | phase 3 | `:15`, `:240` |
+| `.claude/commands/spec/review.md` | `acc9a00` (task 2.9, ledger row 8) | `:15`, the directory only. No per-phase table names it; ledger row 8 is the record |
+| `spec/019-tooling_friction/probe/analyzers/{analyzers-nobinder.txt.example,blockcheck-generators.patch,select.py}`, `probe/pipeline-mix/{Program.cs,mix.csproj}` | `9700e5a`, and `9679401` for `Program.cs` | `:43` (*"the probes are in `spec/019-tooling_friction/probe/`"*); `:51`, `:54`, `:139` name the patch, `select.py` and `pipeline-mix` |
+| `spec/019-tooling_friction/probe/before.txt`, `after.txt`, `permcheck.py` | `bb1174a`, `f921ffe`, `75ac0de` | `:43`, the directory only. They were added after the design. Tasks 2.1, 2.6 and 3.5 name them |
+| `spec/019-tooling_friction/.design-approved` | `2b34101` | `:4` |
+| `spec/019-tooling_friction/design.md`, `tasks.md`, `.tasks-approved` | `9700e5a` and `2b34101`; `a2cb3ee` onward; `a239daa` | **not named.** These are the spec workflow's own artefacts. Ledger row 18 |
+| `spec/002-error_handling/.accepted`, `spec/003-pipeline-validation-at-startup/.accepted` and `.tasks-approved`, `spec/004-asyncapi/.accepted`, `spec/005-database_migration/.accepted`, `spec/006-validation-attribute/.accepted`, `spec/007-distributed_lock/.accepted`, `spec/008-replay_on_seen/.accepted` | `af9b27e` (non-programme, below) | **not named.** Ledger row 19 |
+
+`spec/019-tooling_friction/README.md` and `requirements.md` are unchanged since `2735b4d`.
+
+#### Commits in the range that are not this programme's
+
+`git log --format='%h %an %s' 2735b4d..HEAD` lists 44 commits (`git log --oneline 2735b4d..HEAD | wc -l`). Excluding the `docs: 019` and `spec: 019`
+subjects and the merges of PRs #223, #225 and #226 leaves two non-merge commits and one merged PR:
+
+| Commit | Author | Subject | Files |
+|---|---|---|---|
+| `1d1c8de` (PR #224, merged at `85625e8` with `641169a` merging `master` into it) | Ian Cooper | *tools: linkcheck row 1 reads 170 files at bugfix 0004* | `tools/README.md` row 1. The design names the file, so no row. The same figure is ledger rows 1 and 15 |
+| `af9b27e` | iancooper | *spec: record acceptance for specs 002-008* | the eight marker files above. Ledger row 19 |
+
+`git log HEAD..master` is empty, so `master` carries nothing this branch lacks.
+
+**Verdict: `contents/` met; `../Brighter` met; `../Darker` not met (row 17); "every other changed file is one
+the design names" not met for eleven files (rows 18 and 19).** Ruling needed.
 
 ## Defect ledger
 
-| # | Said | Measured | Found by |
-|---|---|---|---|
-| 1 | `tools/README.md` row 1: **169 files** (design D2) | `python3 tools/linkcheck.py` → **170**; bugfix 0004's record is a file it walks | re-derivation (task 1.1 gate run) |
-| 2 | `tools/README.md:241`: the *five in-memory plants* prose (design D9, as first written) | the sentence is at line **248** | re-derivation (design review) |
-| 3 | `probe/analyzers/select.py`, which `design.md` § *Phase 2* names as the rule: a path is `packageFolders[0]` joined to the `libraries` key (`AWSSDK.DynamoDBv2/3.7.513.4/…`) | NuGet's folders on disk are lowercase: `ls ~/.nuget/packages \| grep -c '[A-Z]'` → **0** of 667, and **23** of `select.py`'s 25 paths name a package directory missing from `os.listdir` of that folder. They resolve only on a case-insensitive file system, and CI is `ubuntu-latest`. The library's `path` field (`awssdk.dynamodbv2/3.7.513.4`) is the on-disk name. **Ruled: accepted as implemented** — `analyzer_list` joins the `path` field | task 2.2 |
-| 4 | `design.md` § *Experiment A*: *"Six are source generators the tool loads"*, and the consequence *"every pinned generator except the opt-in one"* | `select.py`'s `'/cs' in dirname` filter drops the language-agnostic `analyzers/dotnet/` folder. `Dapper.AOT` 1.0.48 ships its generator `analyzers/dotnet/Dapper.AOT.Analyzers.dll` there (interceptors, gated by `[DapperAot]`), and MSBuild loads that folder in a C# project, so a reader's project loads it and `blockcheck` does not. `grep -rn 'DapperAot\|Dapper.AOT' contents` → **0**, so no verdict depends on it at this pin. **Ruled: include `analyzers/dotnet/`** — `analyzer_list` loads its assemblies beside the chosen `cs` folder, never the `vb` ones | task 2.2 |
-| 5 | Task 2.7's input: *"one block it [`second.py`] names as mixed"*, i.e. a corpus block whose second compile differs from its first. AC10 compares the two on such a block | At this commit **no** corpus block is given a `using`. `--classify` *settled after 0 round(s)*, `0 built-by-using`. `--explain` on all 75 FAILED ids → `nothing supplied` × **75**, and its second section equals its first (249 = 249 rows, sorted equal). A mixed block exists only planted: a scratch `Stopwatch` + `CS0029` page, where `--explain` and `second.py` agree (`CS0029 9:21`). **Ruled:** task 2.7 compares `--explain` with `second.py` on a planted mixed scratch page **and** on a real corpus FAILED block where both sections are equal, with `Logging_5` (builds) as the control | task 2.4 |
-| 6 | `design.md` § *Experiment A*, with Binder: *"**three** `scaffold unit does not compile` (`CS9137`, in `CommandProcessorConfigurationReferenceContext.cs`, `PipelineValidationContext.cs`, `SwitchingSchedulersContext.cs`)"*; task 2.5's Output: *"the three scaffold units … report `CS9137`"* | With Binder appended by hand to a staged `analyzers.txt`: `scaffold error:` lines **0**, and **three blocks** move `BUILT` → `FAILED 1 CS9137` — `CommandProcessorConfigurationReference_10`, `PipelineValidation_7`, `SwitchingSchedulers_7`, one on each of those units' pages (`866` → `863` built). The intercepted calls (`Configure<…>(…GetSection(…))`, `GetValue<bool>(…)`) are in the blocks; the units contain none. The error sits in a generated tree, which task 2.3's `OwnedByBlock` counts against the block; the probe patch counted every non-block tree against the scaffold. Without Binder: 0 `CS9137` either way. **Ruled: block attribution accepted** — task 2.5's Output reads *the three blocks on those units' pages*; a reader's build reports the error against their code | task 2.5 |
-| 7 | `spec/018-compile_residual/tasks.md` § *Blocks that stay FAILED* (line 4491): `Logging.md` #5 stays FAILED on `CS8795` `BuildingSendPipelineForCommand`, because `blockcheck` runs no source generator (design D7) | **Said FAILED; measured BUILT.** With the pin's generators running (`16ff3cb`), `probe/after.txt` row `BUILT contents/Logging.md 5 Logging_5 0`; `diff` against `probe/before.txt` → that row only; baselined at `16ff3cb`. 018's closed `tasks.md` is not edited and keeps the row as history (design § *Questions for the design review* 1, recommended, and task 2.6's Output) | instrument (#212, task 2.6) |
-| 8 | `.claude/commands/spec/review.md:43`, the `/spec:review` gate injection: builds `refs/refs.csproj` and `blockcheck.csproj`, then runs `blockcheck.py --report`. Its `allowed-tools` (`:2`) grants the same two builds | `tools/README.md` row 9's recipe needs **three** builds since spec 018 phase 2 added the v4 pin. With `tools/blockcheck/refs-v4/bin` moved aside, `python3 tools/blockcheck.py --report /dev/null` → exit **2**, *nothing was checked*. `review.md` was last changed at `e2d5915` (spec 016). It works today only where `refs-v4` was built by something else. **Ruled: fixed in task 2.9** — `review.md:43` builds `refs-v4/refs-v4.csproj` before `blockcheck.csproj`, and `:2` grants it. With `refs-v4/bin` moved aside, the new line exits 0 (`893 BUILT`, 0 findings) and the old line exits 2 | re-derivation (task 2.8's `.claude/` read) |
-| 9 | `design.md` § *Experiment D*: *"The host **started** with all eight types registered"*, and the controls `ok` | `probe/pipeline-mix/Program.cs` at `95b5063` called `host.Build()` only, never `StartAsync`, and printed no registrations; each control printed ``handled=System.Collections.Generic.List`1[System.String]``, the list's type name, so it could not show its handler ran. **Repaired in task 3.1**: the probe starts and stops the host, prints the eight registered handlers, and prints `handled=1` per control. The behaviour Experiment D records is unchanged on the repaired run, so `design.md` stands. **Ruled: accepted** — spot-checked at task 3.1, and the maintainer chose to continue | task 3.1 |
-| 10 | `.claude/commands/spec/tasks.md:63`, item 7 of *The standing obligations* (added in task 3.3): *"Measure `git diff --name-only <last close> <phase base> -- contents`"* | `tasks.md:2` `allowed-tools` grants no `git diff`, so the prose names a tool its own command cannot run. `/spec:tasks` only writes the obligation down; `/spec:implement` and `/spec:ralph-implement` run it, and both grant `Bash(git diff:*)`. **Fixed in task 3.5**: item 7 describes the measurement and points to `/spec:implement` step 3 for the command. No grant is added. **Ruled: accepted.** Task 3.4's count string, `grep -c 'git diff --name-only'`, now reads `tasks.md` **0**, `implement.md` **1**, `ralph-implement.md` **1**. That is the intended end state, not a failure of task 3.4 | instrument (`probe/permcheck.py`, task 3.5) |
-| 11 | `.claude/commands/spec/ralph-implement.md:9`, the Context injection `` !`cat spec/.current-spec 2>/dev/null \|\| echo "No active spec"` `` | `ralph-implement.md:2` grants `Bash(cat:*)` and no `echo`. `tasks.md` and `implement.md` carry the same line and grant both, and `.claude/settings.json` allows no `echo`. The line was last changed at `0dd9bbb`, when the file was created. **Fixed in task 3.5**: `Bash(echo:*)` added to `:2`. **Ruled: accepted** | instrument (`probe/permcheck.py`, task 3.5) |
+Every *said / measured* mismatch of phases 1–4, once. Rows are numbered in the order they were recorded, and rows 1–19 keep the numbers other sections cite. **Row 20 is design D8**; design D7 is row 7, D2 is row 1 and D9 is row 2. The other six design deltas have no row: D1's figures were declared 10.8.1 figures until bugfix 0004 moved the pin (`requirements.md:7`–`10`, `:242`–`245`), so their movement was predicted; D3 is a recommendation narrowed by Experiment A, and its measured residue is row 6; D4 was recorded as *said / measured* in `requirements.md:13`–`17`, which rewrote P0-3 to match, before this ledger existed; D5 measured *unchanged*; D6's claim held and Experiment D made it precise; D10's measurement agrees with the requirements (`requirements.md:124`, ledger 95).
+
+*Found by*: **instrument** where a tool or gate reported the mismatch, **re-derivation** where a count or claim was re-measured against what a spec, `tools/README.md` or a command file said.
+`awk '/^## Defect ledger/,/^## Friction ledger/' spec/019-tooling_friction/tasks.md | grep '^| [0-9]'` → **21** rows (`wc -l`). Piped on to `grep -c '| instrument ('` → **5** (rows 5, 6, 7, 10, 11), and to `grep -c '| re-derivation ('` → **16**. The last column of each row, read with `awk -F' [|] '`, gives the same 5 and 16.
+
+| # | Said | Measured | Ruling | Found by |
+|---|---|---|---|---|
+| 1 | `tools/README.md` row 1: **169 files** (design D2) | `python3 tools/linkcheck.py` → **170**; bugfix 0004's record is a file it walks | None needed: row 1 moved to **170** at `823fca8` (task 1.7) | re-derivation (task 1.1 gate run) |
+| 2 | `tools/README.md:241`: the *five in-memory plants* prose (design D9, as first written) | the sentence is at line **248** | None needed: `design.md` D9 reads line **248** from `2b34101`, the design approval | re-derivation (design review) |
+| 3 | `probe/analyzers/select.py`, which `design.md` § *Phase 2* names as the rule: a path is `packageFolders[0]` joined to the `libraries` key (`AWSSDK.DynamoDBv2/3.7.513.4/…`) | NuGet's folders on disk are lowercase: `ls ~/.nuget/packages \| grep -c '[A-Z]'` → **0** of 667, and **23** of `select.py`'s 25 paths name a package directory missing from `os.listdir` of that folder. They resolve only on a case-insensitive file system, and CI is `ubuntu-latest`. The library's `path` field (`awssdk.dynamodbv2/3.7.513.4`) is the on-disk name. | **Ruled: accepted as implemented** — `analyzer_list` joins the `path` field | re-derivation (task 2.2, `ls ~/.nuget/packages` against `select.py`'s rule) |
+| 4 | `design.md` § *Experiment A*: *"Six are source generators the tool loads"*, and the consequence *"every pinned generator except the opt-in one"* | `select.py`'s `'/cs' in dirname` filter drops the language-agnostic `analyzers/dotnet/` folder. `Dapper.AOT` 1.0.48 ships its generator `analyzers/dotnet/Dapper.AOT.Analyzers.dll` there (interceptors, gated by `[DapperAot]`), and MSBuild loads that folder in a C# project, so a reader's project loads it and `blockcheck` does not. `grep -rn 'DapperAot\|Dapper.AOT' contents` → **0**, so no verdict depends on it at this pin. | **Ruled: include `analyzers/dotnet/`** — `analyzer_list` loads its assemblies beside the chosen `cs` folder, never the `vb` ones | re-derivation (task 2.2, the analyzer folders in each pin's `project.assets.json`) |
+| 5 | Task 2.7's input: *"one block it [`second.py`] names as mixed"*, i.e. a corpus block whose second compile differs from its first. AC10 compares the two on such a block | At this commit **no** corpus block is given a `using`. `--classify` *settled after 0 round(s)*, `0 built-by-using`. `--explain` on all 75 FAILED ids → `nothing supplied` × **75**, and its second section equals its first (249 = 249 rows, sorted equal). A mixed block exists only planted: a scratch `Stopwatch` + `CS0029` page, where `--explain` and `second.py` agree (`CS0029 9:21`). | **Ruled:** task 2.7 compares `--explain` with `second.py` on a planted mixed scratch page **and** on a real corpus FAILED block where both sections are equal, with `Logging_5` (builds) as the control | instrument (`--explain` and `--classify`, task 2.4) |
+| 6 | `design.md` § *Experiment A*, with Binder: *"**three** `scaffold unit does not compile` (`CS9137`, in `CommandProcessorConfigurationReferenceContext.cs`, `PipelineValidationContext.cs`, `SwitchingSchedulersContext.cs`)"*; task 2.5's Output: *"the three scaffold units … report `CS9137`"* | With Binder appended by hand to a staged `analyzers.txt`: `scaffold error:` lines **0**, and **three blocks** move `BUILT` → `FAILED 1 CS9137` — `CommandProcessorConfigurationReference_10`, `PipelineValidation_7`, `SwitchingSchedulers_7`, one on each of those units' pages (`866` → `863` built). The intercepted calls (`Configure<…>(…GetSection(…))`, `GetValue<bool>(…)`) are in the blocks; the units contain none. The error sits in a generated tree, which task 2.3's `OwnedByBlock` counts against the block; the probe patch counted every non-block tree against the scaffold. Without Binder: 0 `CS9137` either way. | **Ruled: block attribution accepted** — task 2.5's Output reads *the three blocks on those units' pages*; a reader's build reports the error against their code | instrument (`blockcheck` with Binder's generator loaded, task 2.5) |
+| 7 | `spec/018-compile_residual/tasks.md` § *Blocks that stay FAILED* (line 4491): `Logging.md` #5 stays FAILED on `CS8795` `BuildingSendPipelineForCommand`, because `blockcheck` runs no source generator (design D7) | **Said FAILED; measured BUILT.** With the pin's generators running (`16ff3cb`), `probe/after.txt` row `BUILT contents/Logging.md 5 Logging_5 0`; `diff` against `probe/before.txt` → that row only; baselined at `16ff3cb`. | No ruling recorded beyond the design approval (`2b34101`), which carried § *Questions for the design review* 1's recommendation: 018's closed `tasks.md` is not edited and keeps the row as history, as task 2.6's Output states | instrument (#212, task 2.6) |
+| 8 | `.claude/commands/spec/review.md:43`, the `/spec:review` gate injection: builds `refs/refs.csproj` and `blockcheck.csproj`, then runs `blockcheck.py --report`. Its `allowed-tools` (`:2`) grants the same two builds | `tools/README.md` row 9's recipe needs **three** builds since spec 018 phase 2 added the v4 pin. With `tools/blockcheck/refs-v4/bin` moved aside, `python3 tools/blockcheck.py --report /dev/null` → exit **2**, *nothing was checked*. `review.md` was last changed at `e2d5915` (spec 016). It works today only where `refs-v4` was built by something else. | **Ruled: fixed in task 2.9** — `review.md:43` builds `refs-v4/refs-v4.csproj` before `blockcheck.csproj`, and `:2` grants it. With `refs-v4/bin` moved aside, the new line exits 0 (`893 BUILT`, 0 findings) and the old line exits 2 | re-derivation (task 2.8's `.claude/` read) |
+| 9 | `design.md` § *Experiment D*: *"The host **started** with all eight types registered"*, and the controls `ok` | `probe/pipeline-mix/Program.cs` at `95b5063` called `host.Build()` only, never `StartAsync`, and printed no registrations; each control printed ``handled=System.Collections.Generic.List`1[System.String]``, the list's type name, so it could not show its handler ran. | **Repaired in task 3.1**: the probe starts and stops the host, prints the eight registered handlers, and prints `handled=1` per control. The behaviour Experiment D records is unchanged on the repaired run, so `design.md` stands. **Ruled: accepted** — spot-checked at task 3.1, and the maintainer chose to continue | re-derivation (task 3.1, `probe/pipeline-mix/Program.cs` read against `design.md` § *Experiment D*) |
+| 10 | `.claude/commands/spec/tasks.md:63`, item 7 of *The standing obligations* (added in task 3.3): *"Measure `git diff --name-only <last close> <phase base> -- contents`"* | `tasks.md:2` `allowed-tools` grants no `git diff`, so the prose names a tool its own command cannot run. `/spec:tasks` only writes the obligation down; `/spec:implement` and `/spec:ralph-implement` run it, and both grant `Bash(git diff:*)`. | **Fixed in task 3.5**: item 7 describes the measurement and points to `/spec:implement` step 3 for the command. No grant is added. **Ruled: accepted.** Task 3.4's count string, `grep -c 'git diff --name-only'`, now reads `tasks.md` **0**, `implement.md` **1**, `ralph-implement.md` **1**. That is the intended end state, not a failure of task 3.4 | instrument (`probe/permcheck.py`, task 3.5) |
+| 11 | `.claude/commands/spec/ralph-implement.md:9`, the Context injection `` !`cat spec/.current-spec 2>/dev/null \|\| echo "No active spec"` `` | `ralph-implement.md:2` grants `Bash(cat:*)` and no `echo`. `tasks.md` and `implement.md` carry the same line and grant both, and `.claude/settings.json` allows no `echo`. The line was last changed at `0dd9bbb`, when the file was created. | **Fixed in task 3.5**: `Bash(echo:*)` added to `:2`. **Ruled: accepted** | instrument (`probe/permcheck.py`, task 3.5) |
+| 12 | `requirements.md:256`–`257`, AC2: *"checked by reading, by the maintainer **at the design review**, reading both against the `pagelint.py` diff"* | The design was approved at `2b34101` (2026-12-07 00:26). `git diff --stat 2735b4d 2b34101 -- tools/pagelint.py CLAUDE.md` is empty. The first `pagelint.py` change is `184551b` (task 1.2, 07:44) and the `CLAUDE.md` text is `301f0f6` (task 1.6, 07:49), both later: `git merge-base --is-ancestor 2b34101 184551b` → true. When the design was reviewed there was no diff to read. Task 4.1's Notes move the reading to phase 4, and § *Acceptance walk*, Task 4.1, prepares it there. | **Ruled: the maintainer's reading at acceptance (2026-12-08) stands in for the design review**, since no diff existed at that review | re-derivation (task 4.1) |
+| 13 | Obligation 7 (`tasks.md:42`), `requirements.md:235`–`236` and AC7 (`requirements.md:274`–`275`): *"Every commit that changes a gate figure changes the `tools/README.md` row in the same commit"*. Phase 2 kept row 9 in step this way | **Said same commit; measured three.** `blockcheck --report`, run in a worktree at each commit, reads `892 BUILT, 76 FAILED`, no analyzer line, exit 0 at `0b8695b`. At `16ff3cb` (task 2.3) it reads **`893 BUILT, 75 FAILED`**, `27 analyzer assemblies, 7 source generators` and `29, 7 (v4 pin)`, `baseline: 892`, `1 findings`, exit **1**. At `f921ffe` (task 2.6) it reads `baseline: 893`, `0 findings`, exit 0. Row 9 still read `892 BUILT, 76 FAILED` at both of those commits, and it moved only at `21c1c6c` (task 2.8). So the gate was red at `16ff3cb` and the row was stale across six commits, `16ff3cb` to `96ab70d`. All of them are inside PR #225, and the approved task list put the moves in separate tasks. | **Ruled 2026-12-08: accepted as a residual** — the figures agree; the task plan scheduled the split inside one PR; next spec schedules a gate change and its README row in one task | re-derivation (task 4.3) |
+| 14 | The same obligation, for `--plant`'s count, which § *Instruments and expected figures* (`requirements.md:96`) lists beside `pagelint` | **Said same commit; measured two.** `--plant` from each commit's `tools/pagelint.py` prints `5 of 5` at `2735b4d`, `184551b` and `1e95404`, and **`9 of 9`** at `71e62f9` (task 1.4, `EXPECTED_PLANTS = 9`). `tools/README.md` at `71e62f9` still says *rule 8's five in-memory plants*, and it moved to *nine* at `823fca8` (task 1.7). Both commits are inside PR #223. The figure is in the README's command list, not in a numbered row. | **Ruled 2026-12-08: accepted as a residual** — the figures agree; the task plan scheduled the split inside one PR; next spec schedules a gate change and its README row in one task | re-derivation (task 4.3) |
+| 15 | The same obligation, for row 1 | **Said same commit; measured two, across a merge.** The files `linkcheck` walks, counted with `git ls-tree -r` under its `SKIP_DIRS`/`SKIP_FILES`, number 169 at `9b33e37~1` and **170** at `9b33e37` (bugfix 0004, which added its record). Row 1 read `**169 files` from `9b33e37` until `823fca8` (task 1.7). The stale figure itself is row 1 of this ledger. This row records only that the gate and the README moved in different commits, one of them before the spec began. | **Ruled 2026-12-08: accepted as a residual** — the figures agree; the task plan scheduled the split inside one PR; next spec schedules a gate change and its README row in one task | re-derivation (task 4.3) |
+| 16 | `requirements.md:100`, § *Instruments and expected figures*: `optioncheck`'s re-run command is `python3 tools/optioncheck.py` | `python3 tools/optioncheck.py` → exit **2**, `can't open file '…/tools/optioncheck.py'`. Under that command nothing is checked. `tools/README.md` row 6's command, `dotnet run --project tools/optioncheck`, exits 0 with `0 mismatches across 59 tables and 538 rows.`. Task 4.3 used row 6's command. | **Ruled 2026-12-08: accepted** — requirements typo, noted and left | re-derivation (task 4.3) |
+| 17 | Task 4.4's Output: *"`git -C ../Darker status --short` … print[s] nothing"* | **Said empty; measured two lines:** ` M Directory.Packages.props` (ten package versions moved, e.g. `Polly` 8.5.2 → 8.6.5, `Microsoft.Extensions.*` 9.0.x → 10.0.1) and `?? Darker.sln`. Both predate the spec. `stat` gives 2026-01-18 15:35 and 2025-11-17, `2735b4d` is 2026-11-30, and `git -C ../Darker reflog` ends at 2026-01-18 15:35 (`2f76cda`, still HEAD). Nothing in this programme wrote to `../Darker`. Left untouched. | **Ruled 2026-12-08: accepted** — not this programme's; `../Darker` left untouched, and the check as worded cannot read clean while it is dirty | re-derivation (task 4.4) |
+| 18 | Task 4.4's Output: *"every other changed file in `git diff --stat 2735b4d` is one the design names"* | **Said named; measured three not named:** `spec/019-tooling_friction/design.md`, `tasks.md` and `.tasks-approved`. `design.md` names `probe/` (`:43`) and `.design-approved` (`:4`), but neither itself nor the task list. They are the artefacts `/spec:design` and `/spec:tasks` write. | **Ruled 2026-12-08: accepted** — the spec's own files, written by `/spec:design` and `/spec:tasks` | re-derivation (task 4.4) |
+| 19 | The same Output | **Said named; measured eight not named:** `af9b27e`, *spec: record acceptance for specs 002-008*, adds `.accepted` to `spec/002`–`spec/008` and `.tasks-approved` to `spec/003`. It is not a programme commit. It is in the range (2026-12-07 00:25, between `9700e5a` and `2b34101`) and is in every diff from `2735b4d`. | **Ruled 2026-12-08: accepted** — the acceptance record the maintainer asked for on 2026-12-07 | re-derivation (task 4.4) |
+| 20 | `requirements.md:251`–`254`, AC1: *"`python3 tools/pagelint.py --plant` prints one more OK line than the **5** it prints today"* (design D8, `design.md:36`) | **Said one more; measured four.** `grep -c '^OK '` over `--plant`'s stdout → **5** at `2735b4d` and **9** at `0d531c3` (task 4.2). `EXPECTED_PLANTS = 9` first appears at `71e62f9` (task 1.4). Two of the four new plants are AC1's case and its control; the other two are AC4's fence pair (`design.md` § *Phase 1*, *Plants*) | No ruling recorded beyond the design approval (`2b34101`), which carried § *Questions for the design review* 2's recommendation: AC1 reads *at least one more*, because dropping the control would break the requirements' two-way rule. Task 4.2 judged AC1 met on that reading | re-derivation (design D8; re-measured at task 4.2) |
+| 21 | Row 13: *"the row was stale across **four** commits"* | **Said four; measured six.** `git show <c>:tools/README.md \| grep -c '893 BUILT'` → **0** at each of `16ff3cb`, `6a88fe8`, `aea3a1f`, `4805530`, `f921ffe` and `96ab70d`, and **1** at `21c1c6c`; `git log --oneline 16ff3cb~1..21c1c6c~1 \| wc -l` → **6**. The gate read `893 BUILT` at each of the six: task 2.3's, 2.4's, 2.5's, 2.6's and 2.7's own `--report` runs record it, and `git diff --stat 16ff3cb 96ab70d -- contents SUMMARY.md tools/blockcheck/` names only `baseline.tsv`. Row 13's figure now reads six | **Ruled 2026-12-09: confirmed** — row 13's figure rewritten to six under obligation 2; its ruling stands | re-derivation (task 4.6) |
 
 The ten grants that task 3.5 ruled *reached* (its § *Grant → prose* table, `ruled` rows) are kept as recorded. That is the maintainer's ruling at task 3.6, and none was removed.
 
 ## Friction ledger
 
-| # | Friction | What it cost | The next spec should |
-|---|---|---|---|
-| | | | |
+The ledger stood at **100** when 019 opened (`spec/018-compile_residual/tasks.md` § *Friction ledger*, 81–100).
+019 wrote none as it went. Every entry below is read from phases 1–4's *as executed* sections, the § *Defect
+ledger*, `git log 2735b4d..HEAD`, `PROMPT.md`'s START HERE block and the session's own log, and each names where
+it was met. An entry is here because it cost a task, a ruling, a re-run or a PAUSE, or because it let a defect
+through. Frictions with one cause are merged. Written at `4fd8fcb`.
+
+`awk '/^## Friction ledger/,0' spec/019-tooling_friction/tasks.md | grep -cE '^\| \*\*1[0-9]{2}\*\* \|'` → **11**
+(101–111). `grep -cE '^\| \*\*(10[1-9]|11[01])\*\* \|' spec/019-tooling_friction/tasks.md` → **11**.
+
+| # | What got in the way | Where it was met | What it cost | What the next spec should do |
+|---:|---|---|---|---|
+| **101** | **The design's probes had four defects, and each was found only when a task ran the probe.** `probe/analyzers/select.py` joined the `libraries` key, which resolves only on a case-insensitive file system (defect 3). It also dropped `analyzers/dotnet/` (4). `blockcheck-generators.patch` charged errors in a generated tree to the scaffold, so § *Experiment A* and task 2.5's Output named three scaffold units where three blocks moved (6). `probe/pipeline-mix` never started the host, and its controls printed a type name, not a count (9) | § *Phase 2 as executed*, tasks 2.2 and 2.5; § *Phase 3 as executed*, task 3.1; defect rows 3, 4, 6, 9; `0b8695b`, `aea3a1f`, `4805530`, `9679401` | **4** rulings. Task 2.2 took a follow-up commit (`0b8695b`), and task 2.5 took two commits either side of a PAUSE (`aea3a1f`, `4805530`). Task 3.1 changed `Program.cs` in three places before the run it records | Before the design review, red-prove each probe that an experiment cites, under CI's conditions: on a case-sensitive file system, two-way, with each claim in the experiment's prose traced to a line the probe prints. A claim with no printed line, such as Experiment D's *host started*, is not yet supported |
+| **102** | **Four criteria or task inputs could not be met as worded.** AC10 and task 2.7 named a mixed corpus block, and none exists at this pin (defect 5). AC2 asked for a reading *at the design review*, before the diff it reads existed (12). `requirements.md:100` gives `optioncheck`'s command as `python3 tools/optioncheck.py`, which exits 2 (16). AC1 said *one more* `OK` line where the design added four plants (20, design D8) | § *Phase 2 as executed*, task 2.4; § *Acceptance walk*, tasks 4.1, 4.2, 4.3; defect rows 5, 12, 16, 20 | **3** rulings during the work (tasks 2.4, 4.1, 4.3), and a fourth reading carried by the design approval (D8). AC10's cases were replaced by a planted page, which tasks 2.7 and 4.2 each built | At the requirements review, run each criterion's instrument once at the base. Its command exits 0 or 1, never 2. The case it names is measured present. A count it predicts comes from the planned plant or row table. The moment it names, such as a review or a phase, comes after the artefact it reads |
+| **103** | **The task plan split each gate change from its `tools/README.md` move.** Task 1.4 moved `--plant` and task 1.7 its prose. Task 2.3 moved row 9's verdicts and task 2.8 the row. Obligation 7 says *same commit* | § *Acceptance walk*, task 4.3, *The same-commit clause*; defect rows 13–15 and 21; `71e62f9`, `823fca8`, `16ff3cb`, `21c1c6c` | **3** ledger rows and **1** ruling. Row 9 disagreed with the gate across **6** commits (`16ff3cb`–`96ab70d`, row 21), and `--report` exited **1** at `16ff3cb`. Task 4.3 checked the clause by running `blockcheck` in detached worktrees at **3** commits, with three builds in each, and `--plant` from **4** commits' extracted tools | As ruled for rows 13–15: `/spec:tasks` schedules a gate change and its README row in **one** task. The tasks review checks that every task whose Output moves a gate figure names the README row in the same Output |
+| **104** | **The same fix shipped twice.** Row 1's 169 → 170 was found at the requirements review. It was fixed by PR #224 (`1d1c8de`, opened 2026-12-07 15:16) and by task 1.7 (`823fca8`, merged in #223 at 07:56 that day) | § *Acceptance walk*, task 4.4, *Commits in the range that are not this programme's*; defect rows 1 and 15; `1d1c8de`, `641169a`, `85625e8` | **1** PR, **3** commits (the fix, a merge of `master` into it, and its merge) and a net change of **zero**: `git diff f3cd3c7 85625e8` → empty | Give a defect that a review finds one home. Either it is a task in the spec, or it is a side PR merged before the tasks are written, and no task repeats it. `/spec:tasks` checks `gh pr list` for an open PR that touches a file a task changes |
+| **105** | **Permission gaps in the command files were found late, and only in the files a phase touched.** `review.md` had not built `refs-v4` since spec 018 phase 2 (defect 8). `/spec:tasks` item 7 named a `git diff` that its own command does not grant (10). `ralph-implement.md` ran an `echo` it did not grant (11). `permcheck.py` was written at task 3.5. Spec 014 phase 6 had run the same check from a scratch file and never committed it. Run over all **10** command files today, it reports `1 missing, 17 unreached` (`design.md:102`, `python3 tools/linkcheck.py`, no grant), none of them ruled. `.claude/settings.json` grants no `refs-v4` build, `echo` or `git diff` (`grep -c` → **0**), an open nit since task 2.9 | § *Phase 2 as executed*, tasks 2.8 and 2.9; § *Phase 3 as executed*, tasks 3.5 and 3.6; defect rows 8, 10, 11; `acc9a00`, `75ac0de` | **3** ledger rows, **3** rulings and **2** fix commits. Seven command files and `settings.json` are still unchecked | Move `permcheck.py` into `tools/`, with a CI job over every `.claude/commands/spec/*.md` and its rulings in a table beside it, red-proven with A–D as task 3.5 did. Rule `design.md:102` and the `settings.json` nit |
+| **106** | **A `cd` in one Bash call persists into the next, and the gate injections use paths relative to the repository root.** After a call `cd`'d into `spec/019-tooling_friction/`, `tools/urlmap.py` was run from there | the 2026-12-07 session log, 00:29:25 and 00:29:38, during the tasks review (before `a239daa`): `can't open file '…/spec/019-tooling_friction/tools/urlmap.py'`; `PROMPT.md:53`, lesson (1) | **2** gate runs exited 2, so nothing was checked. Every sub-agent prompt since then has had to say *end every Bash call at the repo root* | Have the gate lines in `review.md` and `ralph-implement.md` run from `$(git rev-parse --show-toplevel)`, so the working directory cannot change what they check. Red-prove this from inside `spec/` |
+| **107** | **`pagelint.py <path>` and `blockcheck.py --explain` refuse a page outside `contents/`.** So every red-proof on a scratch page ran twice: once through the module API in the scratchpad, and once as a copy under `contents/`, deleted afterwards and followed by a `git status --porcelain` check | § *Phase 1 as executed*, task 1.5; § *Phase 2 as executed*, tasks 2.4, 2.5, 2.7; § *Acceptance walk*, task 4.2; `PROMPT.md:53`, lesson (2) | **13** temporary pages written under the published tree across **5** tasks (1.5: 4, 2.4: 1, 2.5: 2, 2.7: 1, 4.2: 5) | Give `pagelint` and `blockcheck` a mode that reads a page outside `contents/` as though it were inside, red-proven against the module API. A red-proof is then one run, and nothing is written under `contents/` |
+| **108** | **Counts were quoted without the command that measures them, in handoffs and in this file's own ledger.** `PROMPT.md:6` says *all 9 tasks of phase 2 done (16 of 30)*, and the 19:04 handoff repeated 16. Both were **17** (`git show 95b5063:spec/019-tooling_friction/tasks.md \| grep -c '^- \[x\] \*\*Task'`). The 20:28 handoff said *21 of 30*, and it was **23** at `e975127`. It also said phase 4 *has 9 tasks* and called the correct 7 *a miscount*: `grep -c '^- \[.\] \*\*Task 4\.'` → **7**. Defect row 13 said *four commits* where there were six (row 21). `PROMPT.md`'s START HERE still describes session 142 (PR #225 open), but #225 and #226 have both merged | `PROMPT.md:3`–`6`; the session log, 2026-12-08 19:04 and 20:28; defect row 21 | **4** wrong figures. The three handoff figures were corrected only when the next orchestrator grepped, and row 21 cost a PAUSE at task 4.6. This is 018's **#100** again, one place further on | Obligation 1 also covers handoffs and ledger rows. A handoff prints the task count from `grep -c` at the moment it is written, with the command beside it. A ledger row's count carries its command, as every other count in this file does. The START HERE block is rewritten at each phase close, in the close's own task |
+| **109** | **`/spec:ralph-implement` was given a bound outside its grammar.** It was invoked with `phase 3`, but the grammar is `next N`, `end of phase`, `X.Y to X.Z`, or empty to ask (`ralph-implement.md:32`–`39`). The orchestrator read it as 3.1–3.6 | the session log, 2026-12-08 19:04; `ralph-implement.md` Step 0.2 | **1** `AskUserQuestion` to confirm a reading that the command does not define. Nothing stopped the next form that falls outside the grammar from being read differently | Add `phase N` as a form, meaning every unchecked task of phase N, which must be the next phase. Any other form outside the grammar is answered as the empty bound is, with `AskUserQuestion`, and never by inference |
+| **110** | **The backwards check asserted absolute states, not changes since the spec's base.** `git -C ../Darker status --short` could never print nothing, because `../Darker` was dirty from 2026-01-18 (defect 17). *"Every other changed file is one the design names"* failed for the spec's own `design.md`, `tasks.md` and `.tasks-approved` (18), and for eight acceptance markers from a non-programme commit in the range (19) | § *Acceptance walk*, task 4.4; defect rows 17–19; `af9b27e` | **3** ledger rows, **1** ruling, and a *not met* verdict on **2** of task 4.4's 4 checks, for states the programme did not cause | Record each sibling repository's `git status --short` at the spec's base, in `requirements.md`, and check that it has not changed. Exempt the spec directory's own workflow artefacts from the *named by the design* check. List non-programme commits first, and diff only the programme's |
+| **111** | **No SDK pin: CI builds on `9.0.x`, and this machine defaults to `11.0.100`.** There is no `global.json` in the repository (`ls global.json tools/global.json tools/blockcheck/global.json` → none). `.github/workflows/docs.yml` sets `dotnet-version: '9.0.x'` | § *Phase 2 as executed*, task 2.1, and task 2.9's build warning; § *Phase 3 as executed*, task 3.1; § *Acceptance walk*, tasks 4.2 and 4.3 | **1** scratch restore under 9.0.100 to show parity (2.1) and **1** scratch `global.json` (3.1). Tasks 4.2 and 4.3 ran the three builds under 11.0.100 with no parity check. `refs-v4` warns `System.IO.Hashing 11.0.0 doesn't support net9.0` at 2.9, 4.2 and 4.3 | Pin the SDK that the row 9 recipe's builds resolve to CI's `9.0.x`, red-proven with `dotnet --version` in the recipe's working directory. Until then, a task that measures a gate records `dotnet --version` beside the figure |
+
+**Recurrences of 018's ledger** are folded into the entries above rather than numbered again: **#100** (a
+figure not re-derived, 108).
 
 ---
 
