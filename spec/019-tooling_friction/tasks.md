@@ -1,6 +1,6 @@
 # Spec 019: Tooling Friction — Tasks
 
-**Status:** **APPROVED 2026-12-07** — `.tasks-approved`
+**Status:** **Complete — 30 of 30; ready for acceptance.** `.accepted` pending the maintainer's approval of § *Acceptance walk*. `README.md` § *Status Checklist* names the residual gap the next spec starts from. Tasks **APPROVED 2026-12-07** — `.tasks-approved`.
 **Requirements:** approved 2026-11-23 · **Design:** approved 2026-12-07
 
 **Four phases, 30 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -288,7 +288,7 @@ Cited from `design.md` § *Deliverables*; reconciled at each phase's last task.
   - Output: § *Friction ledger*, numbered from **101**, continuing 018's 81–100, one row per cost with what it
     cost and what the next spec should do
 
-- [ ] **Task 4.7:** Close: README checklist and the residual gap
+- [x] **Task 4.7:** Close: README checklist and the residual gap
   - Input: `spec/019-tooling_friction/README.md`; § *Defect ledger*
   - Output: the README's status and checklist updated to the finished state; one sentence naming the residual
     gap, which is the line the next spec starts from; the totals line below matches `grep -c '^- \[.\] \*\*Task'`
