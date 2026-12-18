@@ -83,6 +83,43 @@ Each archived message becomes one blob, named by `StorageLocationFunc` — by de
 
 A message whose blob already exists is not written again, so archiving a message twice is harmless.
 
+### Tagging Expired Messages
+
+When the Archiver moves a message because it is older than its publication's [max age](/contents/OutboxMaxAge.md), it sets the entry `paramore.brighter.ExpiredAt` in the message's header bag (`Message.ExpiredAtHeaderName`). The blob holds the body only, so that entry does not reach the archive on its own. To keep it, copy it into a tag with your own `TagsFunc`, and set `TagBlobs` to `true`:
+
+```csharp
+using System;
+using System.Collections.Generic;
+using Azure.Identity;
+using Azure.Storage.Blobs.Models;
+using Paramore.Brighter;
+using Paramore.Brighter.Storage.Azure;
+
+var options = new AzureBlobArchiveProviderOptions(
+    blobContainerUri: new Uri("https://brighterarchivertest.blob.core.windows.net/messagearchive"),
+    tokenCredential: new AzureCliCredential(),
+    accessTier: AccessTier.Cool,
+    tagBlobs: true)
+{
+    TagsFunc = message =>
+    {
+        var tags = new Dictionary<string, string?>
+        {
+            { "topic", message.Header.Topic }
+        };
+
+        if (message.Header.Bag.TryGetValue(Message.ExpiredAtHeaderName, out var expiredAt))
+        {
+            tags["expiredAt"] = expiredAt?.ToString();
+        }
+
+        return tags;
+    }
+};
+```
+
+The value is the time of the move in round-trip `O` format. A dispatched message that the Archiver moves has no such entry, so the tag appears only on expired ones. Azure allows at most ten tags on a blob, so keep the ones from the default function that you need.
+
 ## Further Reading
 
 - [Outbox Archiver](/contents/OutboxArchiver.md) - When messages are archived, and the `TTransaction` for each Outbox

@@ -115,7 +115,7 @@ chain. [Database Provisioning](/contents/BoxProvisioning.md) covers the relation
 only — MSSQL, PostgreSQL, MySQL, SQLite and Spanner — and Firestore is deliberately absent from
 its [support matrix](/contents/BoxProvisioning.md#per-backend-support).
 
-Two things do remain yours:
+These remain yours:
 
 - **Access.** The application's service account needs read and write permission on the
   collection named by `Outbox.Name`.
@@ -125,9 +125,16 @@ Two things do remain yours:
   Firestore Admin API. Setting `Ttl` and skipping the policy leaves the field written and the
   documents in place.
 
+- **An index, if you set a max age.** The Outbox Archiver's read of expired messages needs a composite
+  index on the collection, and Firestore does not create one by itself. See
+  [Firestore Index for Expired Messages](/contents/OutboxMaxAge.md#firestore-index-for-expired-messages).
+  Also keep `Ttl` longer than the largest max age: a TTL policy deletes an undispatched message
+  before the Archiver can see it.
+
 ## Further Reading
 
 - [Outbox Support](/contents/BrighterOutboxSupport.md) — what an Outbox is for and how the Sweeper dispatches from it
+- [Outbox Max Age](/contents/OutboxMaxAge.md) - stop sending old messages, and the index the Archiver needs
 - [Firestore Inbox](/contents/FirestoreInbox.md) — the same configuration type, one family over
 - [Firestore Distributed Lock](/contents/FirestoreDistributedLock.md) — keeping one Sweeper active when you scale out
 - [Command Processor Configuration Reference](/contents/CommandProcessorConfigurationReference.md#outbox-support) — where `producers.Outbox` fits
