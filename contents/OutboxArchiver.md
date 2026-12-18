@@ -61,6 +61,12 @@ The second argument to `UseOutboxArchiver<TTransaction>` configures the Archiver
 | `ArchiveBatchSize` | `int` | `100` | How many messages the Archiver moves to the archive provider in each check. |
 | `Instrumentation` | `InstrumentationOptions` | `All` | How much telemetry detail the Archiver emits. |
 
+## Outbox Archiver and Expired Messages
+
+Run the Archiver as well as the Sweeper. If a publication sets a [max age](/contents/OutboxMaxAge.md), a sweep leaves out an undispatched message older than that age, and only the Archiver takes it out of the Outbox: it marks the message as expired, passes it to the archive provider and, when [Outbox Notifications](/contents/OutboxNotifications.md) are on, raises `Expired`, and then deletes the message from the Outbox. Without the Archiver, those messages stay in the Outbox and are counted as outstanding.
+
+`MinimumAge` applies to dispatched messages only. The expired messages are bounded by `ArchiveBatchSize` in each run, separately from the dispatched ones. See [Outbox Max Age](/contents/OutboxMaxAge.md#the-archiver-and-expired-messages) for what happens when the archive provider rejects a message and for the order each store drains.
+
 ## Running the Sweeper and Archiver Out of Process
 
 Running the Sweeper or Archiver on a background thread inside your producer application is fine for development, but in production that thread competes with your application for scheduling, and you have to take care that only one instance runs. At scale, the cleaner option is a **dedicated worker executable** that hosts only the Sweeper and Archiver, configured with the same external Outbox and a [distributed lock](/contents/DistributedLock.md). You then schedule it with your container orchestrator (Kubernetes or similar).
@@ -196,6 +202,8 @@ bool archived = archiveProvider.ArchivedMessages.ContainsKey(message.Id.Value); 
 ## Further Reading
 
 - [Outbox Support](/contents/BrighterOutboxSupport.md) - The Outbox pattern in Brighter, and the Sweeper
+- [Outbox Max Age](/contents/OutboxMaxAge.md) - Stop sending a message after a set age, and archive it
+- [Outbox Notifications](/contents/OutboxNotifications.md) - Subscribe to `Expired` and to failed sends
 - [Azure Blob Archive Provider](/contents/AzureBlobArchiveProvider.md) - A ready-made archive provider
 - [Distributed Lock](/contents/DistributedLock.md) - The lock that keeps a single Archiver active
 - [Database Provisioning](/contents/BoxProvisioning.md) - Creating the Outbox table
