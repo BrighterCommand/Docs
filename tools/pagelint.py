@@ -164,7 +164,7 @@ NAV_ALLOWLIST = frozenset({
 PAGE_TYPES = ('Tutorial', 'How-to', 'Reference', 'Explanation')
 
 # Brighter and Darker version independently: Brighter is on V10, Darker's latest
-# release is 4.1.1. An earlier draft of this vocabulary said "Darker V10", which
+# release is 5.0.0. An earlier draft of this vocabulary said "Darker V10", which
 # is a version that has never existed -- exactly the kind of confident-but-wrong
 # version claim the banner is here to prevent.
 #
@@ -174,7 +174,7 @@ PAGE_TYPES = ('Tutorial', 'How-to', 'Reference', 'Explanation')
 # 105 mechanical edits, which is what `--fix` exists for. Change the versions
 # HERE and nowhere else -- CLAUDE.md documents this tuple, and
 # apply_banners.py imports it.
-APPLIES_TO = ('Brighter V10 and Darker V4', 'Brighter V10', 'Darker V4')
+APPLIES_TO = ('Brighter V10 and Darker V5', 'Brighter V10', 'Darker V5')
 
 # Rule 8. Brighter handler attributes that exist with and without the Async
 # suffix. Re-derive with the version bump that edits APPLIES_TO, in ../Brighter
@@ -780,7 +780,7 @@ Change = namedtuple('Change', 'path line before after note')
 Refusal = namedtuple('Refusal', 'path line reason')
 
 # A vocabulary entry names one or more products, each with its own version:
-# `Brighter V10`, `Darker V4`, `Brighter V10 and Darker V4`.
+# `Brighter V10`, `Darker V5`, `Brighter V10 and Darker V5`.
 VERSIONED_PRODUCT_RE = re.compile(r'^([A-Za-z][\w.]*) V(\d+)$')
 
 # Only the version segment is ever rewritten. Capturing the text either side of

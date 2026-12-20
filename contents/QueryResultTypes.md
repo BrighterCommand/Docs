@@ -7,7 +7,7 @@ layout:
 
 # Query Result Types
 
-> **Explanation** · Applies to **Darker V4** · Prerequisites: [Queries and Query Objects](/contents/QueriesAndQueryObjects.md)
+> **Explanation** · Applies to **Darker V5** · Prerequisites: [Queries and Query Objects](/contents/QueriesAndQueryObjects.md)
 
 The result type specified in `IQuery<TResult>` can be any C# type. Choose the appropriate type based on what data the query needs to return.
 

@@ -7,7 +7,7 @@ layout:
 
 # Queries and Query Objects
 
-> **Explanation** · Applies to **Darker V4**
+> **Explanation** · Applies to **Darker V5**
 
 ## Query Object Introduction
 

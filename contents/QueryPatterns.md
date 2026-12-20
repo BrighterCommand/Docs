@@ -7,7 +7,7 @@ layout:
 
 # Query Patterns
 
-> **How-to** · Applies to **Darker V4**
+> **How-to** · Applies to **Darker V5**
 
 ## Query Pattern Introduction
 
@@ -112,8 +112,9 @@ Here's a complete, production-ready example combining multiple patterns:
 ```csharp
 using Microsoft.EntityFrameworkCore;
 using Paramore.Darker;
+using Paramore.Darker.Logging.Attributes;
 using Paramore.Darker.Policies;
-using Paramore.Darker.QueryLogging;
+using Paramore.Darker.Policies.Attributes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -309,7 +310,7 @@ public class CatalogController(IQueryProcessor queryProcessor) : ControllerBase
             sortBy,
             sortDesc);
 
-        var result = await queryProcessor.ExecuteAsync(query, cancellationToken);
+        var result = await queryProcessor.ExecuteAsync(query, cancellationToken: cancellationToken);
         return Ok(result);
     }
 }

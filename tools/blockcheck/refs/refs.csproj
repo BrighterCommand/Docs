@@ -153,17 +153,21 @@
     <PackageReference Include="Paramore.Brighter.Transformers.MongoGridFS" Version="10.8.2" />
 
     <!-- DARKER, AND IT IS PINNED SEPARATELY BECAUSE IT VERSIONS SEPARATELY.
-         Brighter is at 10.8.2 and Darker's latest release is 4.1.1; there has
+         Brighter is at 10.8.2 and Darker's latest release is 5.0.0; there has
          never been a "Darker V10". Spec 016 Q3 asked whether Darker's surface
-         joins the first baseline and phase 2 ruled YES by measurement: the four
-         packages restore alongside Brighter's 67 with no conflict, and they are
-         what 42 pages of Darker documentation is written against.
+         joins the first baseline and phase 2 ruled YES by measurement. Spec 020
+         moved the pin to 5.0.0 and measured it the same way: the nine packages
+         restore alongside the 79 Paramore.Brighter references with no conflict
+         and 0 warnings, and they are what the 28 pages that name Darker are
+         written against (`grep -liE darker contents/*.md | wc -l`).
 
-         Four packages, not six. `Paramore.Darker.Builder` and
-         `Paramore.Darker.Policies.Constants` are a namespace and a type, and
-         requirements.md P2-2 counts all six as strings on purpose: a string
-         in a `using` is not a package, and pinning the two that are not would
-         fail the restore. -->
+         Nine packages, the 5.0.0 package set. The V4 AspNetCore, Policies and
+         QueryLogging packages stop at 4.1.1: policies and query logging
+         moved into Paramore.Darker, and AddDarker into
+         Paramore.Darker.Extensions.DependencyInjection.
+         `Paramore.Darker.Builder` and `Paramore.Darker.Policies.Constants` are
+         a namespace and a type, not packages: a string in a `using` is not a
+         package, and pinning the two would fail the restore. -->
     <!-- SPEC 017 GREW THE PIN, AND MEASURED IT ALONE. Every package below is
          one a page names, and each was added with no page changed: the
          verdicts before and after were diffed and none moved. A pin that moved
@@ -276,10 +280,15 @@
          for ISpecificRecord. -->
     <PackageReference Include="Confluent.SchemaRegistry.Serdes.Avro" Version="2.16.0" />
 
-    <PackageReference Include="Paramore.Darker" Version="4.1.1" />
-    <PackageReference Include="Paramore.Darker.AspNetCore" Version="4.1.1" />
-    <PackageReference Include="Paramore.Darker.Policies" Version="4.1.1" />
-    <PackageReference Include="Paramore.Darker.QueryLogging" Version="4.1.1" />
+    <PackageReference Include="Paramore.Darker" Version="5.0.0" />
+    <PackageReference Include="Paramore.Darker.Extensions.DependencyInjection" Version="5.0.0" />
+    <PackageReference Include="Paramore.Darker.Extensions.AspNetCore" Version="5.0.0" />
+    <PackageReference Include="Paramore.Darker.Extensions.Diagnostics" Version="5.0.0" />
+    <PackageReference Include="Paramore.Darker.Caching" Version="5.0.0" />
+    <PackageReference Include="Paramore.Darker.Validation" Version="5.0.0" />
+    <PackageReference Include="Paramore.Darker.Validation.DataAnnotations" Version="5.0.0" />
+    <PackageReference Include="Paramore.Darker.Validation.FluentValidation" Version="5.0.0" />
+    <PackageReference Include="Paramore.Darker.Testing" Version="5.0.0" />
   </ItemGroup>
 
 </Project>

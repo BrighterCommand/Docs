@@ -7,7 +7,7 @@ layout:
 
 # Pagination Query Patterns
 
-> **How-to** · Applies to **Darker V4** · Prerequisites: [Query Patterns](/contents/QueryPatterns.md)
+> **How-to** · Applies to **Darker V5** · Prerequisites: [Query Patterns](/contents/QueryPatterns.md)
 
 How to page through a large result set in Darker, by offset and by cursor, with the trade-offs of each. For the patterns these build on, see [Query Patterns](/contents/QueryPatterns.md).
 

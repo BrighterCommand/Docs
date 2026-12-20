@@ -7,7 +7,7 @@ layout:
 
 # Darker and Brighter Pipelines
 
-> **Explanation** · Applies to **Darker V4** · Prerequisites: [Query Pipeline and Decorators](/contents/QueryPipeline.md)
+> **Explanation** · Applies to **Darker V5** · Prerequisites: [Query Pipeline and Decorators](/contents/QueryPipeline.md)
 
 Darker's query pipeline shares many similarities with [Brighter's request pipeline](/contents/BuildingAPipeline.md), as both implement the same Russian Doll Model for middleware composition. However, there are some key differences to be aware of when working with both frameworks.
 

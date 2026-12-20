@@ -1,0 +1,653 @@
+# Spec 020: Darker V5 Bump — Tasks
+
+**Status:** Tasks approved 2026-12-20 — Phase 1 next (0 of 74 done).
+**Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
+
+**Five phases, 74 tasks, one pull request per phase.** Phases merge under `tools/README.md`
+§ *One phase is one pull request*, in order, each before the next branch starts. Phases 1–4 change
+published pages, so each needs the maintainer's merge sign-off **with the head-ref deletion asked
+for by name in the same breath**. Phase 5 changes no page under `contents/`.
+
+The phases are shaped by the design's deliverables, not by Research → Core → Supporting → Polish
+(`design.md` § 3 gives the reasons). Phase 1 is a *tool and the corpus it checks in one PR*: the V5
+pin and the repairs of the 43 blocks it breaks cannot merge apart, or `master` reddens. Phases 3 and 4
+each open with their own probes, because the design names the numbers they rest on. Phase 2 is a
+repair phase and its evidential product is the defect ledger.
+
+---
+
+## 1. Standing obligations — stated once, binding every task
+
+They are not repeated per task. A task that seems to need one restated has forgotten this section.
+
+**The programme's:**
+
+1. **Re-derive any count before quoting it**, with the command beside the figure and **two methods
+   that agree**. A figure inherited from `requirements.md`, `design.md`, `tools/README.md` or an
+   earlier phase is stale until re-derived
+2. **Record the mismatch before fixing it**, once, as a fact (*said A; measured B*), in § *Defect
+   ledger* below. Then rewrite the text. Do not narrate how it was found, and do not leave the
+   original standing beside the correction
+3. **A check that has never failed has not been shown to work.** Every new check gets a red-proof
+   with its output recorded, and **every control is two-way**: a known-present case and a
+   known-absent one
+4. **Prose and permission ship together**, read in both directions. Any command file a phase touches
+   is checked: every tool its prose names is in its `allowed-tools`, and every grant is reached by
+   its prose. **Anything a permission rule refuses is asked for, never worked around**
+5. **Cite `CLAUDE.md`, `tools/README.md` and `design.md`; never restate them**
+6. **Predict gate movement before the work, including "none"**, from `design.md` § 10 (the per-phase
+   table), with the mechanism. Then reconcile, and explain any difference rather than adopting the
+   new number
+7. **A phase opens by reading what merged since the last close.** Run
+   `git diff --name-only 0860a3c <phase base> -- contents` and read every block a non-programme PR
+   changed as the phase's own (018 friction row 86); the helper is in `/spec:implement` step 3
+8. **A recurrence check is a shape check over blocks, not a grep for the words**: fences read through
+   `pagelint.Page`, committed, and red-proven three ways before its row is written — it reads the
+   defect at *Before*, 0 at *After*, and a planted recurrence in the repaired shape (018 friction row 94)
+
+**This spec's subject adds nine:**
+
+9. **Document the 5.0.0 tag, never `HEAD`.** `master` of `../Darker` is 42 commits past the release
+   (`git -C ../Darker rev-list --count 5.0.0..HEAD`). Read with `git -C ../Darker show 5.0.0:<path>`
+   and `git -C ../Darker grep … 5.0.0`; a name present only at `HEAD` is **forthcoming** and no page
+   mentions it. **Never modify `../Darker`**, and never run a build inside it
+10. **A behavioural claim is run, with a control, against the released NuGet packages** — never a
+    `ProjectReference` into `../Darker/src`. Probes live under `spec/020-darker_v5_bump/probe/`, one
+    file each recording method, control and output (AC5). A scratch project goes under the session
+    scratchpad, not under `contents/` or `tools/`
+11. **A page links only to pages that exist when its PR merges.** A forward link is a `linkcheck`
+    MISSING FILE. Phase 3 pages link to nothing Phase 4 writes (design § 3, Q9 consequence)
+12. **A page touched only for the bump gets only the bump.** Move the text; do not improve it
+    (requirements constraint 4). A prose change outside Phases 2–4's named items is a "while I'm here"
+    and the backwards check (task 5.3) will report it
+13. **Move the figure with its row.** Every commit that changes a gate figure changes the
+    `tools/README.md` row in the same commit; a gate change and its README row are one task
+    (019 friction row 103)
+14. **Run `python3 tools/pagelint.py --plant` after any rule or vocabulary edit** and record the
+    count it prints (9 of 9 today)
+15. **Name a block by page and ordinal, and re-measure the ordinal at the commit you cite**
+
+16. **Predictions are deltas on the count measured at the phase's opening.** A non-programme PR can merge between phases and move every absolute (`linkcheck`, `pagelint` pages, `urlmap`): #229 adds six pages and edits `SUMMARY.md`. Task N.1 of each phase records the opening counts; the prediction is "+k" against them, and `design.md` § 10's absolute figures are the counts as of `0860a3c`
+17. **This spec writes no recurrence check of its own.** The four `symbolwatch.tsv` rows (task 2.13) are watchlist rows, red-proven two-way under obligation 3; AC3 is a grep that the maintainer reads (it has no instrument, and says so). Obligation 8 therefore binds only if a task adds a block-shape check — none is planned, and one that appears is red-proven three ways before its row is written
+
+**Merge discipline:** branch before committing (`spec/020-phase-N-<slug>`); green gates before the PR
+opens, and the gates predicted *unmoved* checked too; ask for sign-off and the head-ref deletion by
+name in one sentence; then `gh pr checks N --watch` and `gh pr merge N --merge --admin --delete-branch`
+once CI is green. **Every commit ends with the attribution lines the session carries.**
+
+**Inherited, by citation:** 016's obligations 8–12 (`spec/016-compile_gate/tasks.md` § 1), 017's 13, 14,
+16 and 17, 018's list and 019's § 1.
+
+---
+
+## 2. Predicted gate movement
+
+`design.md` § 10 holds the per-phase table and the mechanism for each cell; it is cited, not copied.
+The two figures that must be reconciled **first** in every phase are `blockcheck --report` and
+`urlmap --verify`, the only gates whose movement the design predicts *without* a fixed number. A
+number that moves and was not predicted is a **finding**, recorded in the defect ledger before it is
+fixed.
+
+---
+
+## 3. Phase 1 — the bump (21 tasks, one PR) · changes pages, needs sign-off
+
+**Branch:** `spec/020-phase-1-darker-v5-pin` · **Deliverable-shape:** a tool (the closed vocabulary and
+both compile pins) and the corpus it checks — banners on 23 pages and the 43 blocks the pin breaks —
+**in one PR** (`tools/README.md` rule 3; design D2). **Order:** 1.1–1.3 first; 1.4–1.8 may run in
+parallel; 1.9 follows 1.4; 1.10–1.18 follow 1.6 and 1.7 and are independent of each other; 1.19–1.21
+last.
+
+- [x] **Task 1.1:** Open the phase: read what merged since `0860a3c`
+  - Input: `git diff --name-only 0860a3c HEAD -- contents`; `/spec:implement` step 3
+  - Output: a `### Phase 1 opening` note in § Phase notes listing every path under `contents/` changed since, and for each non-programme change the blocks read; or the line "none changed"
+  - Notes: obligation 7. Run from the repo root; end the call at the repo root
+
+- [x] **Task 1.2:** Re-derive the phase's inherited counts by two methods
+  - Input: `design.md` §§ 1, 5.2, 9 (P1); the commands beside each figure there
+  - Output: a table in § Phase notes under `### Phase 1 counts` with: pages with a Darker V4 banner (23), pages naming each V4-only package ID (8/7/6), usings by namespace (103/32/24/19/9/2), blocks the pin breaks (43) and the nine pages they sit on — **each by two methods** (e.g. blocks: report-diff, and a count of FAILED rows whose first-compile diagnostics name a V4-only namespace or `IQueryContext`), and the committed list `spec/020-darker_v5_bump/probe/p1-broken-blocks.tsv` (page, ordinal, first diagnostic)
+  - Notes: obligation 1. If a figure differs from the design's, record *said A; measured B* in § Defect ledger before proceeding
+
+- [x] **Task 1.3:** Record the phase's predicted gate movement
+  - Input: `design.md` § 10, "After Phase 1" column; `tools/README.md` gate rows
+  - Output: a `### Phase 1 prediction` table in § Phase notes with one row per gate (nine) — predicted value, mechanism, and a blank *measured* column that 1.20 fills
+  - Notes: includes "none" rows (versioncheck, optioncheck, shape, redirects, `--plant`). Obligation 6
+
+- [x] **Task 1.4:** Bump `APPLIES_TO` to Darker V5 and red-prove it
+  - Input: `tools/pagelint.py:166–177`; `CLAUDE.md` § *Page banner*
+  - Output: `grep -n '^APPLIES_TO' tools/pagelint.py` prints `('Brighter V10 and Darker V5', 'Brighter V10', 'Darker V5')`; the comment "latest release is 4.1.1" reads 5.0.0; a § Red-proof record red-proof row: **before `--fix`, `python3 tools/pagelint.py` prints `23 errors`** (known-present: the 23 V4 banners) **and, on a page whose banner already says Brighter V10, no error** (known-absent)
+  - Notes: obligations 3 and 14. `python3 tools/pagelint.py --plant` recorded as `9 of 9`
+
+- [x] **Task 1.5:** Update `CLAUDE.md` § *Page banner* and read `.claude/` for the claims changed
+  - Input: `CLAUDE.md:198,208,211,222` (`grep -nE '4\.1\.1|Darker V4' CLAUDE.md`); `.claude/commands/spec/*.md`
+  - Output: `grep -nE '4\.1\.1|Darker V4' CLAUDE.md | wc -l` prints 0 except lines that are a *historic measurement* (each listed in § Phase notes with its reason); `grep -rnE '4\.1\.1|Darker V4|Darker 4' .claude/ | wc -l` recorded with every hit read
+  - Notes: no gate walks `.claude/`; the review checklist names this grep. The tuple in `CLAUDE.md` and `pagelint.py` must match: `diff <(grep '^APPLIES_TO' tools/pagelint.py) <(grep '^APPLIES_TO = ' CLAUDE.md)` prints nothing
+
+- [x] **Task 1.6:** Re-pin `refs.csproj` to the nine V5 packages, with its README row
+  - Input: `tools/blockcheck/refs/refs.csproj:156–168,279–282`; `design.md` § 5.3; `tools/README.md` row 9
+  - Output: `grep -cE 'Paramore\.Darker[^"]*" Version="5\.0\.0"' tools/blockcheck/refs/refs.csproj` prints 9 and the three V4-only IDs print 0; the comment block says nine packages and the page count re-derived by `grep -liE darker contents/*.md | wc -l`; `dotnet build tools/blockcheck/refs/refs.csproj -c Release` succeeds with 0 warnings; the `tools/README.md` row that names the V4 Darker pin is changed in the same commit
+  - Notes: obligation 13. The restore against Brighter's `grep -cE 'PackageReference Include="Paramore\.Brighter' tools/blockcheck/refs/refs.csproj` packages was measured in design P2; re-record the DLL count
+
+- [x] **Task 1.7:** Mirror the Darker lines into `refs-v4.csproj`
+  - Input: `tools/blockcheck/refs-v4/refs-v4.csproj`; the drift check in `tools/blockcheck.py` (`grep -n 'drifted' tools/blockcheck.py`)
+  - Output: `blockcheck --report` runs (no "drifted … nothing was checked"); a § Red-proof record red-proof row: with 1.6 applied and 1.7 reverted the gate exits "nothing was checked" (known-present), with both applied it runs (known-absent)
+  - Notes: depends on 1.6. Design D1
+
+- [x] **Task 1.8:** Point `symbolcheck` at 5.0.0 and `origin/master`
+  - Input: `tools/symbolcheck.py:105`
+  - Output: line 105 reads `('5.0.0', 'origin/master')`; `python3 tools/symbolcheck.py --verify-list` still prints `All 25 entries still dead at both refs`; a § Red-proof record row proving the ref change takes effect, with a **temporary** `symbolwatch.tsv` row for `MissingHandlerException` (dead at 5.0.0, live at 4.1.1): **known-present** — with the ref list at `5.0.0`, `--verify-list` reports it `DEAD`; **known-absent** — with the ref list temporarily at `4.1.1`, it reports it `LIVE`; the row and the temporary ref are then removed (`git diff -U0 tools/symbolwatch.tsv` empty)
+  - Notes: no permanent rows here (design D9: they wait for the page repairs in Phase 2)
+
+- [x] **Task 1.9:** Retarget the 23 banners with `pagelint --fix`
+  - Input: task 1.4's red state; `CLAUDE.md` § *Enforcement*
+  - Output: `grep -rlE 'Darker V4' contents/ tools/ CLAUDE.md | wc -l` prints 0; `grep -rlE 'Darker V5' contents/ | wc -l` prints 23; `python3 tools/pagelint.py` prints `0 errors`; `git diff --stat -- contents` shows 23 files each changed by one banner line
+  - Notes: `--fix` was refused by a permission rule in a scratch copy during design. **Ask for the grant, do not route around it** (obligation 4)
+
+- [x] **Task 1.10:** Repair `QueryPipeline.md` (22 blocks)
+  - Input: `spec/020-darker_v5_bump/probe/p1-broken-blocks.tsv`; `design.md` § 5.1 (the map); `python3 tools/blockcheck.py --explain QueryPipeline_<n>`
+  - Output: every block in the TSV for this page is `BUILT` in `python3 tools/blockcheck.py --report`; `git diff contents/QueryPipeline.md` shows only `using` lines, `ExecuteAsync(…, cancellationToken: …)` call sites and namespace changes, no prose
+  - Notes: obligation 12. Which of `Policies.Attributes`/`Logging.Attributes` each attribute needs is decided by the compiler (design P7). `[RetryableQuery]` stays here (Phase 2 moves it)
+
+- [x] **Task 1.11:** Repair `DarkerBasicConfiguration.md` (10 blocks)
+  - Input: the TSV; design § 5.1
+  - Output: the page's 10 listed blocks `BUILT`; diff shows only compile repairs. The prose install lines (24–50) are **left for task 2.7**
+  - Notes: includes the `using Paramore.Darker.AspNetCore` → `Extensions.DependencyInjection` change that is `AddDarker`'s receiver namespace
+
+- [x] **Task 1.12:** Repair `DarkerConfigurationReference.md` (3 blocks)
+  - Input: the TSV; design § 5.1
+  - Output: the 3 listed blocks `BUILT`
+
+- [x] **Task 1.13:** Repair `QueryPipelinePolicies.md` (2 blocks)
+  - Input: the TSV; design § 5.1
+  - Output: the 2 listed blocks `BUILT`; Q3's rewrite of this page is task 2.9, not here
+
+- [x] **Task 1.14:** Repair `ImplementAQueryHandler.md` (2 blocks)
+  - Input: the TSV
+  - Output: the 2 listed blocks `BUILT`
+
+- [x] **Task 1.15:** Repair `EFCoreQueryIntegration.md` (1 block)
+  - Input: the TSV
+  - Output: the listed block `BUILT`; the "Scoped Handler Lifetime" section prose untouched (task 2.12)
+
+- [x] **Task 1.16:** Repair `QueryPatterns.md` (1 block)
+  - Input: the TSV; the `ExecuteAsync(query, cancellationToken)` call at line 312
+  - Output: the listed block `BUILT`
+
+- [x] **Task 1.17:** Repair `ShowMeTheCode.md` (1 block)
+  - Input: the TSV
+  - Output: the listed block `BUILT`
+
+- [x] **Task 1.18:** Repair `TestingQueryHandlers.md` (1 block)
+  - Input: the TSV; `contents/TestingQueryHandlers.md:160` (`_queryProcessor.ExecuteAsync(query, CancellationToken.None)`)
+  - Output: the listed block `BUILT`. **Handler** `ExecuteAsync(query, CancellationToken.None)` calls at lines 40, 62, 112 are *unchanged* (design D4), so only the processor call changes
+
+- [x] **Task 1.19:** Re-derive the baseline and scaffold units with the tool
+  - Input: `python3 tools/blockcheck.py --report` output; the `SCAFFOLD RULE` lines; `tools/blockcheck/scaffold/pages.tsv`; `tools/README.md` § blockcheck
+  - Output: `blockcheck --report` ends `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE` and `0 findings`; `scaffold rule: 97 units checked, 0 violations`; `git diff -U0 tools/blockcheck/baseline.tsv tools/blockcheck/verdicts.tsv | grep -E '^[+-][^+-]' | grep -vFf <(grep -lE 'Darker V[45]' contents/*.md) | wc -l` prints 0 (it prints 2 for a changed non-Darker row, 0 for a changed Darker-page row, and does not count the `---`/`+++` headers)
+  - Notes: the baseline is re-derived by the tool, never edited by hand. The scratch run listed 57 `SCAFFOLD RULE` lines (design § 12); record that they clear
+
+- [x] **Task 1.20:** Red-prove the V5 pin, then run all nine gates and reconcile
+  - Input: tasks 1.3, 1.19; `tools/README.md` gate rows
+  - Output: (a) § Red-proof record row — **known-present:** a temporary untracked page under `contents/` with a Darker block `using Paramore.Darker.AspNetCore;` makes `blockcheck --report` report a finding; **known-absent:** the same block with `using Paramore.Darker.Extensions.DependencyInjection;` builds; the page is then deleted (`git status --short contents` clean of it). (b) the *measured* column of the § Phase notes prediction table filled for all nine gates, every difference explained
+  - Notes: obligation 3 and 6. `urlmap --verify` is expected `161 agree`: Phase 1 adds no page
+
+- [ ] **Task 1.21:** Open the Phase 1 PR and ask for the merge sign-off
+  - Input: tasks 1.4–1.20; `.github/workflows/docs.yml`
+  - Output: a PR whose body lists the nine gate results and the reconciliation; the question "Merge #N and delete `spec/020-phase-1-darker-v5-pin`?" put to the maintainer in its own paragraph; after merge, `git log -1 --format=%h master` recorded as the Phase 1 close in § Phase notes
+  - Notes: commits end with the attribution lines the session carries
+
+---
+
+## 4. Phase 2 — the audit (17 tasks, one PR) · changes pages, needs sign-off
+
+**Branch:** `spec/020-phase-2-darker-audit` · **Shape:** a repair phase — what compiles and is no longer true.
+Its evidential product is § Defect ledger. **Order:** 2.1–2.2 first; probes 2.3–2.6 are independent and precede the
+pages they decide; 2.7–2.12 follow their probe; 2.13 follows all page tasks; 2.14–2.17 last.
+
+- [ ] **Task 2.1:** Open the phase: readings, counts, prediction
+  - Input: obligations 1, 6, 7; `git diff --name-only <Phase 1 close> HEAD -- contents`
+  - Output: `### Phase 2 opening` in § Phase notes with the path list, re-derived counts by two methods (blocks naming `RetryableQuery`: design says 16, `grep -c RetryableQuery` per page against the repaired pages; the two corpus lines naming `MissingHandler*`; pages naming `Paramore.Darker.(AspNetCore|Policies|QueryLogging)` and `SimpleInjector|LightInject`) and the prediction table for "After Phase 2"
+  - Notes: the unfixed `dotnet add package` lines are the AC3 baseline (30 lines today)
+
+- [ ] **Task 2.2:** Read the 14 pages that did not break and list every V4-specific claim
+  - Input: the 14 banner pages with 0 broken blocks (`AggregationQueryPatterns`, `BasicConcepts`, `CQRSWithBrighterAndDarker`, `CQRSUseCasesAndPatterns`, `DarkerAndBrighterPipelines`, `Glossary`, `ParameterizedQueryPatterns`, `PaginationQueryPatterns`, `ProjectionQueryPatterns`, `QueriesAndQueryObjects`, `QueryHandlerDependencies`, `QueryObjectValidation`, `QueryResultTypes`, `WhyBrighter`); the 5 non-banner pages that mention Darker (`DispatchingARequest`, `FAQ`, `GetStarted`, `ReturningResultsFromAHandler`, `RequestValidation`)
+  - Output: a 19-row table in § Phase notes `### Phase 2 read`, one row per page: *read; nothing V4-specific* or *claim at line N: …*; every claim becomes a task or a § Defect ledger row
+  - Notes: greps find strings; this is the reading that finds the rest (design § 12, first risk). `CQRSWithBrighterAndDarker.md` has `ExecuteAsync(query, cancellationToken)` at 476 — it did not appear in the 43, so confirm why before assuming it is correct
+
+- [ ] **Task 2.3:** Probe P6 — what V5 does on a missing handler and a missing decorator
+  - Input: `design.md` § 9 (P6); scratch project against `Paramore.Darker 5.0.0` and `.Extensions.DependencyInjection 5.0.0`; ADR 0025; `QueryPipelineRules.cs`
+  - Output: `spec/020-darker_v5_bump/probe/p6-missing-handler.md` with method, the **control** (a registered handler and a registered decorator, which run) and the output: the exception type and message for (a) no handler, (b) `[RetryableQuery]` without `AddPolicies()`/`AddDefaultPolicies()`, (c) the same with `ValidatePipelines()`
+  - Notes: obligation 10. The result is what tasks 2.7 and 2.8 print
+
+- [ ] **Task 2.4:** Probe — does `[RetryableQuery]` still retry at 5.0.0, and does the pipeline replace it
+  - Input: ADR 0015; `RetryableQueryAttribute.cs` `[Obsolete]` text; scratch project
+  - Output: `spec/020-darker_v5_bump/probe/p9-retry.md`: a handler that fails twice then succeeds under (a) `[RetryableQuery]` + `AddDefaultPolicies()` and (b) `[UseResiliencePipeline]` + `AddResiliencePipelines`, with attempt counts; **control:** an unregistered pipeline name throws `ConfigurationException`; **known-absent:** a handler with neither attribute fails on the first attempt
+  - Notes: decides how task 2.9 words ❌/✅ — "obsolete but works" is a behavioural claim
+
+- [ ] **Task 2.5:** Probe — `[ValidateQuery]`, `UseDataAnnotations()` and `UseFluentValidation()`
+  - Input: ADR 0020; `src/Paramore.Darker.Validation*` at 5.0.0; scratch project
+  - Output: `spec/020-darker_v5_bump/probe/p10-validation.md`: an invalid query throws `QueryValidationException` (names the property); **control:** a valid query reaches the handler; **known-absent:** an invalid query without `[ValidateQuery]` also reaches the handler
+  - Notes: decides task 2.10
+
+- [ ] **Task 2.6:** Probe — what `Paramore.Darker.Testing` provides and whether the testing page reinvents it
+  - Input: `git show 5.0.0:src/Paramore.Darker.Testing/FakeQueryProcessor.cs`; `contents/TestingQueryHandlers.md`
+  - Output: `spec/020-darker_v5_bump/probe/p11-testing.md`: the public surface of `FakeQueryProcessor` read from the tag, and one sentence per page section saying whether it is still the right advice; any claim run gets a control
+  - Notes: no page edit here; task 2.12 uses it
+
+- [ ] **Task 2.7:** Rewrite the install and troubleshooting prose in `DarkerBasicConfiguration.md`
+  - Input: lines 24–50 and 403–436; probe p6; design § 5.1 (map); `CLAUDE.md` § *Version markers on code*
+  - Output: `grep -nE 'dotnet add package Paramore\.Darker\.(AspNetCore|Policies|QueryLogging)|Install-Package Paramore\.Darker\.(AspNetCore|Policies|QueryLogging)' contents/DarkerBasicConfiguration.md | wc -l` prints 0 outside a block labelled ❌; a ✅ block installs `Paramore.Darker` and `Paramore.Darker.Extensions.DependencyInjection`; line 409's `MissingHandlerException` is replaced by the exception probe p6 observed
+  - Notes: obligations 9–12. A V4 reader's package list is a ❌ block, not a deletion
+
+- [ ] **Task 2.8:** Update `QueryPipeline.md` prose for V5
+  - Input: probes p6, p9; the page's `RetryableQuery` blocks (`grep -n RetryableQuery contents/QueryPipeline.md`); line 718
+  - Output: `MissingHandlerDecoratorException` no longer appears (`grep -c MissingHandlerDecoratorException contents/QueryPipeline.md` is 0); blocks that *teach new work* use `[UseResiliencePipeline]`; blocks that illustrate the legacy path stay and are labelled; ❌/✅ where both forms show
+  - Notes: the page is 889 lines — over the ~500-line guideline. **Do not split it here**; record "split candidate" in § Friction ledger
+
+- [ ] **Task 2.9:** Rewrite `QueryPipelinePolicies.md` — resilience pipelines current, policies supported-legacy (Q3)
+  - Input: ADR 0015; probe p9; `SampleMinimalApi/Program.cs` at 5.0.0; `contents/PolicyRetryAndCircuitBreaker.md` for how Brighter's page frames the same
+  - Output: the page's `##` headings stay qualified and unique (`python3 tools/pagelint.py contents/QueryPipelinePolicies.md` 0 errors); an `[UseResiliencePipeline]` section is first, the `[RetryableQuery]`/`AddPolicies` section is labelled ❌ obsolete-but-works citing the `[Obsolete]` message from the source; every code block `BUILT`
+  - Notes: Q3 ruling, conditional on the ADR and the sample, both already met (design D5). If the probe shows `AddPolicies` is not usable together with pipelines, stop and report
+
+- [ ] **Task 2.10:** Rewrite `QueryObjectValidation.md` as the V5 validation page
+  - Input: probe p10; ADR 0020; the page's three `##` sections
+  - Output: the page shows `[ValidateQuery]`, `UseDataAnnotations()`, `UseFluentValidation()` with blocks `BUILT` against the pin; `grep -nE 'ValidateQuery|QueryValidationException' contents/QueryObjectValidation.md | wc -l` ≥ 3; constructor validation stays (it is still advice)
+  - Notes: the page's opening sentence changes, so the `description:` front matter is re-derived by `python3 tools/pagelint.py --fix` and the opening-sentence rule (`CLAUDE.md` § *The opening sentence*) is met
+
+- [ ] **Task 2.11:** Replace the stale paragraph in `RequestValidation.md`
+  - Input: `contents/RequestValidation.md:517–518`; task 2.10's page
+  - Output: `grep -n 'planned but not yet shipped' contents/RequestValidation.md` prints nothing; the paragraph links `[Query Object Validation](/contents/QueryObjectValidation.md)`; `git diff --stat contents/RequestValidation.md` shows one hunk
+  - Notes: a Brighter-banner page; this paragraph is its only edit (requirements, out of scope). AC7
+
+- [ ] **Task 2.12:** Audit the lifetime and testing pages against V5
+  - Input: probe p11; `contents/EFCoreQueryIntegration.md:121` ("Scoped Handler Lifetime for EF Core"); `contents/QueryHandlerDependencies.md:52`; `contents/TestingQueryHandlers.md`; ADR 0023, 0024, 0026; the `README.md` of the tag
+  - Output: for each of the three pages, either "unchanged — read at 5.0.0, claim true because …" or a rewritten section whose behavioural claim is backed by a run recorded in `spec/020-darker_v5_bump/probe/p12-lifetimes.md` with the control (a Scoped handler gets a **different** `DbContext` than the controller without `AddDarkerRequestScope()`)
+  - Notes: **no link to a request-scope page** — it does not exist until Phase 4 (obligation 11). Say only what 5.0.0 does
+
+- [ ] **Task 2.13:** Add the Darker rows to `symbolwatch.tsv` and red-prove them
+  - Input: `tools/symbolwatch.tsv` header; design § 9 P3; `git -C ../Darker grep -lw <name> 5.0.0 -- 'src/*.cs'` and at `origin/master`
+  - Output: `awk -F'\t' '$2=="darker"' tools/symbolwatch.tsv | wc -l` prints 4 (`MissingHandlerException`, `MissingHandlerDecoratorException`, `SimpleInjectorHandlers`, `LightInjectHandlers`), each resolved **two ways at both refs** with the commands and 0/0 counts in § Red-proof record; `python3 tools/symbolcheck.py` prints `No watchlisted symbols found (29 entries, …)`; `--verify-list` prints `All 29 entries still dead`. **Red-proof, two-way:** a temporary page containing `MissingHandlerException` fails the gate (known-present); one containing `AddDarker` passes (known-absent, a live name); the page is deleted
+  - Notes: `AddPolicies` is **not** a row — it is live at 5.0.0. Depends on 2.7 and 2.8, which remove the only two corpus hits. Obligation 13: the `tools/README.md` symbolcheck row's entry count moves in the same commit
+
+- [ ] **Task 2.14:** Triage the 42 commits after 5.0.0
+  - Input: `git -C ../Darker log --oneline 5.0.0..9d51a02` (42 lines); the pages' claims
+  - Output: `spec/020-darker_v5_bump/probe/p13-post-release.md`: one row per commit that changes behaviour or public API (`git show --stat`), each marked *a page quotes this: yes/no*; the `IQueryContext` caller-token and stream-cancellation commits are listed as **forthcoming** and no page mentions them (`grep -rnE 'CancellationToken' contents/DarkerStreamingQueries.md` is a Phase 3 check)
+  - Notes: AC11. **Read the tag for pages, `HEAD` only for this list** (obligation 9)
+
+- [ ] **Task 2.15:** Prove the AC3 grep and the AC6 residue
+  - Input: AC3 and AC6 in `requirements.md`
+  - Output: § Phase notes `### Phase 2 AC3` with the full AC3 grep output (every line inside a ❌ block, each by file:line), and `grep -nE '4\.1\.1' CLAUDE.md tools/pagelint.py tools/blockcheck/refs/refs.csproj tools/symbolcheck.py` with each surviving line read and justified
+  - Notes: AC3 and the AC6 residue are "no instrument — checked by reading": the maintainer reads this table at acceptance
+
+- [ ] **Task 2.16:** Run all nine gates and reconcile against the Phase 2 prediction
+  - Input: task 2.1's prediction; `tools/README.md`
+  - Output: the *measured* column of § Phase notes `### Phase 2 prediction` for every gate; `python3 tools/pagelint.py --plant` recorded; the `symbolcheck` row's entry count changed in the same commit as 2.13
+  - Notes: `urlmap --verify` expected `161 agree` (no page added)
+
+- [ ] **Task 2.17:** Open the Phase 2 PR and ask for the merge sign-off
+  - Input: tasks 2.1–2.16
+  - Output: a PR whose body lists the gate reconciliation and the probe files; the sign-off question with the head-ref deletion named; the Phase 2 close recorded in § Phase notes
+
+---
+
+## 5. Phase 3 — caching and streaming (13 tasks, one PR) · changes pages, needs sign-off
+
+**Branch:** `spec/020-phase-3-caching-streaming` · **Shape:** a probe first (unmeasured number P5), then two
+pages and the Reference sections they own (reader value first, Q9). **Order:** 3.1–3.3 first; 3.4–3.7 are
+independent probes/asks; pages follow.
+
+- [ ] **Task 3.1:** Open the phase: readings, counts, prediction
+  - Input: obligations 1, 6, 7; `design.md` § 10 "After Phase 3"
+  - Output: `### Phase 3 opening` in § Phase notes, with the path list since the Phase 2 close and the prediction table
+
+- [ ] **Task 3.2:** Probe P5 — does `optioncheck` skip or mis-bind a Darker options table?
+  - Input: `design.md` § 9 (P5); `tools/optioncheck/` (`Binding.cs`, `Synthesise.cs`); an existing Brighter options table for the *known-present* shape
+  - Output: `spec/020-darker_v5_bump/probe/p5-optioncheck.md`: a scratch page (outside `contents/`, passed by path to `dotnet run --project tools/optioncheck -- <path>`) with (a) a Brighter options table, which must bind, and (b) a Darker options table; the result for (b); the decision "Reference sections use tables / use prose lists"
+  - Notes: the design rests on this number; it is measured **before any table is written**. If (b) mis-binds, tasks 3.9 and 4.9 use lists, and the § Phase notes prediction for `optioncheck` is "unmoved"
+
+- [ ] **Task 3.3:** Probe P8 — does `AddHandlersFromAssemblies` register stream handlers?
+  - Input: `git grep -n 'IStreamQueryHandler' 5.0.0 -- 'src/Paramore.Darker.Extensions.DependencyInjection'`; scratch project
+  - Output: `spec/020-darker_v5_bump/probe/p8-stream-registration.md`: a stream handler is found by `AddHandlersFromAssemblies`; **control:** a class that is not a handler is not
+  - Notes: decides the content of the streaming page's Step 3
+
+- [ ] **Task 3.4:** Ask the maintainer per page about samples (Q6) for caching and streaming
+  - Input: `design.md` § 7 (the survey); `SampleMinimalApi/Program.cs` at 5.0.0
+  - Output: the question put to the maintainer for each of `DarkerCaching.md` and `DarkerStreamingQueries.md`, with the survey attached; the answers recorded in § Phase notes; no page waits
+  - Notes: a sample PR to `../Darker/samples` needs a fresh ask with the reuse/extend/new survey done (memory: per-PR). The default if unanswered: inline code, no sample link
+
+- [ ] **Task 3.5:** Probe the caching behaviour with controls
+  - Input: ADR 0021; `Caching/README.md` at 5.0.0; `CacheableQueryAttribute*.cs`, `CachingOptions.cs`; scratch project with `Paramore.Darker.Caching 5.0.0`
+  - Output: `spec/020-darker_v5_bump/probe/p14-caching.md`: (a) a hit does not run the handler — **control:** the first call runs it, a different key misses; (b) expiry — **control:** a call inside the window hits; (c) tag eviction via `CacheableQueryAttribute.CacheTag` in `Bag` — **control:** an untagged entry survives; (d) the default key for a query with and without `IAmCacheable`
+  - Notes: obligation 10
+
+- [ ] **Task 3.6:** Probe the streaming behaviour with controls
+  - Input: ADR 0019; `StreamQueryHandler.cs`, `QueryProcessor.ExecuteStream` at 5.0.0; scratch project
+  - Output: `spec/020-darker_v5_bump/probe/p15-streaming.md`: (a) an exception thrown mid-stream surfaces at the `MoveNextAsync` that reached it — **control:** an exception before the first item; (b) cancellation stops enumeration — **control:** an uncancelled token enumerates fully; (c) `[StreamQueryLogging]` and `[UseResiliencePipelineStream]` apply
+  - Notes: the cancellation *span recording* behaviour changed after 5.0.0 (design § 5.4, forthcoming) and is not described
+
+- [ ] **Task 3.7:** Write `contents/DarkerCaching.md`
+  - Input: `design.md` § 8.1 (outline, banner, opening sentence); probe p14; task 3.4's answer
+  - Output: the page exists with the banner `> **How-to** · Applies to **Darker V5** · Prerequisites: [Darker Basic Configuration](/contents/DarkerBasicConfiguration.md)`, six `## Step N:` headings and `## Further Reading`, its opening sentence ≤ 200 rendered characters, `description:` front matter from `python3 tools/pagelint.py --fix`; every `csharp` block `BUILT` in `blockcheck --report` with `using` directives; ~190 lines (`wc -l`)
+  - Notes: Further Reading links only pages that exist (no Telemetry page yet — obligation 11)
+
+- [ ] **Task 3.8:** Write `contents/DarkerStreamingQueries.md`
+  - Input: `design.md` § 8.2; probes p8, p15; task 3.4's answer
+  - Output: the page exists, five `## Step N:` headings plus `## Further Reading`, banner as design § 8.2, blocks `BUILT`; `grep -nE 'caller.*cancel|IQueryContext.*Cancellation' contents/DarkerStreamingQueries.md | wc -l` prints 0 (forthcoming behaviour not described); ~170 lines
+  - Notes: the `ExecuteStream` call uses `cancellationToken:` by name (design D4)
+
+- [ ] **Task 3.9:** Add the caching Reference section to `DarkerConfigurationReference.md`
+  - Input: `design.md` § 8.6; probe p5's decision; `CachingOptions.cs`
+  - Output: a `## Darker Caching Options` section (qualified, unique: `python3 tools/pagelint.py contents/DarkerConfigurationReference.md` 0 errors), with a table or list per probe p5
+  - Notes: streaming has no option of its own and gets none
+
+- [ ] **Task 3.10:** Nest the two pages in `SUMMARY.md` and check the prediction
+  - Input: `design.md` § 6; `SUMMARY.md:143–162`
+  - Output: `* [Caching Query Results](/contents/DarkerCaching.md)` nested under *Query Pipeline and Decorators* and `* [Streaming Queries](/contents/DarkerStreamingQueries.md)` under *Queries and Query Objects*; `python3 tools/urlmap.py | grep -E 'darkercaching|darkerstreamingqueries'` prints both at 3 segments; `git diff -U0 .gitbook.yaml` is empty; `python3 tools/urlmap.py --redirects` prints no new block
+  - Notes: sub-topic nesting; no URL of an existing page moves
+
+- [ ] **Task 3.11:** Link the new pages from the pages that elaborate them
+  - Input: `contents/QueryPipeline.md`, `contents/QueriesAndQueryObjects.md`, `contents/QueryResultTypes.md` § *Further Reading*
+  - Output: one added `[Caching Query Results](/contents/DarkerCaching.md)` link in `QueryPipeline.md` and one `[Streaming Queries](…)` in `QueriesAndQueryObjects.md`; `python3 tools/linkcheck.py` 0 faults
+  - Notes: Further Reading lines only; no body edit (obligation 12)
+
+- [ ] **Task 3.12:** Glossary check for terms the two pages introduce
+  - Input: `grep -n -iE 'hybrid|stream query|cache hit' contents/Glossary.md`
+  - Output: either "already defined: <entry>" in § Phase notes or new entries for *Hybrid cache* and *Stream query* in `contents/Glossary.md`, linked from the new pages' first mention
+  - Notes: edit nothing already defined
+
+- [ ] **Task 3.13:** Run all nine gates, reconcile, open the PR and ask for sign-off
+  - Input: task 3.1's prediction; `tools/README.md`
+  - Output: the *measured* column of `### Phase 3 prediction` filled; `blockcheck --report` block and baseline counts moved by exactly the new blocks (each `BUILT`) with `tools/README.md` row 9 changed in the same commit; `urlmap --verify` disagrees by exactly 2 until publish (recorded, not hidden); `urlmap` predicted is **+2 paths** over task 3.1's count; `linkcheck` **+2 files** and `pagelint` **+2 pages** against the counts recorded at task 3.1; the PR and the sign-off question with the head-ref deletion named
+  - Notes: obligation 13
+
+---
+
+## 6. Phase 4 — telemetry, request scope, startup validation, Brighter links (16 tasks, one PR) · changes pages, needs sign-off
+
+**Branch:** `spec/020-phase-4-darker-remaining` · **Shape:** three pages, three Reference sections, the Q4 links and the
+two deferred links from Phase 2. **Order:** 4.1 first; 4.2–4.5 independent; pages follow their probe.
+
+- [ ] **Task 4.1:** Open the phase: readings, counts, prediction
+  - Input: obligations 1, 6, 7; `design.md` § 10 "After Phase 4"
+  - Output: `### Phase 4 opening` in § Phase notes, with the path list since the Phase 3 close and the prediction table
+
+- [ ] **Task 4.2:** Ask the maintainer per page about samples (Q6) for telemetry
+  - Input: `design.md` § 7
+  - Output: the question for `DarkerTelemetry.md` and the answer recorded in § Phase notes
+  - Notes: `DarkerRequestScope.md` and `DarkerStartupPipelineValidation.md` link to `SampleMinimalApi` as it is — no ask
+
+- [ ] **Task 4.3:** Probe telemetry with an in-memory exporter
+  - Input: ADR 0017, 0018; `Extensions.Diagnostics` at 5.0.0; scratch project with `OpenTelemetry` in-memory exporters
+  - Output: `spec/020-darker_v5_bump/probe/p16-telemetry.md`: the span name, kind and tags for a query and for a `[QueryDbSpan]` step, and the metric names — as emitted, not as the ADR states; **control:** without `AddDarkerInstrumentation` no Darker span is exported
+  - Notes: attribute names are what a reader copies, so they come from the run
+
+- [ ] **Task 4.4:** Probe the request scope with a control
+  - Input: `SampleMinimalApi/Program.cs:12–16,39–40`; `release_notes.md` spec 015 at the tag; scratch project
+  - Output: `spec/020-darker_v5_bump/probe/p17-request-scope.md`: the `DbContext` instance in the handler equals the one in the endpoint with `AddDarkerRequestScope()`; **control:** without it the instances differ; and `ScopeAffinity.AlwaysNew` with two concurrent queries does not share
+  - Notes: the sample's own comment makes this claim; the page re-measures it
+
+- [ ] **Task 4.5:** Probe startup validation with controls
+  - Input: ADR 0025; `PipelineValidationExtensions.cs`; scratch project
+  - Output: `spec/020-darker_v5_bump/probe/p18-validate-pipelines.md`: an unregistered decorator throws `PipelineValidationException` at host start with `throwOnError: true` and only logs with `false`; **control:** a correct registration starts; and an `internal` handler registered explicitly runs but fails validation
+  - Notes: depends on probe p6's wording
+
+- [ ] **Task 4.6:** Write `contents/DarkerTelemetry.md`
+  - Input: `design.md` § 8.3; probe p16; task 4.2's answer; `contents/Telemetry.md` (Brighter) for cross-link
+  - Output: the page exists with banner `… Prerequisites: [Query Pipeline and Decorators](/contents/QueryPipeline.md)`, five `## Step N:` headings plus `## Further Reading`, blocks `BUILT`, ~150 lines; the page links `[Telemetry](/contents/Telemetry.md)` and **Caching Query Results** (which now exists)
+  - Notes: the file name begins `Darker…` because `Telemetry.md` is Brighter's
+
+- [ ] **Task 4.7:** Write `contents/DarkerRequestScope.md`
+  - Input: `design.md` § 8.4; probe p17; `SampleMinimalApi/Program.cs`
+  - Output: the page exists with the two-link banner from design § 8.4, five `## Step N:` headings plus `## Further Reading` linking the sample path `Darker/samples/SampleMinimalApi/`; blocks `BUILT`; ~150 lines
+  - Notes: `AddDarkerRequestScope()` is shown **before** `AddDarker`, per the README at the tag
+
+- [ ] **Task 4.8:** Write `contents/DarkerStartupPipelineValidation.md`
+  - Input: `design.md` § 8.5; probes p6, p18; `contents/PipelineValidation.md` (Brighter's page for the same feature)
+  - Output: the page exists, four `## Step N:` headings plus `## Further Reading`, banner as design § 8.5, blocks `BUILT`, links `[Pipeline Validation](/contents/PipelineValidation.md)`; ~120 lines
+  - Notes: replaces V4's `MissingHandlerDecoratorException` advice with observed behaviour
+
+- [ ] **Task 4.9:** Add the three Reference sections to `DarkerConfigurationReference.md`
+  - Input: `design.md` § 8.6; probe p5's decision; probes p16–p18
+  - Output: `## Darker Request Scope Options`, `## Darker Pipeline Validation Options`, `## Darker Telemetry Options`; the page now has five unique qualified `##` headings plus *Further Reading* (`grep -c '^## ' contents/DarkerConfigurationReference.md`); `pagelint` 0 errors
+
+- [ ] **Task 4.10:** Nest the three pages in `SUMMARY.md`
+  - Input: `design.md` § 6
+  - Output: the three entries nested under *Darker Basic Configuration*, *How to Implement a Query Handler* and *Query Pipeline and Decorators* as in the design; `python3 tools/urlmap.py | grep -E 'darkertelemetry|darkerrequestscope|darkerstartuppipelinevalidation'` prints three paths of 3 segments; `.gitbook.yaml` diff empty; `python3 tools/urlmap.py` shape line still `deepest 4 of 4` or less
+  - Notes: sub-topic nesting
+
+- [ ] **Task 4.11:** Link the request-scope page from the two pages Phase 2 left alone
+  - Input: `contents/EFCoreQueryIntegration.md:121`, `contents/QueryHandlerDependencies.md:52`; task 2.12's note
+  - Output: a `[Sharing the Request Scope with Darker](/contents/DarkerRequestScope.md)` link in each page's relevant section or *Further Reading*; `python3 tools/linkcheck.py` 0 faults
+
+- [ ] **Task 4.12:** Decide and write the `IQueryContext.Bag` documentation (Q4 target for `UsingTheContextBag.md`)
+  - Input: `grep -rn 'Bag' contents/Query*.md contents/Darker*.md` (empty today); `contents/UsingTheContextBag.md`; `git show 5.0.0:src/Paramore.Darker/IQueryContext.cs`; `contents/DarkerAndBrighterPipelines.md` (70 lines)
+  - Output: a short `##` section on `IQueryContext.Bag` in the page where it fits (default `DarkerAndBrighterPipelines.md`), backed by a run with a control (a decorator writes, the handler reads; a handler without the decorator sees nothing); the choice and its reason recorded in § Phase notes
+  - Notes: if no existing page fits, **ask the maintainer** rather than creating a sixth page
+
+- [ ] **Task 4.13:** Add the Q4 Further Reading links to the four Brighter pages
+  - Input: `contents/PolicyRetryAndCircuitBreaker.md`, `PolicyFallback.md`, `Telemetry.md`, `UsingTheContextBag.md`; requirements P1 item 11a
+  - Output: one link each (→ `QueryPipelinePolicies.md`, `QueryPipelinePolicies.md`, `DarkerTelemetry.md`, the task 4.12 page); `git diff --stat -- contents/PolicyRetryAndCircuitBreaker.md contents/PolicyFallback.md contents/Telemetry.md contents/UsingTheContextBag.md` shows only *Further Reading* hunks and **no banner change** (`grep -m1 '^> \*\*' <each>` still `Applies to **Brighter V10**`); `FeatureSwitches.md` is untouched and the decision (no Darker counterpart; the one ADR 0010 hit is a Brighter comparison) is recorded in § Phase notes
+  - Notes: obligation 12
+
+- [ ] **Task 4.14:** Glossary check for terms the three pages introduce
+  - Input: `grep -n -iE 'request scope|scope affinity|pipeline validation' contents/Glossary.md`
+  - Output: "already defined" lines in § Phase notes or new entries for *Request scope* and *Scope affinity*
+
+- [ ] **Task 4.15:** Run all nine gates, reconcile against the Phase 4 prediction
+  - Input: task 4.1's prediction; `tools/README.md`
+  - Output: the *measured* column filled: `linkcheck` **+3 files** and `pagelint` **+3 pages** against the counts recorded at task 4.1, `urlmap` predicted **+3 paths** over task 4.1's count and `--verify` disagreeing by exactly the pages added in Phases 3 and 4 (5) until publish, `blockcheck` row 9 changed in the same commit, `optioncheck` per probe p5; every difference explained
+  - Notes: obligations 6 and 13
+
+- [ ] **Task 4.16:** Open the Phase 4 PR and ask for the merge sign-off
+  - Input: tasks 4.1–4.15
+  - Output: a PR with the reconciliation; the sign-off question with the head-ref deletion named; the Phase 4 close in § Phase notes; **after publish**, `python3 tools/urlmap.py --verify` run again and recorded as `agree` at task 4.1's recorded count plus 5
+  - Notes: the post-publish `--verify` is the only place the redirect deliverable is seen to be unneeded
+
+---
+
+## 7. Phase 5 — acceptance (7 tasks, one PR) · changes no page
+
+**Branch:** `spec/020-phase-5-acceptance`. The phase owns the walk, the backwards check, both ledgers and
+the closing. **The maintainer approves the walk and writes `.accepted`.**
+
+- [ ] **Task 5.1:** Walk the criteria marked "no instrument" first
+  - Input: `requirements.md` § *Acceptance criteria* — 3, 5, 6 (surviving lines) and 11
+  - Output: § Acceptance walk `### Acceptance walk` rows for each, in this order, each naming the file read, the command, its output and who read it: AC3 → the full grep and the ❌ labelling (task 2.15); AC5 → the probe files `p5` … `p18` and their controls (`ls spec/020-darker_v5_bump/probe/`); AC6 residue → the surviving `4.1.1` lines; AC11 → `p13-post-release.md`
+  - Notes: both criteria ever found unmet at a close were unmarked
+
+- [ ] **Task 5.2:** Walk the instrumented criteria
+  - Input: AC 1, 2, 4, 7, 8, 9, 10 and AC6's first half in `requirements.md`
+  - Output: one row each in § Acceptance walk with the command run **at close** and its output: AC1 `grep -rlE 'Darker V4' contents/ tools/ CLAUDE.md | wc -l`; AC2 the pin grep and `blockcheck --report`; AC4 the `awk` row count and `symbolcheck`; AC7 the `planned but not yet shipped` grep; AC8 `linkcheck` and `urlmap`; AC9 the nine gates against § 2; AC10 the five-page loop (prints nothing)
+  - Notes: obligation 1 — every figure re-derived, two methods
+
+- [ ] **Task 5.3:** Backwards check — what changed that should not have
+  - Input: `git diff --stat 0860a3c HEAD -- contents tools CLAUDE.md SUMMARY.md .gitbook.yaml`
+  - Output: § Acceptance walk `### Backwards check`: every changed path mapped to a task number; any path with no task is listed as a finding with its disposition; `git diff --stat 0860a3c HEAD -- ../Darker` is not applicable and `git -C ../Darker status --short` shows only `?? Darker.sln`
+  - Notes: obligation 12. "While I'm here" is how a spec quietly widens
+
+- [ ] **Task 5.4:** Write the defect ledger
+  - Input: § Defect ledger (seeded rows D1–D13 from `design.md` § 1); every mismatch recorded in Phases 1–4
+  - Output: § Defect ledger complete: every defect with a *found by* column that distinguishes the instrument's wins (the pin, `pagelint` 23, `symbolcheck`) from the re-derivation's (D1, D4, D12), and the final state of each
+  - Notes: obligation 2
+
+- [ ] **Task 5.5:** Write the friction ledger
+  - Input: the session record; spec 019's ledger for the numbering (it ended at 111)
+  - Output: § Friction ledger rows numbered from **112**, each a fact (*what got in the way; what it cost; what would have prevented it*), including at minimum the `--fix` permission refusal, the 269.6 s blockcheck against the 12 s measured in scratch, and the `PROMPT.md` premise about `refs-v4`
+  - Notes: the next spec inherits these
+
+- [ ] **Task 5.6:** Bring `README.md`, `CLAUDE.md` and `tools/README.md` to the finished state
+  - Input: § Acceptance walk; `README.md` checklist
+  - Output: the spec `README.md` status and checklist at "Writing complete / Documentation reviewed", the figures re-measured; `grep -cE '^- \[x\] \*\*Task' spec/020-darker_v5_bump/tasks.md` equals the totals line; `PROMPT.md` (gitignored; saved on disk only) updated for the next session
+  - Notes: obligation 13
+
+- [ ] **Task 5.7:** Close: name the residual gap, then ask the maintainer to approve the walk
+  - Input: § Acceptance walk, § Friction ledger
+  - Output: **one sentence** in `README.md` naming the residual gap the next spec starts from; the maintainer's approval asked for in its own paragraph; on approval `.accepted` written (`ls -a spec/020-darker_v5_bump | grep accepted`); the Phase 5 PR merged with sign-off, head-ref deletion named
+  - Notes: the candidate gaps already known: `QueryPipeline.md` over the 500-line guideline (§ Friction ledger), and the permission-file residual from spec 019
+
+---
+
+## Red-proof record
+
+*(Filled by the red-proof tasks: 1.4, 1.7, 1.8, 1.20, 2.13. Each row: the check, the known-present case and its output, the known-absent case and its output, and the date.)*
+
+| Task | Check | Known-present | Known-absent | Date |
+|---|---|---|---|---|
+| 1.4 | `APPLIES_TO` bump to Darker V5 (`tools/pagelint.py:177`) | `python3 tools/pagelint.py` → `23 errors, 89 warnings … across 164 pages`; `python3 tools/pagelint.py 2>&1 \| grep -c 'BANNER MALFORMED'` → 23, the 23 Darker V4 banners | `python3 tools/pagelint.py contents/AgreementDispatcher.md contents/AnalyzerSupport.md` (banners `Applies to **Brighter V10**`) → `0 errors` | 2026-12-20 |
+| 1.4 | `--plant` with the V5 tuple | `python3 tools/pagelint.py --plant` → `9 of 9 plants behave` | | 2026-12-20 |
+| 1.7 | `pin_drift()` in `tools/blockcheck.py` (refs-v4 must mirror refs but for the seven `.V4` swaps) | 1.6 applied, `refs-v4.csproj` at its `HEAD` content (mirrored file copied to the scratchpad, `git show HEAD:… >` the path, then copied back): `python3 tools/blockcheck.py --report` → exit **2**, `refs-v4.csproj has drifted from refs.csproj`, nine `expected, absent: Paramore.Darker… 5.0.0`, four `present, unexpected: … 4.1.1`, `nothing was checked` | 1.6 and 1.7 applied, v4 pin rebuilt: `--report` runs → `1005 blocks: 850 BUILT, 126 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, exit 1 on the 43 known breaks; no "drifted" line | 2026-12-20 |
+| 1.8 | `PRODUCT_REFS['darker']` pin moved to `5.0.0` (`tools/symbolcheck.py:105`), with a temporary `symbolwatch.tsv` row `MissingHandlerException`, product `darker`, replacement `(temporary red-proof row, task 1.8)` — prose replacement, so only the row itself is resolved | ref list at `5.0.0`: `python3 tools/symbolcheck.py --verify-list` → `MissingHandlerException darker DEAD 0 at 5.0.0, 0 at origin/master`, `All 26 entries still dead at both refs`, exit 0 | ref list temporarily at `4.1.1`: → `MissingHandlerException darker WITHDRAWN 2 at 4.1.1, 0 at origin/master`, `1 entry needs attention`, exit 1 (`WITHDRAWN`, not the `LIVE` the Output predicted: § Defect ledger row 21). Row and temporary ref then removed: `git diff -U0 tools/symbolwatch.tsv` → empty | 2026-12-20 |
+| 1.20 | The Darker 5.0.0 pin (`refs.csproj`, mirrored in `refs-v4.csproj`), through `python3 tools/blockcheck.py --report`, with a temporary untracked page `contents/RedProofDarkerPin.md` (banner `Darker V5`, one `csharp` block: `using Microsoft.Extensions.DependencyInjection;`, the namespace under test, and a `static class` whose method calls `services.AddDarker()`), not in `SUMMARY.md` | `using Paramore.Darker.AspNetCore;` → `1006 blocks: 893 BUILT, 84 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, `0 findings`, exit 0; the row `FAILED contents/RedProofDarkerPin.md 1 … CS0234,CS1061`; `--explain RedProofDarkerPin_1` → `CS0234 2:23 The type or namespace name 'AspNetCore' does not exist in the namespace 'Paramore.Darker'`, then `CS1061 … 'AddDarker'`. A FAILED block with no row is debt, so this case is **not** a finding (§ Defect ledger row 26) | `using Paramore.Darker.Extensions.DependencyInjection;` → `1006 blocks: 894 BUILT, 83 FAILED, 29 SKIPPED`, `1 findings`, exit 1: `contents/RedProofDarkerPin.md:13 block 1 -- BUILT, not in the baseline. Add: …`; the row `BUILT … RedProofDarkerPin_1 0`. Page then deleted: `git status --short` → empty, `git status --short contents \| wc -l` → 0 | 2026-12-20 |
+
+## Phase notes — openings, counts, predictions, reconciliations
+
+*(Filled by each phase's opening and closing tasks.)*
+
+### Phase 1 opening
+
+**Base:** branch `spec/020-phase-1-darker-v5-pin` from `master` at `327d023`. **Last close:** `0860a3c`.
+
+`git diff --name-only 0860a3c HEAD -- contents` lists six paths, all from non-programme PR **#229** (`docs/4489-outbox-failure-channel`):
+`AzureBlobArchiveProvider.md`, `BrighterOutboxSupport.md`, `FirestoreOutbox.md`, `OutboxArchiver.md`, `OutboxMaxAge.md` (new), `OutboxNotifications.md` (new). #228 changed no `contents/` path (it added `spec/019-teaching_brighter_series/`, `AGENTS.md`, `PLAN.md`, `tools/depcheck.py`).
+
+Read as the phase's own: the 8 C# blocks the PR added (`git diff 0860a3c HEAD -- contents | grep -cE '^\+```csharp'` → 8: `OutboxMaxAge.md` 3, `OutboxNotifications.md` 4, `AzureBlobArchiveProvider.md` 1). All are Brighter blocks (`services.AddBrighter().AddProducers(…)`, `UseOutboxSweeper()`, `UseOutboxArchiver<…>`, `UseOutboxNotifications(…)`); **none names Darker** (`grep -lE 'Paramore\.Darker|AddDarker'` of the six prints 0 files). The other four hunks are prose and links. Nothing in them touches the Darker pin, the `APPLIES_TO` tuple or the 43 broken blocks.
+
+**Consequence for the spec:** the absolute gate counts moved without a Darker cause — linkcheck 170 → 174, pagelint 162 → 164 pages, urlmap 161 → 163 (`python3 tools/linkcheck.py`, `pagelint.py`, `urlmap.py --verify`, measured at `327d023`). Predictions are deltas on these (obligation 16). The blockcheck baseline at `327d023` is measured by task 1.2.
+
+### Phase 1 counts
+
+Measured at `327d023`; every figure by two methods that agree. Commands are run from the repo root.
+
+| Figure | Method 1 | Method 2 | Value |
+|---|---|---|---|
+| Pages with a Darker V4 banner | `grep -lE 'Darker V4' contents/*.md \| wc -l` | a Python read of each page's banner line for `Applies to **…Darker V4**` | **23** |
+| Pages naming `Paramore.Darker.AspNetCore` / `.Policies` / `.QueryLogging` | `grep -rlE 'Paramore\.Darker\.<id>' contents/ \| wc -l` | Python `re.search` over every page | **8 / 7 / 6** |
+| `using` by namespace (23 pages) | `grep -lE 'Darker V4' contents/*.md \| xargs grep -ohE 'using (static )?Paramore\.Darker[A-Za-z.]*;' \| sort \| uniq -c` | Python `re.finditer` over all 163 pages | `Paramore.Darker` 103 · `.Policies` 32 · `.AspNetCore` 24 · `.QueryLogging` 19 · `.Attributes` 9 · `.Builder` 2 |
+| Blocks the V5 pin turns BUILT → FAILED | `blockcheck --report` at the base against `--report` with the nine-line pin on a copy of the same tree: **893 → 850 BUILT, 83 → 126 FAILED, no other transition** | a Python read of the 23 pages' C# fences for a V4 construct (`using Paramore.Darker.(AspNetCore\|QueryLogging\|Attributes\|Decorators);`, `[RetryableQuery(`, `[QueryLogging(`, `[FallbackPolicy(`, or `<processor>.ExecuteAsync(query, <token>)`) that is BUILT at the base | **43**, and the two sets are identical (`only in method 1: []`, `only in method 2: []`) |
+| …by page | `p1-broken-blocks.tsv` | | `QueryPipeline` 22 · `DarkerBasicConfiguration` 10 · `DarkerConfigurationReference` 3 · `QueryPipelinePolicies` 2 · `ImplementAQueryHandler` 2 · `EFCoreQueryIntegration` 1 · `QueryPatterns` 1 · `ShowMeTheCode` 1 · `TestingQueryHandlers` 1 |
+
+The 43 blocks are listed with their first compiler diagnostic in `spec/020-darker_v5_bump/probe/p1-broken-blocks.tsv` (44 lines: header and 43 rows).
+
+Two things the second method taught the first: (a) `[RetryableQuery]`, `[QueryLogging]` and `[FallbackPolicy]` fail with `CS0246` even where a block has `using Paramore.Darker.Policies;`, because the attributes now live in `Paramore.Darker.Policies.Attributes` and `Paramore.Darker.Logging.Attributes` — three blocks on `QueryPipeline.md` (8, 14, 20) fail with no V4 `using` at all; (b) a handler's `ExecuteAsync(query, CancellationToken.None)` is **not** a V4 construct, and a method that counts it overshoots by two (`TestingQueryHandlers.md` blocks 1 and 2).
+
+**The blockcheck base at `327d023`** (`python3 tools/blockcheck.py --report`, 269 s cold): `1005 blocks: 893 BUILT, 83 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, `0 findings`, baseline 893. The 8 added blocks of #229 are the +8 over 997 and sit in the FAILED count unbaselined (`OutboxMaxAge.md` 3, `OutboxNotifications.md` 4, `AzureBlobArchiveProvider.md` 1): not required to build, not this spec's.
+
+### Phase 1 prediction
+
+Deltas against the values measured at `327d023` (obligation 16). Measured: 2026-12-20, branch `spec/020-phase-1-darker-v5-pin`.
+
+| Gate | At `327d023` | Predicted after Phase 1 | Mechanism | Measured |
+|---|---|---|---|---|
+| linkcheck | 174 files / 0 faults | **unchanged** | no page or file added; edits are banners and block lines | 174 files / 0 faults (`No broken internal links (174 files checked).`) — as predicted |
+| pagelint | 0 errors / 89 warnings / 164 pages | **0 errors** (23 appear after task 1.4, 0 after 1.9) · warnings **≤ 89** · pages **164** | the vocabulary bump fires on the 23 banners; repaired blocks add `using`s, never remove one | `0 errors, 89 warnings (using-directive debt: 89 blocks across 29 pages) across 164 pages.`; `--changed origin/master` the same — as predicted |
+| `--plant` | 9 of 9 | **9 of 9** | the vocabulary changes; no rule does | `9 of 9 plants behave.` — as predicted |
+| blockcheck `--report` | 1005 blocks: 893 BUILT, 83 FAILED, 29 SKIPPED; 0 findings; baseline 893 | **unchanged**: 893 / 83 / 29, 0 findings, baseline 893 | the 43 broken blocks are repaired and return to BUILT; no block added or removed; baseline rows change only on the 23 Darker pages (the corrected instrument of task 1.19 prints 0) | `1005 blocks: 893 BUILT, 83 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, `0 findings, 29 skipped`, `baseline: 893 blocks required to build`, exit 0; `scaffold rule: 97 units checked, 0 violations`; `pin rule: 4 pages on the v4 pin, 0 violations` — as predicted |
+| symbolcheck | 25 entries / 14 silenced / 163 pages | **unchanged** | no watchlist row is added until Phase 2 (design D9) | `No watchlisted symbols found (25 entries, 163 pages checked, 14 silenced).` — as predicted |
+| versioncheck | 0 stale of 18 | **unchanged — "none"** | it scans `TUTORIAL_PAGES` for `Paramore.Brighter*` only; no Darker page is in its scope | `0 stale pins of 18 examined across 5 page(s).` — as predicted |
+| optioncheck | 0 mismatches / 59 tables / 538 rows | **unchanged — "none"** | no options table is edited | `0 mismatches across 59 tables and 538 rows.` — as predicted |
+| urlmap `--verify` | 163 predicted, 163 published, 163 agree | **unchanged** | no page added, no `SUMMARY.md` entry changed | `predicted 163, published 163, 163 agree` — as predicted (the task 1.20 Note's `161`: § Defect ledger row 25) |
+| `--check-shape` / `--check-redirects` | 0 failures (163 pages, deepest 4 of 4) / 0 failures (77 entries) | **unchanged** | nothing nests | `0 shape failures — 163 pages, 12 sections, deepest 4 of 4 segments, widest 12 of 20 top-level entries` / `0 redirect failures — 77 entries, 7858 bytes, all printable ASCII` — as predicted |
+
+**Reconciliation (task 1.20, measured 2026-12-20 at `ff8b0f8`, tasks 1.4–1.19 committed):** all nine gates read what the *Predicted* column says; no figure differs, so nothing is adopted. The two the design leaves unfixed are reconciled first (§ 2): `blockcheck --report` returns to the base 893 / 83 / 29 with the same 893-row baseline (the 43 blocks went BUILT → FAILED → BUILT, task 1.19), and `urlmap --verify` stays at the base's 163. `pagelint`'s warnings sit at the bound, 89, not below it, the same total as the base: the repairs changed which namespaces blocks import, so the bound, not a fall, was the expected reading (3 of the 89 are on two of the nine repaired pages — `python3 tools/pagelint.py` over the nine → `3 warnings … across 2 pages`). `symbolcheck` counts 163 pages to `pagelint`'s 164 because `pagelint` also reads the root `README.md` (`tools/README.md` § *What each gate actually checks*). The predictions that disagree with *other* text are recorded, not adopted: the task 1.20 Note's `161 agree` (§ Defect ledger row 25), and `tools/README.md` rows 1, 2, 3, 7 and 8, which still read the counts before #229 (row 27).
+
+### Phase 1 as executed
+
+**Task 1.5 — `CLAUDE.md` § *Page banner* and `.claude/`.** Measured 2026-12-20 on `spec/020-phase-1-darker-v5-pin`.
+
+- `grep -nE '4\.1\.1|Darker V4' CLAUDE.md | wc -l` → **0**. No line is kept as a historic measurement: all four hits (198, 208, 211, 222) were live claims. Line 222's claim that `.AddPolicies(` is alive in Darker was re-checked at the tag before the version was changed (`git -C ../Darker grep -n 'AddPolicies(' 5.0.0 -- src` → `PolicyDIExtensions.cs:11`, `Policies/QueryProcessorBuilderExtensions.cs:20`).
+- Two further lines in the section stated the vocabulary wrongly and were rewritten to the tuple: 253 (*Applies to* "is required — `Darker V10`, or `Brighter and Darker V10`") and the worked-example row for `CQRSWithBrighterAndDarker.md` at 271 (`Brighter and Darker V10`). Both are recorded in § Defect ledger.
+- `diff <(grep '^APPLIES_TO' tools/pagelint.py) <(grep '^APPLIES_TO = ' CLAUDE.md)` → prints nothing.
+- `grep -rnE '4\.1\.1|Darker V4|Darker 4' .claude/ | wc -l` → **0**; there is no hit to read. Widened to the phrases the edit changed (`grep -rnE 'Darker V10|Brighter and Darker V|latest release|AddPolicies|APPLIES_TO|Page banner' .claude/`) → 2 hits, both read: `.claude/commands/spec/implement.md:38` and `.claude/commands/spec/design.md:58` cite § *Page banner* by name and state no version — citations, not claims; left as they are.
+
+**Task 1.6 — `refs.csproj` on the nine V5 packages, and README row 9.** Measured 2026-12-20 on `spec/020-phase-1-darker-v5-pin`.
+
+- The four 4.1.1 lines became the nine of `design.md` § 5.3. All nine IDs carry 5.0.0 on nuget.org (`https://api.nuget.org/v3-flatcontainer/<id>/index.json`); feed speed `curl -w %{speed_download}` on `paramore.darker.5.0.0.nupkg` → ~3.7 MB/s.
+- `grep -cE 'Paramore\.Darker[^"]*" Version="5\.0\.0"' tools/blockcheck/refs/refs.csproj` → **9**; a Python `re.findall` of `Include="Paramore\.Darker[^"]*" Version="5\.0\.0"` → **9**. `grep -cE 'PackageReference Include="Paramore\.Darker\.(AspNetCore|Policies|QueryLogging)"'` → **0** for each of the three V4-only IDs; `grep -cE 'Version="4\.1\.1"'` → **0**. (An unanchored `Paramore\.Darker\.Policies` matches once, in the comment's `Paramore.Darker.Policies.Constants`, the type the comment says is not a package.)
+- The comment says nine packages, Darker 5.0.0, the **28** pages that name Darker (`grep -liE darker contents/*.md | wc -l` → 28; Python `re.search` over `contents/*.md` → 28) and the 79 Brighter references (`grep -cE 'PackageReference Include="Paramore\.Brighter'` → 79). The "42 pages" and "67" it carried are § Defect ledger row 20. `Paramore.Darker.Builder` (namespace, `src/Paramore.Darker/Builder/`) and `Paramore.Darker.Policies.Constants` (type, `src/Paramore.Darker/Policies/Constants.cs`) re-read at the tag with `git -C ../Darker grep … 5.0.0`.
+- `dotnet build tools/blockcheck/refs/refs.csproj -c Release` → `Restored … (in 1.33 sec)`, `Build succeeded. 0 Warning(s) 0 Error(s)`. Run with `PATH=/usr/local/share/dotnet:$PATH`: Homebrew's `dotnet` is linked again at `/opt/homebrew/bin/dotnet` and shadows the official install. Both resolve SDK 11.0.101; the project targets `net9.0`.
+- **DLL count re-recorded:** `ls bin/Release/net9.0/*.dll | wc -l` → **323**, and `find … -maxdepth 1 -name '*.dll' | wc -l` → 323 — as P2. Nine `Paramore.Darker*.dll`, none of the V4 IDs; `Microsoft.Extensions.Caching.Hybrid.dll` present. P2's "708 package entries" is `grep -c '"type": "package"' obj/project.assets.json` → 708, which is **354** packages counted twice (`targets` and `libraries`, 354 each by a Python read).
+- **Reference assemblies, main pin: 579 → 585.** `dotnet tools/blockcheck/bin/Release/net9.0/blockcheck.dll --types <refs.txt>` → `585 reference assemblies` on the new pin, `579` on `HEAD`'s `refs.csproj` built in the scratchpad; `refs.txt` line counts 586 and 580 (one header line each). The six: nine Darker assemblies in place of four, plus `Microsoft.Extensions.Caching.Hybrid` (`diff` of the two lists' basenames).
+- `python3 tools/blockcheck.py --report` → exit **2**, `refs-v4.csproj has drifted from refs.csproj` listing the nine expected 5.0.0 lines and the four present 4.1.1 lines, then `nothing was checked` — task 1.7's work (§ Defect ledger row 1); `refs-v4.csproj` untouched. The 43 BUILT → FAILED transitions are therefore not observable until 1.7 lands.
+- `tools/README.md` row 9 now names the Darker 5.0.0 main pin and its 585 assemblies, and a *Row 9 moved at spec 020 phase 1* paragraph records the change (obligation 13).
+
+
+**Task 1.7 — `refs-v4.csproj` mirrors the Darker lines.** Measured 2026-12-20 on `spec/020-phase-1-darker-v5-pin`.
+
+- The two hunks of 1.6's `refs.csproj` diff (the DARKER comment and the four → nine `PackageReference` lines) applied verbatim to `refs-v4.csproj`; no Brighter line touched (`git diff tools/blockcheck/refs-v4/refs-v4.csproj` → 23 insertions, 14 deletions, all in those two hunks). `grep -cE 'Paramore\.Darker[^"]*" Version="5\.0\.0"' tools/blockcheck/refs-v4/refs-v4.csproj` → **9**; `grep -c 'Version="4\.1\.1"'` → **0**.
+- Red-proof (§ Red-proof record row 1.7): with `HEAD`'s `refs-v4.csproj` the gate exits **2**, *drifted … nothing was checked*; with the mirror it runs. Between the two, before rebuilding, it exits 2 on the stale stamp (`refs.txt was written by a different refs-v4.csproj`), which `dotnet build tools/blockcheck/refs-v4/refs-v4.csproj -c Release` clears.
+- That build: `0 Error(s)`, **1 warning**, `System.IO.Hashing 11.0.0 doesn't support net9.0`. Not Darker's: `obj/project.assets.json` shows `AWSSDK.Core 4.1.1.2 → System.IO.Hashing 11.0.0`, the AWS V4 family only this pin carries; the main pin resolves 10.0.9 via `Azure.Storage.Common`.
+- **`python3 tools/blockcheck.py --report` → exit 1:** `1005 blocks: 850 BUILT, 126 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, `100 findings, 29 skipped`, `baseline: 893 blocks required to build`, `stopped building (43)`; `585 reference assemblies` (main), `586 reference assemblies (v4 pin)` (580 before), `28 blocks, 28 built … (v4 pin)`, `scaffold rule: 97 units checked, 57 violations, 0 compile errors`, `pin rule: 4 pages on the v4 pin, 0 violations`. The predicted red state: 893 → 850 BUILT, 83 → 126 FAILED.
+- The 43 *stopped building* rows equal `probe/p1-broken-blocks.tsv` exactly (a Python set comparison of page and ordinal: 43 and 43, nothing only in either). The 57 scaffold violations (`… is named by no BUILT block`) sit in eight units, all serving pages with one of the 43 (`grep -o 'SCAFFOLD RULE: [A-Za-z]*Context.cs' | sort | uniq -c`: `QueryPipeline` 22, `ImplementAQueryHandler` 10, `DarkerBasicConfiguration` 9, `TestingQueryHandlers` 6, `DarkerQueryPatterns` 4, `ShowMeTheCode` 3, `DarkerConfigurationReference` 2, `EFCoreQueryIntegration` 1): members the now-FAILED blocks were the only BUILT users of. They are expected to clear as tasks 1.10–1.19 repair the blocks.
+- `tools/README.md` row 9 changed in the same task: it said the v4 pin was still on 4.1.1 and refused; it now gives this run's figures and both pins' assembly counts, and the *Row 9 moved* paragraph records the v4 pin's 586.
+
+**Task 1.8 — `symbolcheck` reads Darker at `5.0.0`.** Measured 2026-12-20 on `spec/020-phase-1-darker-v5-pin`.
+
+- Both refs resolve in `../Darker` (read only): `git -C ../Darker rev-parse 5.0.0 4.1.1 origin/master` → `1c259a2…`, `ddb71ee…`, `9d51a02…`. `sed -n 105p tools/symbolcheck.py` → `'darker': ('../Darker', ('5.0.0', 'origin/master')),`; `git diff -U0 tools/symbolcheck.py` is that one line. No other live claim to move with it: the `PRODUCT_REFS` comment names no version, `CENSUS_PINS` is a recorded `origin/master` SHA (census-scoped, unchanged), and `tools/README.md`'s `symbolcheck` prose and row 8 name no Darker tag (`grep -n '4\.1\.1' tools/README.md` → row 9 and its *Row 9 moved* paragraph only, both task 1.6's).
+- `python3 tools/symbolcheck.py --verify-list` → `All 25 entries still dead at both refs of their product, and every named replacement still live.`, exit 0. No row is `darker` (`awk -F'\t' '$2=="darker"' tools/symbolwatch.tsv | wc -l` → 0), which is why the ref change needed a temporary row to be observed at all.
+- Red-proof (§ Red-proof record row 1.8): the temporary `MissingHandlerException` row reads `DEAD 0 at 5.0.0, 0 at origin/master` with the new ref and `WITHDRAWN 2 at 4.1.1, 0 at origin/master` (exit 1) with the old one — the 4.1.1 files are `src/Paramore.Darker/Exceptions/MissingHandlerException.cs` and `src/Paramore.Darker/PipelineBuilder.cs`. The Output predicted `LIVE`; § Defect ledger row 21. Row and temporary ref removed (watchlist restored from a scratchpad copy): `git diff -U0 tools/symbolwatch.tsv` → empty.
+- `python3 tools/symbolcheck.py` → `No watchlisted symbols found (25 entries, 163 pages checked, 14 silenced).` — unchanged, as predicted (design D9: no permanent row until task 2.13).
+
+**Task 1.9 — the 23 banners retargeted.** Measured 2026-12-20. `python3 tools/pagelint.py --fix` was refused by two `deny` rules in `.claude/settings.json`; the maintainer chose to lift them for this task only, so they were removed, `--fix` run once, and the file restored byte for byte from a copy (`git status --short | grep -c settings` → 0). Output: `grep -rlE 'Darker V4' contents/ tools/ CLAUDE.md | wc -l` → 0 (after the `pagelint.py:783` comment, ledger row 22); `grep -rlE 'Darker V5' contents/ | wc -l` → 23; `git diff --stat -- contents` → `23 files changed, 23 insertions(+), 23 deletions(-)`, every added line a banner; `python3 tools/pagelint.py` → `0 errors, 89 warnings … across 164 pages`; `--plant` → 9 of 9; `--changed origin/master` → 0 errors; linkcheck 174 / 0. Banner mix: 5 `Brighter V10 and Darker V5`, 18 `Darker V5` (with their Prerequisites segments intact).
+
+**Task 1.19 — baseline and scaffold units re-derived with the tool.** Measured 2026-12-20 at `c36500a` (tasks 1.4–1.18 committed), `PATH=/usr/local/share/dotnet:$PATH`.
+
+- `python3 tools/blockcheck.py --report <scratch>/verdicts.tsv` → exit **0**: `1005 blocks: 893 BUILT, 83 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, `baseline: 893 blocks required to build`, `scaffold rule: 97 units checked, 0 violations, 0 compile errors`, `pin rule: 4 pages on the v4 pin, 0 violations`, `0 findings, 29 skipped`; `585 reference assemblies`, `27 analyzer assemblies, 7 source generators` (main), `586`, `29, 7`, `28 blocks, 28 built` (v4 pin). Second method: `cut -f1` of the verdicts file, `sort | uniq -c` → 893 / 83 / 29, 1005 rows.
+- **The Output's `997 … 75 FAILED` is stated against the measured base, 1005 / 83** (§ Defect ledger row 23). The 8 over 75 are exactly #229's blocks, FAILED with no row — debt, not a finding (`tools/README.md` § *What each gate actually checks*): `OutboxMaxAge.md` 1–3, `OutboxNotifications.md` 1–4, `AzureBlobArchiveProvider.md` 2 (`awk -F'\t' '$1=="FAILED"'` of the three pages → 8). Not this spec's to adopt, and no row was needed for them.
+- **The 57 `SCAFFOLD RULE` lines of task 1.7 clear**: `grep -c 'SCAFFOLD RULE'` of the run's stderr → **0**, and the scope line reads `0 violations`. The repaired blocks name the members again; no unit and no `scaffold/pages.tsv` cell changed.
+- **The tool asks for no baseline change, so `baseline.tsv` is unchanged.** `--report` prints an `Add:` row for a BUILT block with no row and a finding for a row whose block stopped building or changed scaffold; it printed neither. Second method: the BUILT set of the verdicts file (`page`, `ordinal`) equals `baseline.tsv`'s 893 rows (`diff` of the two sorted lists → silent). The 43 rows kept their scaffold names and their `ref`, the commit they were first measured BUILT at.
+- **`verdicts.tsv` is unchanged, and re-deriving it would break the Output** (§ Defect ledger row 24): it is spec 016 phase 2's committed corpus run (985 rows, 68 BUILT / 917 FAILED, `e766dd5`, never rewritten since), and no gate, tool or workflow reads it (`grep -rln 'verdicts\.tsv' tools/ .github/ CLAUDE.md` → nothing). Rewritten from this run, nearly every row on non-Darker pages would move.
+- The Output instrument, run exactly: `git diff -U0 tools/blockcheck/baseline.tsv tools/blockcheck/verdicts.tsv | grep -E '^[+-][^+-]' | grep -vFf <(grep -lE 'Darker V[45]' contents/*.md) | wc -l` → **0** (the diff is empty; `git diff -U0 origin/master -- tools/blockcheck/baseline.tsv tools/blockcheck/verdicts.tsv tools/blockcheck/scaffold | wc -l` → 0). Its two-way control, re-run so the 0 is not vacuous: the `ref` of one `QueryPipeline.md` row changed → **0**; of one `AnalyzerSupport.md` row → **2**; the file restored (`git diff --quiet` → clean).
+- `tools/README.md` row 9 moved with the figure (obligation 13): it read the red state, 850 / 126 / 100 findings / 57 violations; it now reads this run, with the red state kept as the row's history.
+
+**Task 1.20 — the V5 pin red-proven, and the nine gates.** Measured 2026-12-20 at `ff8b0f8`, `PATH=/usr/local/share/dotnet:$PATH`.
+
+- **Red-proof** (§ Red-proof record row 1.20): a temporary untracked page, `contents/RedProofDarkerPin.md`, carrying a valid banner, description and one `types`-shaped block (`--list` → `contents/RedProofDarkerPin.md 1 types`, 1006 blocks). With `using Paramore.Darker.AspNetCore;` the block is `FAILED`, first diagnostic `CS0234` on `'AspNetCore'`; with `using Paramore.Darker.Extensions.DependencyInjection;` it is `BUILT`. The two cases differ by exactly that block (893 → 894 BUILT, 84 → 83 FAILED), so the pin, not the scaffold, decides it.
+- **The finding is on the other side from the Output's wording** (§ Defect ledger row 26): an unbaselined FAILED block is debt, so the V4 `using` gives `0 findings`, exit 0; the V5 `using` gives `1 findings`, exit 1, `BUILT, not in the baseline`. The observable that differs two-way is the block's verdict and its diagnostic, recorded both ways.
+- The page was deleted before any other gate ran, so `linkcheck` never saw it as an ORPHAN: `git status --short` → empty.
+- **The nine gates**, each run fresh after the deletion: § *Phase 1 prediction*, *Measured* column, and the reconciliation under it. `--report` second method: `cut -f1` of its verdicts file, `sort | uniq -c` → 893 BUILT / 83 FAILED / 29 SKIPPED. `pagelint --changed origin/master` → `0 errors, 89 warnings … across 164 pages`.
+- `tools/README.md` is unchanged: no gate figure moved in this phase that its row does not already give (row 9 moved with tasks 1.6, 1.7 and 1.19). Rows 1, 2, 3, 7 and 8 are stale against #229, not against this phase (§ Defect ledger row 27).
+
+## Friction ledger
+
+*(Rows from 112. Filled by task 5.5. Split candidates recorded during the phases: `QueryPipeline.md`, 889 lines.)*
+
+## Acceptance walk and backwards check
+
+*(Filled by tasks 5.1–5.3.)*
+
+---
+
+## Defect ledger — each seeded from `design.md` § 1
+
+Each row is a fact — *said A; measured B* — recorded before the text it concerns was changed. The *Found by*
+column separates what an instrument reported from what re-derivation found.
+
+| # | Said | Measured | Found by | State |
+|---|---|---|---|---|
+| 1 | Re-pin `refs.csproj` alone | `refs-v4.csproj` must mirror the Darker lines or `blockcheck --report` exits "nothing was checked" | the instrument (drift check) | open — task 1.7 |
+| 2 | Phase 1 is tooling and banners only | the pin breaks 43 blocks on 9 pages (BUILT → FAILED, none elsewhere) | the instrument (`--report` diff) | open — tasks 1.10–1.19 |
+| 3 | Only `using Paramore.Darker.AspNetCore` is plainly wrong | four V4 namespaces gone: `AspNetCore` 24 usings, `QueryLogging` 19, `Attributes` 9, `Decorators` 0 | the instrument (first-compile diagnostics) | open — tasks 1.10–1.18 |
+| 4 | Issue #222's list of V5 changes | `IQueryProcessor.ExecuteAsync(query, queryContext = null, ct)`: positional token is `CS1503` (8 diagnostics) | the instrument | open — tasks 1.10–1.18 |
+| 5 | Q3 conditional on ADR 0015 and the sample | met: `[RetryableQuery]` is `[Obsolete]` at 5.0.0; the sample uses `AddResiliencePipelines` | re-derivation (source read) | open — task 2.9 |
+| 6 | No dead exception names mentioned | `MissingHandlerException`, `MissingHandlerDecoratorException` dead at 5.0.0 and `origin/master`, once each in `DarkerBasicConfiguration.md:409`, `QueryPipeline.md:718` | the instrument (`--verify-list` probe) | open — tasks 2.7, 2.8, 2.13 |
+| 7 | Q8 open | nine packages restore with 0 warnings; control `Paramore.Darker.Policies 5.0.0` fails NU1102 | re-derivation (probe P2) | closed — task 1.6 |
+| 8 | Q7 open | no false positives; `origin/master` equals local `master` equals `9d51a02` | re-derivation (probe P3) | closed — task 1.8 |
+| 9 | Phase 1 adds watchlist rows | the corpus holds two of the dead names, so the gate fails until the pages are repaired | re-derivation | open — task 2.13 |
+| 10 | Five new pages nest under *Darker Basic Configuration* | that page has 1 child; the pages each feature elaborates have 2–5 | re-derivation | closed — `design.md` § 6; tasks 3.10, 4.10 |
+| 11 | Issue #222: Newtonsoft and `JsonSerializerSettings` are a docs repair | no Darker page mentions either (hits are `QuartzScheduler`, `Routing`, `ImplementingExternalBus`) | re-derivation (`grep -rlE`) | closed — no repair needed |
+| 12 | "Brighter's 67 packages" | 79 `Paramore.Brighter*` references | re-derivation (`grep -c`) | closed — requirements corrected |
+| 13 | `optioncheck` rises with Reference sections | `DarkerConfigurationReference.md` has 0 table rows and `optioncheck` is pinned to Brighter's packages | re-derivation | open — task 3.2 |
+| 14 | `PROMPT.md`: "`refs-v4` becomes a V5 pin?" | `refs-v4` is the AWS V4 twin; Darker has one pin | re-derivation | closed — task 1.7 mirrors |
+| 15 | Design § 4: `QueryPipeline.md` is Explanation, `ShowMeTheCode.md` Tutorial/How-to | both banners say **How-to** | re-derivation (`grep -m1` of each banner) | closed — `design.md` corrected |
+| 16 | Design § 12: "~45 `SCAFFOLD RULE` lines" | 57 in the V5 scratch report, 0 in the unmodified report | re-derivation | closed — `design.md` corrected |
+| 17 | AC9 (approved text, left standing): `git diff -U0 tools/blockcheck/baseline.tsv \| grep '^[+-]' \| grep -vi darker \| wc -l` is 0 | with one changed row it prints 4, because the `---`/`+++` headers match and the baseline's rows carry the page path (`contents/QueryPipeline.md`), so 19 of the 23 Darker pages have no `darker` in the row | the review (ran the instrument with a planted row) | closed — task 1.19 uses a corrected instrument, red-proofed two-way: 0 for a changed Darker-page row, 2 for a changed non-Darker row |
+| 18 | `design.md` § 4: `ShowMeTheCode.md` has 2 C# blocks (`grep -c '^```csharp'`) | 6: four fences are written with a space (` ``` csharp`), which `blockcheck` and `pagelint` read and the strict grep does not; 25 pages use that form (`grep -lE '^``` +csharp' contents/*.md \| wc -l`) | re-derivation (`blockcheck --report` row count of the page, two methods) | open — a count by `grep -c '^```csharp'` undercounts; counts of blocks in this spec use `blockcheck` ordinals |
+| 19 | `CLAUDE.md` § *Page banner*: "**Applies to** is required — `Brighter V10`, `Darker V10`, or `Brighter and Darker V10`", and the worked example `CQRSWithBrighterAndDarker.md` → `Applies to **Brighter and Darker V10**` | the closed vocabulary (`grep '^APPLIES_TO' tools/pagelint.py`) holds neither `Darker V10` nor `Brighter and Darker V10`; the page's banner reads `Brighter V10 and Darker V4` (`grep -m1 '^> \*\*' contents/CQRSWithBrighterAndDarker.md`), V5 after task 1.9 | re-derivation (reading the section for task 1.5) | closed — task 1.5 |
+| 20 | `tools/blockcheck/refs/refs.csproj` comment (and `design.md` § 3, task 1.3 of its table): the Darker pin is "what 42 pages of Darker documentation is written against", restoring "alongside Brighter's 67" | **28** pages name Darker (`grep -liE darker contents/*.md \| wc -l` → 28; a Python `re.search('darker', …, re.I)` over `contents/*.md` → 28; `git grep -liE darker 0860a3c -- 'contents/*.md' \| wc -l` → 28 at the last close too); **79** `Paramore.Brighter` references (`grep -cE 'PackageReference Include="Paramore\.Brighter' tools/blockcheck/refs/refs.csproj` → 79, as row 12) | re-derivation (task 1.6) | closed — task 1.6 rewrote the comment |
+| 21 | Task 1.8 Output (approved text, left standing): with the ref list at `4.1.1`, `--verify-list` reports `MissingHandlerException` **`LIVE`** | **`WITHDRAWN`** — `2 at 4.1.1, 0 at origin/master`. `LIVE` needs the name at both refs, and `origin/master` lacks it (`git -C ../Darker grep -lwF MissingHandlerException origin/master -- 'src/*.cs' \| wc -l` → 0; `verdict()` in `tools/symbolcheck.py`). Either non-`DEAD` verdict is the known-absent case: the row fails the gate | the instrument (task 1.8 red-proof) | closed — task 1.8 records `WITHDRAWN` |
+| 22 | Task 1.4 Output: after the `APPLIES_TO` bump no `Darker V4` remains in `tools/` | `tools/pagelint.py:783`, a comment naming the vocabulary (`` `Darker V4`, `Brighter V10 and Darker V4` ``), was missed: `grep -rnE 'Darker V4' tools/` printed 1 | the instrument (task 1.4) | closed — task 1.9 rewrote the comment to V5 |
+| 23 | Task 1.19 Output (approved text, left standing): `blockcheck --report` ends `997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE` | **`1005 blocks: 893 BUILT, 83 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`**, `0 findings`: non-programme PR #229 added 8 blocks that fail and carry no row (`OutboxMaxAge.md` 3, `OutboxNotifications.md` 4, `AzureBlobArchiveProvider.md` 1), measured at the base `327d023` by task 1.2 and again at `c36500a` (`--report`; `cut -f1` of its verdicts file) | the instrument (`--report`) | closed — task 1.19 states its Output against 1005 / 83 (obligation 16) |
+| 24 | `design.md` § 3 (row 1.8) and `requirements.md`: `verdicts.tsv` is re-derived with the tool, beside `baseline.tsv` | `tools/blockcheck/verdicts.tsv` is spec 016 phase 2's committed corpus run — 985 rows, 68 BUILT, 917 FAILED, at `e766dd5` and never rewritten (`git log --oneline e766dd5..HEAD -- tools/blockcheck/verdicts.tsv \| wc -l` → 0) — and nothing reads it (`grep -rln 'verdicts\.tsv' tools/ .github/ CLAUDE.md` → nothing). Re-derived, it would move rows on non-Darker pages and fail task 1.19's own Output instrument | re-derivation (task 1.19) | closed — left as the historical record it is; only `baseline.tsv` is the gate's |
+| 25 | Task 1.20 Notes (approved text, left standing): `urlmap --verify` is expected `161 agree` | **`predicted 163, published 163, 163 agree`** (`python3 tools/urlmap.py --verify` at `ff8b0f8`); 163 at the base `327d023` too (§ *Phase 1 opening*), the two pages #229 added. The Note carries `design.md` § 10's figure at `0860a3c`, not the phase-opening count obligation 16 makes the base | the instrument (`urlmap --verify`) | closed — the § *Phase 1 prediction* row was already stated against 163; task 1.20 measures 163 |
+| 26 | Task 1.20 Output (approved text, left standing): a block with `using Paramore.Darker.AspNetCore;` on a temporary page "makes `blockcheck --report` report a finding" | **`0 findings`**, exit 0: the block is `FAILED` (`CS0234` on `'AspNetCore'`) and has no baseline row, and a failing block with no row is debt, not a finding (`tools/README.md` § *What each gate actually checks*). The finding is the known-absent case's: the V5 `using` builds, and a BUILT block with no row is `1 findings`, exit 1 | the instrument (task 1.20 red-proof) | closed — task 1.20 records the verdict and diagnostic both ways |
+| 27 | `tools/README.md` gate rows 1, 2, 3, 7, 8: `170 files`, `162 pages`, `161 pages`, `161 predicted = 161 published`, `161 pages` | **174** files, **164** pages, **163** pages, **163 = 163**, **163** pages (each gate at `ff8b0f8`; equal at the base `327d023`, § *Phase 1 opening*): non-programme PR #229 added pages and did not move the rows. Phase 1 moved none of these gates | re-derivation (task 1.20) | closed — the maintainer assigned it to the Phase 1 PR (2026-12-20); the five rows now read 174 files / 164 pages / 163 / 163 = 163 / 163 pages, each re-run at the fixing commit |

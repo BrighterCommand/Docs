@@ -7,7 +7,7 @@ layout:
 
 # CQRS Use Cases and Patterns
 
-> **Explanation** · Applies to **Brighter V10 and Darker V4** · Prerequisites: [CQRS with Brighter and Darker](/contents/CQRSWithBrighterAndDarker.md)
+> **Explanation** · Applies to **Brighter V10 and Darker V5** · Prerequisites: [CQRS with Brighter and Darker](/contents/CQRSWithBrighterAndDarker.md)
 
 Four shapes a CQRS system takes in practice, from a single database with two models to
 event-sourced writes with projected reads. Each names the scenario it suits and shows the

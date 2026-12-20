@@ -7,7 +7,7 @@ layout:
 
 # Darker Configuration Reference
 
-> **Reference** · Applies to **Darker V4** · Prerequisites: [Basic Configuration](/contents/DarkerBasicConfiguration.md)
+> **Reference** · Applies to **Darker V5** · Prerequisites: [Basic Configuration](/contents/DarkerBasicConfiguration.md)
 
 The options `AddDarker` and `AddHandlersFromAssemblies` take: the query processor's service lifetime, and the strategies available for registering handlers. For the configuration these options sit inside, see [Basic Configuration](/contents/DarkerBasicConfiguration.md).
 
@@ -18,7 +18,7 @@ By default, the `IQueryProcessor` is registered with a **Singleton** lifetime, m
 **Default Configuration (Singleton):**
 
 ```csharp
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 
 builder.Services.AddDarker()
     .AddHandlersFromAssemblies(typeof(Program).Assembly);
@@ -31,7 +31,7 @@ When using Entity Framework Core, the DbContext is registered as scoped by defau
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 
 builder.Services.AddDarker(options =>
 {
@@ -53,7 +53,7 @@ Darker provides two ways to register query handlers: automatic assembly scanning
 The `AddHandlersFromAssemblies` method scans one or more assemblies and automatically registers all query handlers it finds:
 
 ```csharp
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 
 // Scan a single assembly
 builder.Services.AddDarker()

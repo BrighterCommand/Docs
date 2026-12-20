@@ -7,7 +7,7 @@ layout:
 
 # Glossary
 
-> **Reference** · Applies to **Brighter V10 and Darker V4**
+> **Reference** · Applies to **Brighter V10 and Darker V5**
 
 This glossary provides definitions for key terms used in Brighter and Darker. Terms are organized by category for easy navigation.
 

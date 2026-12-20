@@ -7,7 +7,7 @@ layout:
 
 # Parameterized Query Patterns
 
-> **How-to** · Applies to **Darker V4** · Prerequisites: [Query Patterns](/contents/QueryPatterns.md)
+> **How-to** · Applies to **Darker V5** · Prerequisites: [Query Patterns](/contents/QueryPatterns.md)
 
 Query recipes that take parameters: looking up a single entity, filtering a list, and searching on several criteria at once. For the patterns these build on, see [Query Patterns](/contents/QueryPatterns.md).
 

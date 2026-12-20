@@ -7,7 +7,7 @@ layout:
 
 # Query Handler Dependencies
 
-> **How-to** · Applies to **Darker V4** · Prerequisites: [Implementing a Query Handler](/contents/ImplementAQueryHandler.md)
+> **How-to** · Applies to **Darker V5** · Prerequisites: [Implementing a Query Handler](/contents/ImplementAQueryHandler.md)
 
 Query handlers typically need dependencies like repositories, database contexts, or services to execute queries. Darker supports dependency injection for handler dependencies.
 

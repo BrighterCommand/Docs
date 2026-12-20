@@ -7,7 +7,7 @@ layout:
 
 # Basic Concepts
 
-> **Reference** · Applies to **Brighter V10 and Darker V4**
+> **Reference** · Applies to **Brighter V10 and Darker V5**
 
 ## Command
 
