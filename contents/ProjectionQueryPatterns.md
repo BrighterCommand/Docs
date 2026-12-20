@@ -7,7 +7,7 @@ layout:
 
 # Projection Query Patterns
 
-> **How-to** · Applies to **Darker V4** · Prerequisites: [Query Patterns](/contents/QueryPatterns.md)
+> **How-to** · Applies to **Darker V5** · Prerequisites: [Query Patterns](/contents/QueryPatterns.md)
 
 How to return only the fields a caller needs: simple projections, projections across joins, and calculated fields. For the patterns these build on, see [Query Patterns](/contents/QueryPatterns.md).
 

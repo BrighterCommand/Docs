@@ -780,7 +780,7 @@ Change = namedtuple('Change', 'path line before after note')
 Refusal = namedtuple('Refusal', 'path line reason')
 
 # A vocabulary entry names one or more products, each with its own version:
-# `Brighter V10`, `Darker V4`, `Brighter V10 and Darker V4`.
+# `Brighter V10`, `Darker V5`, `Brighter V10 and Darker V5`.
 VERSIONED_PRODUCT_RE = re.compile(r'^([A-Za-z][\w.]*) V(\d+)$')
 
 # Only the version segment is ever rewritten. Capturing the text either side of

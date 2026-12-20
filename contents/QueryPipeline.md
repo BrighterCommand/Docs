@@ -7,7 +7,7 @@ layout:
 
 # Query Pipeline and Decorators
 
-> **How-to** · Applies to **Darker V4**
+> **How-to** · Applies to **Darker V5**
 
 ## Query Pipeline Introduction
 

@@ -7,7 +7,7 @@ layout:
 
 # Testing Query Handlers
 
-> **How-to** · Applies to **Darker V4** · Prerequisites: [Implementing a Query Handler](/contents/ImplementAQueryHandler.md)
+> **How-to** · Applies to **Darker V5** · Prerequisites: [Implementing a Query Handler](/contents/ImplementAQueryHandler.md)
 
 Query handlers are easy to test because they have clear inputs (queries) and outputs (results), with dependencies that can be mocked or replaced.
 

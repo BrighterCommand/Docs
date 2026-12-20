@@ -7,7 +7,7 @@ layout:
 
 # CQRS with Brighter and Darker
 
-> **Explanation** · Applies to **Brighter V10 and Darker V4**
+> **Explanation** · Applies to **Brighter V10 and Darker V5**
 
 ## CQRS Introduction
 

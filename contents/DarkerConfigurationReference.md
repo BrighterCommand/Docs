@@ -7,7 +7,7 @@ layout:
 
 # Darker Configuration Reference
 
-> **Reference** · Applies to **Darker V4** · Prerequisites: [Basic Configuration](/contents/DarkerBasicConfiguration.md)
+> **Reference** · Applies to **Darker V5** · Prerequisites: [Basic Configuration](/contents/DarkerBasicConfiguration.md)
 
 The options `AddDarker` and `AddHandlersFromAssemblies` take: the query processor's service lifetime, and the strategies available for registering handlers. For the configuration these options sit inside, see [Basic Configuration](/contents/DarkerBasicConfiguration.md).
 

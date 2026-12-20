@@ -7,7 +7,7 @@ layout:
 
 # Basic Configuration
 
-> **How-to** · Applies to **Darker V4**
+> **How-to** · Applies to **Darker V5**
 
 ## Darker Configuration Introduction
 

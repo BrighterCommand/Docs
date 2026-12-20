@@ -7,7 +7,7 @@ layout:
 
 # Entity Framework Core Query Integration
 
-> **How-to** · Applies to **Darker V4** · Prerequisites: [Query Patterns](/contents/QueryPatterns.md)
+> **How-to** · Applies to **Darker V5** · Prerequisites: [Query Patterns](/contents/QueryPatterns.md)
 
 How to run Darker queries against Entity Framework Core: tracking, eager loading, handler lifetime and compiled queries. For the patterns these build on, see [Query Patterns](/contents/QueryPatterns.md).
 

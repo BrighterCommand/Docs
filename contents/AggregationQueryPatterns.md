@@ -7,7 +7,7 @@ layout:
 
 # Collection and Aggregation Query Patterns
 
-> **How-to** · Applies to **Darker V4** · Prerequisites: [Query Patterns](/contents/QueryPatterns.md)
+> **How-to** · Applies to **Darker V5** · Prerequisites: [Query Patterns](/contents/QueryPatterns.md)
 
 How to return whole collections, counts, and summary statistics from a query handler. For the patterns these build on, see [Query Patterns](/contents/QueryPatterns.md).
 

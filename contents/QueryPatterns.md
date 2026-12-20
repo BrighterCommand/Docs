@@ -7,7 +7,7 @@ layout:
 
 # Query Patterns
 
-> **How-to** · Applies to **Darker V4**
+> **How-to** · Applies to **Darker V5**
 
 ## Query Pattern Introduction
 

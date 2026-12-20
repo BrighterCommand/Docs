@@ -7,7 +7,7 @@ layout:
 
 # Implementing a Query Handler
 
-> **How-to** · Applies to **Darker V4**
+> **How-to** · Applies to **Darker V5**
 
 ## Query Handler Introduction
 
