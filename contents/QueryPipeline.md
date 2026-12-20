@@ -63,9 +63,9 @@ The order in which decorators execute is controlled by the **step number** speci
 
 ```csharp
 using Paramore.Darker;
-using Paramore.Darker.Attributes;
+using Paramore.Darker.Policies.Attributes;
 using Paramore.Darker.Policies;
-using Paramore.Darker.QueryLogging;
+using Paramore.Darker.Logging.Attributes;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -105,8 +105,8 @@ First, add the query logging decorator to your Darker configuration in `Program.
 
 ```csharp
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
-using Paramore.Darker.QueryLogging;
+using Paramore.Darker.Extensions.DependencyInjection;
+using Paramore.Darker.Logging.Attributes;
 using Microsoft.AspNetCore.Builder;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -127,7 +127,7 @@ Apply the `[QueryLogging]` attribute to your query handler's `ExecuteAsync` meth
 
 ```csharp
 using Paramore.Darker;
-using Paramore.Darker.QueryLogging;
+using Paramore.Darker.Logging.Attributes;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -190,7 +190,7 @@ First, add policies to your Darker configuration:
 
 ```csharp
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Policies;
 using Microsoft.AspNetCore.Builder;
 
@@ -211,7 +211,8 @@ Apply the `[RetryableQuery]` attribute with a step number, and optionally the na
 ```csharp
 using Paramore.Darker;
 using Paramore.Darker.Policies;
-using Paramore.Darker.QueryLogging;
+using Paramore.Darker.Policies.Attributes;
+using Paramore.Darker.Logging.Attributes;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -266,7 +267,7 @@ The FallbackPolicy decorator is available when you add policies to Darker:
 
 ```csharp
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Policies;
 using Microsoft.AspNetCore.Builder;
 
@@ -286,9 +287,9 @@ Apply the `[FallbackPolicy]` attribute and implement a `FallbackAsync` method in
 
 ```csharp
 using Paramore.Darker;
-using Paramore.Darker.Attributes;
+using Paramore.Darker.Policies.Attributes;
 using Paramore.Darker.Policies;
-using Paramore.Darker.QueryLogging;
+using Paramore.Darker.Logging.Attributes;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -362,6 +363,7 @@ The `RetryableQuery` attribute runs only the policy it names, so naming a circui
 using System.Threading;
 using System.Threading.Tasks;
 using Paramore.Darker.Policies;
+using Paramore.Darker.Policies.Attributes;
 
 [RetryableQuery(2, "ExternalApiRetryAndBreak")]
 public override async Task<OrderData> ExecuteAsync(
@@ -402,7 +404,8 @@ This is the most common pattern for query handlers that interact with external d
 ```csharp
 using Paramore.Darker;
 using Paramore.Darker.Policies;
-using Paramore.Darker.QueryLogging;
+using Paramore.Darker.Policies.Attributes;
+using Paramore.Darker.Logging.Attributes;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -446,9 +449,9 @@ This pattern adds fallback behavior to provide graceful degradation when all ret
 
 ```csharp
 using Paramore.Darker;
-using Paramore.Darker.Attributes;
+using Paramore.Darker.Policies.Attributes;
 using Paramore.Darker.Policies;
-using Paramore.Darker.QueryLogging;
+using Paramore.Darker.Logging.Attributes;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -509,7 +512,8 @@ When your query handler interacts with multiple external systems, you can apply 
 ```csharp
 using Paramore.Darker;
 using Paramore.Darker.Policies;
-using Paramore.Darker.QueryLogging;
+using Paramore.Darker.Policies.Attributes;
+using Paramore.Darker.Logging.Attributes;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Linq;
@@ -566,8 +570,8 @@ Place logging first (step 1) so every call is logged once, timed across its retr
 using System.Threading;
 using System.Threading.Tasks;
 using Paramore.Darker.Policies;
-using Paramore.Darker.QueryLogging;
-using Paramore.Darker.Attributes;
+using Paramore.Darker.Logging.Attributes;
+using Paramore.Darker.Policies.Attributes;
 
 [QueryLogging(1)]
 [FallbackPolicy(2)]
@@ -591,7 +595,7 @@ For queries that directly serve user requests, implement fallback logic to provi
 using System.Threading;
 using System.Threading.Tasks;
 using Paramore.Darker.Policies;
-using Paramore.Darker.Attributes;
+using Paramore.Darker.Policies.Attributes;
 
 [FallbackPolicy(2)]
 public override async Task<OrderData> ExecuteAsync(
@@ -622,6 +626,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Paramore.Darker;
 using Paramore.Darker.Policies;
+using Paramore.Darker.Policies.Attributes;
 
 // For database queries
 public sealed class GetOrderQueryHandler(IOrderStore orders) : QueryHandlerAsync<GetOrderQuery, OrderData>
@@ -684,7 +689,7 @@ Putting retry at a lower step than fallback puts the retry outside the fallback:
 using System.Threading;
 using System.Threading.Tasks;
 using Paramore.Darker.Policies;
-using Paramore.Darker.Attributes;
+using Paramore.Darker.Policies.Attributes;
 
 [RetryableQuery(1)]
 [FallbackPolicy(2)]  // Catches the first failure, so the retry never runs
@@ -701,7 +706,7 @@ public override async Task<OrderData> ExecuteAsync(
 using System.Threading;
 using System.Threading.Tasks;
 using Paramore.Darker.Policies;
-using Paramore.Darker.Attributes;
+using Paramore.Darker.Policies.Attributes;
 
 [FallbackPolicy(1)]  // Runs only once the retries are exhausted
 [RetryableQuery(2)]
@@ -719,7 +724,7 @@ Using `[RetryableQuery]` without calling `AddDefaultPolicies()` or `AddPolicies(
 
 ❌ Bad:
 ```csharp
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 
 builder.Services.AddDarker()
     .AddHandlersFromAssemblies(typeof(Program).Assembly);
@@ -728,7 +733,7 @@ builder.Services.AddDarker()
 
 ✅ Good:
 ```csharp
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Policies;
 
 builder.Services.AddDarker()
@@ -745,6 +750,7 @@ Naming a policy that doesn't exist in the policy registry throws a `Configuratio
 using System.Threading;
 using System.Threading.Tasks;
 using Paramore.Darker.Policies;
+using Paramore.Darker.Policies.Attributes;
 
 [RetryableQuery(2, "MyCircuitBreaker")]  // Policy name doesn't exist
 public override async Task<OrderData> ExecuteAsync(
@@ -761,8 +767,9 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Policies;
+using Paramore.Darker.Policies.Attributes;
 using Polly;
 using Polly.Registry;
 
@@ -804,7 +811,7 @@ If you use the `[FallbackPolicy]` attribute, implement `FallbackAsync`. Without 
 using System.Threading;
 using System.Threading.Tasks;
 using Paramore.Darker.Policies;
-using Paramore.Darker.Attributes;
+using Paramore.Darker.Policies.Attributes;
 
 [FallbackPolicy(2)]
 public override async Task<OrderData> ExecuteAsync(
@@ -821,7 +828,7 @@ public override async Task<OrderData> ExecuteAsync(
 using System.Threading;
 using System.Threading.Tasks;
 using Paramore.Darker.Policies;
-using Paramore.Darker.Attributes;
+using Paramore.Darker.Policies.Attributes;
 
 [FallbackPolicy(2)]
 public override async Task<OrderData> ExecuteAsync(

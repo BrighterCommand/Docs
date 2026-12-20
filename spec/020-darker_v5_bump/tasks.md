@@ -143,7 +143,7 @@ last.
   - Output: `grep -rlE 'Darker V4' contents/ tools/ CLAUDE.md | wc -l` prints 0; `grep -rlE 'Darker V5' contents/ | wc -l` prints 23; `python3 tools/pagelint.py` prints `0 errors`; `git diff --stat -- contents` shows 23 files each changed by one banner line
   - Notes: `--fix` was refused by a permission rule in a scratch copy during design. **Ask for the grant, do not route around it** (obligation 4)
 
-- [ ] **Task 1.10:** Repair `QueryPipeline.md` (22 blocks)
+- [x] **Task 1.10:** Repair `QueryPipeline.md` (22 blocks)
   - Input: `spec/020-darker_v5_bump/probe/p1-broken-blocks.tsv`; `design.md` § 5.1 (the map); `python3 tools/blockcheck.py --explain QueryPipeline_<n>`
   - Output: every block in the TSV for this page is `BUILT` in `python3 tools/blockcheck.py --report`; `git diff contents/QueryPipeline.md` shows only `using` lines, `ExecuteAsync(…, cancellationToken: …)` call sites and namespace changes, no prose
   - Notes: obligation 12. Which of `Policies.Attributes`/`Logging.Attributes` each attribute needs is decided by the compiler (design P7). `[RetryableQuery]` stays here (Phase 2 moves it)
