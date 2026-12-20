@@ -195,7 +195,7 @@ The separator is ` · ` — space, U+00B7 MIDDLE DOT, space. Not a hyphen, not a
 It is fixed so the pattern can be strict:
 
 ```python
-APPLIES_TO = ('Brighter V10 and Darker V4', 'Brighter V10', 'Darker V4')
+APPLIES_TO = ('Brighter V10 and Darker V5', 'Brighter V10', 'Darker V5')
 
 BANNER_RE = re.compile(
     r'^> \*\*(Tutorial|How-to|Reference|Explanation)\*\*'      # page type
@@ -205,10 +205,10 @@ BANNER_RE = re.compile(
 ```
 
 **Brighter and Darker version independently.** Brighter is on V10; Darker's latest
-release is 4.1.1. There is no "Darker V10" and there never has been — an earlier draft
+release is 5.0.0. There is no "Darker V10" and there never has been — an earlier draft
 of this vocabulary said there was, which is exactly the confident-but-wrong version
 claim the banner exists to prevent. A page covering both spells out both:
-`Applies to **Brighter V10 and Darker V4**`.
+`Applies to **Brighter V10 and Darker V5**`.
 
 The vocabulary is closed rather than a version pattern, deliberately. When Brighter
 goes to V11 or Darker ships its next release, every unbumped page fails the build
@@ -219,7 +219,7 @@ tuple and `apply_banners.py` imports it.
 **Rule 2 is a dependency of a second tool, and that is new.** `symbolcheck` resolves
 a watchlisted name against **the product the page claims**, and the banner's *Applies
 to* is the only machine-readable statement of it — `.AddPolicies(` is dead in Brighter
-and alive in Darker 4.1.1, so a page's product decides whether a row applies to it at
+and alive in Darker 5.0.0, so a page's product decides whether a row applies to it at
 all. It imports `APPLIES_TO` and `BANNER_RE` from `pagelint` rather than keeping a
 second copy of the vocabulary.
 
@@ -250,7 +250,7 @@ that failure to choose is a useful signal rather than something to absorb. Where
 page's type is genuinely contested, the argument belongs in review, not in the
 vocabulary.
 
-**Applies to** is required — `Brighter V10`, `Darker V10`, or `Brighter and Darker V10`.
+**Applies to** is required — `Brighter V10`, `Darker V5`, or `Brighter V10 and Darker V5`.
 Marking the version in body text is deliberate: pre-V10 Brighter is well represented in
 blog posts and Stack Overflow answers, so a model with no counter-evidence in context
 will confidently emit configuration that no longer compiles. The banner is that
@@ -268,7 +268,7 @@ Worked examples:
 | A tutorial | `> **Tutorial** · Applies to **Brighter V10**` |
 | `RabbitMQConfiguration.md` | `> **Reference** · Applies to **Brighter V10** · Prerequisites: [Basic Configuration](/contents/BrighterBasicConfiguration.md)` |
 | `ReactorAndProactor.md` | `> **Explanation** · Applies to **Brighter V10**` |
-| `CQRSWithBrighterAndDarker.md` | `> **Explanation** · Applies to **Brighter and Darker V10**` |
+| `CQRSWithBrighterAndDarker.md` | `> **Explanation** · Applies to **Brighter V10 and Darker V5**` |
 | `FAQ.md` | `> **Reference** · Applies to **Brighter V10**` |
 
 ### Heading qualification

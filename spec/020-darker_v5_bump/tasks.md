@@ -118,7 +118,7 @@ last.
   - Output: `grep -n '^APPLIES_TO' tools/pagelint.py` prints `('Brighter V10 and Darker V5', 'Brighter V10', 'Darker V5')`; the comment "latest release is 4.1.1" reads 5.0.0; a § Red-proof record red-proof row: **before `--fix`, `python3 tools/pagelint.py` prints `23 errors`** (known-present: the 23 V4 banners) **and, on a page whose banner already says Brighter V10, no error** (known-absent)
   - Notes: obligations 3 and 14. `python3 tools/pagelint.py --plant` recorded as `9 of 9`
 
-- [ ] **Task 1.5:** Update `CLAUDE.md` § *Page banner* and read `.claude/` for the claims changed
+- [x] **Task 1.5:** Update `CLAUDE.md` § *Page banner* and read `.claude/` for the claims changed
   - Input: `CLAUDE.md:198,208,211,222` (`grep -nE '4\.1\.1|Darker V4' CLAUDE.md`); `.claude/commands/spec/*.md`
   - Output: `grep -nE '4\.1\.1|Darker V4' CLAUDE.md | wc -l` prints 0 except lines that are a *historic measurement* (each listed in § Phase notes with its reason); `grep -rnE '4\.1\.1|Darker V4|Darker 4' .claude/ | wc -l` recorded with every hit read
   - Notes: no gate walks `.claude/`; the review checklist names this grep. The tuple in `CLAUDE.md` and `pagelint.py` must match: `diff <(grep '^APPLIES_TO' tools/pagelint.py) <(grep '^APPLIES_TO = ' CLAUDE.md)` prints nothing
@@ -545,6 +545,15 @@ Deltas against the values measured at `327d023` (obligation 16). Measured: 2026-
 | urlmap `--verify` | 163 predicted, 163 published, 163 agree | **unchanged** | no page added, no `SUMMARY.md` entry changed | |
 | `--check-shape` / `--check-redirects` | 0 failures (163 pages, deepest 4 of 4) / 0 failures (77 entries) | **unchanged** | nothing nests | |
 
+### Phase 1 as executed
+
+**Task 1.5 — `CLAUDE.md` § *Page banner* and `.claude/`.** Measured 2026-12-20 on `spec/020-phase-1-darker-v5-pin`.
+
+- `grep -nE '4\.1\.1|Darker V4' CLAUDE.md | wc -l` → **0**. No line is kept as a historic measurement: all four hits (198, 208, 211, 222) were live claims. Line 222's claim that `.AddPolicies(` is alive in Darker was re-checked at the tag before the version was changed (`git -C ../Darker grep -n 'AddPolicies(' 5.0.0 -- src` → `PolicyDIExtensions.cs:11`, `Policies/QueryProcessorBuilderExtensions.cs:20`).
+- Two further lines in the section stated the vocabulary wrongly and were rewritten to the tuple: 253 (*Applies to* "is required — `Darker V10`, or `Brighter and Darker V10`") and the worked-example row for `CQRSWithBrighterAndDarker.md` at 271 (`Brighter and Darker V10`). Both are recorded in § Defect ledger.
+- `diff <(grep '^APPLIES_TO' tools/pagelint.py) <(grep '^APPLIES_TO = ' CLAUDE.md)` → prints nothing.
+- `grep -rnE '4\.1\.1|Darker V4|Darker 4' .claude/ | wc -l` → **0**; there is no hit to read. Widened to the phrases the edit changed (`grep -rnE 'Darker V10|Brighter and Darker V|latest release|AddPolicies|APPLIES_TO|Page banner' .claude/`) → 2 hits, both read: `.claude/commands/spec/implement.md:38` and `.claude/commands/spec/design.md:58` cite § *Page banner* by name and state no version — citations, not claims; left as they are.
+
 
 ## Friction ledger
 
@@ -581,3 +590,4 @@ column separates what an instrument reported from what re-derivation found.
 | 16 | Design § 12: "~45 `SCAFFOLD RULE` lines" | 57 in the V5 scratch report, 0 in the unmodified report | re-derivation | closed — `design.md` corrected |
 | 17 | AC9 (approved text, left standing): `git diff -U0 tools/blockcheck/baseline.tsv \| grep '^[+-]' \| grep -vi darker \| wc -l` is 0 | with one changed row it prints 4, because the `---`/`+++` headers match and the baseline's rows carry the page path (`contents/QueryPipeline.md`), so 19 of the 23 Darker pages have no `darker` in the row | the review (ran the instrument with a planted row) | closed — task 1.19 uses a corrected instrument, red-proofed two-way: 0 for a changed Darker-page row, 2 for a changed non-Darker row |
 | 18 | `design.md` § 4: `ShowMeTheCode.md` has 2 C# blocks (`grep -c '^```csharp'`) | 6: four fences are written with a space (` ``` csharp`), which `blockcheck` and `pagelint` read and the strict grep does not; 25 pages use that form (`grep -lE '^``` +csharp' contents/*.md \| wc -l`) | re-derivation (`blockcheck --report` row count of the page, two methods) | open — a count by `grep -c '^```csharp'` undercounts; counts of blocks in this spec use `blockcheck` ordinals |
+| 19 | `CLAUDE.md` § *Page banner*: "**Applies to** is required — `Brighter V10`, `Darker V10`, or `Brighter and Darker V10`", and the worked example `CQRSWithBrighterAndDarker.md` → `Applies to **Brighter and Darker V10**` | the closed vocabulary (`grep '^APPLIES_TO' tools/pagelint.py`) holds neither `Darker V10` nor `Brighter and Darker V10`; the page's banner reads `Brighter V10 and Darker V4` (`grep -m1 '^> \*\*' contents/CQRSWithBrighterAndDarker.md`), V5 after task 1.9 | re-derivation (reading the section for task 1.5) | closed — task 1.5 |
