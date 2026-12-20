@@ -21,6 +21,8 @@ Rules, and what each is for:
                       one on Handle: it compiles, and Brighter rejects it when
                       it builds the pipeline
   ATTRIBUTE KIND MARKER   an attr-mismatch-intended marker that binds nothing
+  INDENTED FENCE      a fence indented four spaces or a tab: it is read as an
+                      indented code block, so no rule or gate sees its code
   SUMMARY MISSING     no prose after the banner to summarise the page with
   SUMMARY TOO LONG    an opening sentence over 200 characters, rendered
   SUMMARY ENDS IN COLON   an opening sentence promising a list an index drops
@@ -110,7 +112,7 @@ Usage:
     python3 tools/pagelint.py contents/Glossary.md     # specific pages
     python3 tools/pagelint.py --changed origin/master  # strict on changed blocks
     python3 tools/pagelint.py --fix                    # repair, then report what is left
-    python3 tools/pagelint.py --plant                  # rule 8's planted cases; exit 0 if all behave
+    python3 tools/pagelint.py --plant                  # rules 8's and 9's planted cases; exit 0 if all behave
     python3 tools/pagelint.py --per-page               # page<TAB>warnings, sorted; summary on stderr
 
 --per-page replaces the findings with one row per page that has a warning, so a
@@ -182,6 +184,20 @@ APPLIES_TO = ('Brighter V10 and Darker V4', 'Brighter V10', 'Darker V4')
 PAIRED = ('BulkDepositCallSite', 'DeferMessageOnError', 'DepositCallSite', 'DontAckOnError',
           'FallbackPolicy', 'FeatureSwitch', 'Monitor', 'RejectMessageOnError', 'RequestLogging',
           'UseInbox', 'UsePolicy', 'UseResiliencePipeline', 'ValidateRequest')
+
+# Rule 8, the other half. Brighter handler attributes with NO `...Async` twin: the
+# only wrong position for one is above HandleAsync, and the fix is not a twin that
+# does not exist but [UseResiliencePipelineAsync]. TimeoutPolicy is [Obsolete] in
+# V10. Re-derive with PAIRED, in ../Brighter at the new tag -- the handler
+# attributes, minus those with an Async twin:
+#   git grep -hE 'class [A-Za-z]+Attribute[[:space:]]*:[[:space:]]*RequestHandlerAttribute' <tag> -- src \
+#     | sed -E 's/.*class ([A-Za-z]+)Attribute.*/\1/' | sort -u > h
+#   grep -vE 'Async$' h | while read a; do grep -qx "${a}Async" h || echo "$a"; done
+# Its limit: it reads only classes deriving DIRECTLY from RequestHandlerAttribute.
+# BulkDepositCallSite and DepositCallSite derive through another base, so it does
+# not list them -- they are in PAIRED already -- and a sync-only attribute with an
+# indirect base would be missed. At 10.8.2 there is none.
+SYNC_ONLY = ('TimeoutPolicy',)
 
 BANNER_RE = re.compile(
     r'^> \*\*(Tutorial|How-to|Reference|Explanation)\*\*'      # page type
@@ -546,7 +562,7 @@ def check_code_blocks(page, strict_ranges):
 # blockcheck's skip does -- see blockcheck.scan_skips() -- and fails the same
 # three ways, each reported rather than ignored.
 
-ATTR_KIND_RE = re.compile(r'^\s*\[\s*(' + '|'.join(PAIRED) + r')(Async)?\s*\(')
+ATTR_KIND_RE = re.compile(r'^\s*\[\s*(' + '|'.join(PAIRED + SYNC_ONLY) + r')(Async)?\s*\(')
 ATTR_OPT_OUT_RE = re.compile(r'^<!--\s*pagelint:\s*attr-mismatch-intended\s+(\S.*?)\s*-->$')
 ATTR_OPT_OUT_ANY_RE = re.compile(r'^<!--\s*pagelint:\s*attr-mismatch-intended\b')
 ATTR_OPT_OUT_EXAMPLE = '<!-- pagelint: attr-mismatch-intended <reason> -->'
@@ -557,6 +573,7 @@ def scan(lines):
     for i, (n, text) in enumerate(lines):
         m = ATTR_KIND_RE.search(text)
         if not m: continue
+        if m.group(1) in SYNC_ONLY and m.group(2): continue   # no such twin to misplace
         j = i + 1
         while j < len(lines) and (lines[j][1].strip().startswith('[') or not lines[j][1].strip()): j += 1
         if j == len(lines): continue
@@ -602,7 +619,10 @@ def check_attribute_kind(page):
         if block['start'] not in starts or block['start'] in bound:
             continue
         for lineno, attr, kind in scan(block['body']):
-            if kind == 'async':
+            if attr in SYNC_ONLY:
+                why = (f'[{attr}] has no async form, and is on HandleAsync. '
+                       'Use [UseResiliencePipelineAsync]')
+            elif kind == 'async':
                 why = (f'[{attr}] is the sync attribute, on HandleAsync. '
                        f'Use [{attr}Async]')
             else:
@@ -615,37 +635,124 @@ def check_attribute_kind(page):
     return findings, honoured
 
 
+# --------------------------------------------------------------------------
+# Rule 9 — a fence indented too far to be a fence
+# --------------------------------------------------------------------------
+#
+# FENCE_RE accepts up to three spaces of indent, which is CommonMark's limit. At
+# four spaces, or a tab, the line is not a fence: it opens an indented code block
+# whose content happens to start with backticks. Page._parse() then never sees a
+# block there, so rules 4, 6 and 8 -- and blockcheck downstream -- have nothing to
+# read, and the "block" is ungated while looking exactly like one.
+#
+# It reads page.prose only, the lines outside any open fence, so a four-space
+# ``` line inside a legitimate fence is content and never a finding. The risk it
+# accepts: an indented code block that *shows* a fence would be reported, and
+# its author unindents or restructures. Spec 019 Experiment C measured none.
+
+INDENTED_FENCE_RE = re.compile(r'^( {4,}|\t)(`{3,}|~{3,})[ \t]*(\S*)')
+
+
+def check_indented_fence(page):
+    """Rule 9. An error repo-wide and under --changed alike.
+
+    One finding per fence, at its opening line: the line that closes it is
+    paired the way Page._parse() pairs a real fence -- same character, at least
+    as long, no info string -- and not reported again.
+    """
+    findings, opener = [], None
+    for lineno, line in page.prose:
+        match = INDENTED_FENCE_RE.match(line)
+        if not match:
+            continue
+        marker, info = match.group(2), match.group(3)
+        if (opener is not None and not info and marker[0] == opener[0]
+                and len(marker) >= len(opener)):
+            opener = None
+            continue
+        opener = marker
+        findings.append(error(
+            page.rel, lineno, 'INDENTED FENCE',
+            'a fence takes at most three spaces of indent; at four, or a '
+            'tab, it is read as an indented code block and no gate sees '
+            'the code in it'))
+    return findings
+
+
+def _attribute_kind_findings(page):
+    return check_attribute_kind(page)[0]
+
+
+def _plant_block(above, body, indent='', tag='csharp'):
+    """A plant page: an H1, the lines above the fence, then the fence itself."""
+    return (['# Plant', ''] + above + [f'{indent}```{tag}'] + [indent + b for b in body]
+            + [f'{indent}```'])
+
+
+_MARKED = '<!-- pagelint: attr-mismatch-intended the mistake this section teaches -->'
+_SYNC_ON_ASYNC = ['[UsePolicy("retry", step: 1)]',
+                  'public override async Task<X> HandleAsync(X c, CancellationToken t)']
+_ASYNC_ON_SYNC = ['[RequestLoggingAsync(0, HandlerTiming.Before)]',
+                  'public override X Handle(X c)']
+_MATCHED = ['[UsePolicy("retry", step: 1)]', '[RequestLogging(0, HandlerTiming.Before)]',
+            'public override X Handle(X c)']
+_TIMEOUT_ON_ASYNC = ['[TimeoutPolicy(milliseconds: 5000, step: 1)]',
+                     'public override async Task<X> HandleAsync(X c, CancellationToken t)']
+_TIMEOUT_ON_SYNC = ['[TimeoutPolicy(milliseconds: 5000, step: 1)]',
+                    'public override X Handle(X c)']
+_FENCED = ['public class X : IRequest { }']
+
+# The red-proofs for rules 8 and 9, each case beside its control.
+# (name, checker, plant page lines, rule expected, hits expected)
+PLANTS = (
+    ('sync attribute on HandleAsync', _attribute_kind_findings,
+     _plant_block([], _SYNC_ON_ASYNC), 'ATTRIBUTE KIND', 1),
+    ('...Async attribute on Handle', _attribute_kind_findings,
+     _plant_block([], _ASYNC_ON_SYNC), 'ATTRIBUTE KIND', 1),
+    ('matched pair, sync on Handle', _attribute_kind_findings,
+     _plant_block([], _MATCHED), 'ATTRIBUTE KIND', 0),
+    ('mismatch under a marker with a reason', _attribute_kind_findings,
+     _plant_block([_MARKED], _SYNC_ON_ASYNC), 'ATTRIBUTE KIND', 0),
+    ('a marker with no reason', _attribute_kind_findings,
+     _plant_block(['<!-- pagelint: attr-mismatch-intended -->'], _SYNC_ON_ASYNC),
+     'ATTRIBUTE KIND MARKER', 1),
+    ('sync-only [TimeoutPolicy] on HandleAsync', _attribute_kind_findings,
+     _plant_block([], _TIMEOUT_ON_ASYNC), 'ATTRIBUTE KIND', 1),
+    ('sync-only [TimeoutPolicy] on Handle', _attribute_kind_findings,
+     _plant_block([], _TIMEOUT_ON_SYNC), 'ATTRIBUTE KIND', 0),
+    ('a csharp fence at four spaces', check_indented_fence,
+     _plant_block([], _FENCED, indent=' ' * 4), 'INDENTED FENCE', 1),
+    ('a csharp fence at three spaces', check_indented_fence,
+     _plant_block([], _FENCED, indent=' ' * 3), 'INDENTED FENCE', 0),
+)
+
+# A literal on purpose, not len(PLANTS): deleting a plant must fail the run, so
+# the number is edited together with the table and never derived from it
+# (spec 019 ledger 89).
+EXPECTED_PLANTS = 9
+
+
 def plant():
-    """Rule 8's red-proof, in memory: exit 0 only if every plant behaves.
+    """Rules 8's and 9's red-proof, in memory: exit 0 only if every plant behaves.
 
     A mode rather than a file under contents/, because pagelint refuses paths
     outside it and a plant page would publish. The first three are the probe's;
-    the last two exist because the opt-out does.
+    the next two exist because the opt-out does; the last four are SYNC_ONLY's
+    and rule 9's, each with its control. Exit 1, too, when PLANTS and
+    EXPECTED_PLANTS disagree.
     """
-    marked = '<!-- pagelint: attr-mismatch-intended the mistake this section teaches -->'
-    sync_on_async = ['[UsePolicy("retry", step: 1)]',
-                     'public override async Task<X> HandleAsync(X c, CancellationToken t)']
-    async_on_sync = ['[RequestLoggingAsync(0, HandlerTiming.Before)]',
-                     'public override X Handle(X c)']
-    matched = ['[UsePolicy("retry", step: 1)]', '[RequestLogging(0, HandlerTiming.Before)]',
-               'public override X Handle(X c)']
-    plants = (  # (name, lines above the fence, block body, rule expected, hits)
-        ('sync attribute on HandleAsync', [], sync_on_async, 'ATTRIBUTE KIND', 1),
-        ('...Async attribute on Handle', [], async_on_sync, 'ATTRIBUTE KIND', 1),
-        ('matched pair, sync on Handle', [], matched, 'ATTRIBUTE KIND', 0),
-        ('mismatch under a marker with a reason', [marked], sync_on_async, 'ATTRIBUTE KIND', 0),
-        ('a marker with no reason', ['<!-- pagelint: attr-mismatch-intended -->'],
-         sync_on_async, 'ATTRIBUTE KIND MARKER', 1),
-    )
     failed = 0
-    for name, above, body, rule, want in plants:
-        lines = ['# Plant', ''] + above + ['```csharp'] + body + ['```']
-        findings, _ = check_attribute_kind(Page('<plant>', '<plant>', lines))
+    for name, checker, lines, rule, want in PLANTS:
+        findings = checker(Page('<plant>', '<plant>', lines))
         got = sum(1 for f in findings if f.rule == rule)
         ok = got == want
         failed += not ok
         print(f'{"OK    " if ok else "FAILED"} {name}: {rule} x{got}, expected x{want}')
-    print(f'\n{len(plants) - failed} of {len(plants)} plants behave.')
+    if len(PLANTS) != EXPECTED_PLANTS:
+        print(f'\nPLANTS has {len(PLANTS)} entries, EXPECTED_PLANTS is {EXPECTED_PLANTS}: '
+              'the table and the count must change together.')
+        return 1
+    print(f'\n{len(PLANTS) - failed} of {len(PLANTS)} plants behave.')
     return 1 if failed else 0
 
 
@@ -1439,6 +1546,7 @@ def main(argv):
         kind, marks = check_attribute_kind(page)
         findings += kind
         honoured += [(rel, lineno, reason) for lineno, reason in marks]
+        findings += check_indented_fence(page)
     findings += check_headings(pages, [r for r in reported if not pages[r].is_root])
     findings += check_summaries(pages, reported)
 

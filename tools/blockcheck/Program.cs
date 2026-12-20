@@ -42,6 +42,21 @@
 // MetadataReference is an immutable input, not a diagnostic sink. Loading 300
 // of them once rather than 985 times is what makes the corpus run in seconds.
 //
+// THE SOURCE GENERATORS KEEP THE RULE (spec 019, #212). A reader who installs
+// the pinned packages gets their generators too, so `<blocksDir>/analyzers.txt`
+// -- written per pin by tools/blockcheck.py's `analyzer_list` -- names the
+// assemblies to load, and each generator in them is loaded ONCE, like a
+// reference. A generator is likewise an input, not a sink: what it writes and
+// reports belongs to the driver that ran it, and a fresh
+// CSharpGeneratorDriver runs on each block's own compilation and nowhere else.
+// `RunGeneratorsAndUpdateCompilation` returns that block's compilation plus the
+// trees generated FROM it, so one block's generated code cannot reach another's
+// symbol table. The verdict reads that post-generator compilation, and errors
+// the generators themselves report count as a reader's build would count them.
+// A generator that throws is printed, `generator failed:`, and the block's
+// verdict stands on what the compilation says -- it is neither excused nor
+// failed for an instrument fault.
+//
 // Usage:
 //     blockcheck <blocksDir> <refs.txt> [outFile]
 //     blockcheck --identifiers <file>...        what a scaffold supplies
@@ -71,6 +86,7 @@
 // confirms the thesis, and it is NOT a measurement of the corpus.
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -79,6 +95,7 @@ using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Diagnostics;
 
 internal static class Program
 {
@@ -337,6 +354,81 @@ internal static class Program
         return ExitRan;
     }
 
+    private const string AnalyzersFile = "analyzers.txt";
+
+    /// <summary>Loads an analyzer assembly the way the compiler's own host would.</summary>
+    /// <remarks>
+    /// `Assembly.LoadFrom` resolves an analyzer's private dependencies from its
+    /// own folder -- `Dapper.AOT.Analyzers.dll` needs the ScriptDom assembly
+    /// beside it -- and unifies its Roslyn reference with the 4.11 this tool
+    /// runs, which is why `analyzer_list` never picks a `roslynX.Y` folder above
+    /// it.
+    /// </remarks>
+    private sealed class AnalyzerLoader : IAnalyzerAssemblyLoader
+    {
+        public void AddDependencyLocation(string fullPath) { }
+        public Assembly LoadFromPath(string fullPath) => Assembly.LoadFrom(fullPath);
+    }
+
+    /// <summary>
+    /// The source generators in `<blocksDir>/analyzers.txt`, each loaded once;
+    /// empty when there is no such file; null when the list cannot be honoured.
+    /// </summary>
+    /// <remarks>
+    /// No file is the staged corpus of a caller that has no analyzer list -- a
+    /// hand-staged directory, the plants -- and it compiles as before. A file
+    /// that names an assembly which is not there, or which Roslyn cannot load,
+    /// is NOT a smaller list: a reader's project runs that generator, every
+    /// block needing it would fail believably, and so the run stops with
+    /// nothing checked, as for a missing reference.
+    /// </remarks>
+    private static ImmutableArray<ISourceGenerator>? LoadGenerators(string blocksDir)
+    {
+        var listPath = Path.Combine(blocksDir, AnalyzersFile);
+        if (!File.Exists(listPath))
+        {
+            // Said, so that a run without generators never passes for one with.
+            Console.Error.WriteLine($"no {AnalyzersFile}: no source generators run");
+            return ImmutableArray<ISourceGenerator>.Empty;
+        }
+        var paths = File.ReadAllLines(listPath)
+            .Select(l => l.Trim())
+            .Where(l => l.Length > 0 && l[0] != '#')
+            .ToList();
+        var loader = new AnalyzerLoader();
+        var generators = ImmutableArray.CreateBuilder<ISourceGenerator>();
+        var failures = new List<string>();
+        int assemblies = 0;
+        foreach (var path in paths)
+        {
+            if (!File.Exists(path)) { failures.Add($"{path}: missing"); continue; }
+            var reference = new AnalyzerFileReference(path, loader);
+            reference.AnalyzerLoadFailed += (_, e) =>
+                failures.Add($"{path}: {e.ErrorCode}" +
+                             (e.TypeName != null ? $" {e.TypeName}" : string.Empty) +
+                             $": {e.Message}");
+            try
+            {
+                generators.AddRange(reference.GetGenerators(LanguageNames.CSharp));
+                assemblies++;
+            }
+            catch (Exception e)
+            {
+                failures.Add($"{path}: {e.GetType().Name}: {e.Message}");
+            }
+        }
+        if (failures.Count > 0)
+        {
+            Console.Error.WriteLine(
+                $"{failures.Count} analyzer load failure(s) in {listPath}, first: {failures[0]}");
+            Console.Error.WriteLine("NOTHING WAS CHECKED");
+            return null;
+        }
+        Console.Error.WriteLine(
+            $"{assemblies} analyzer assemblies, {generators.Count} source generators");
+        return generators.ToImmutable();
+    }
+
     // Latest, matching what a reader's own project would use; the pin that
     // decides the API surface is the package set in refs/refs.csproj.
     private static readonly CSharpParseOptions Parse =
@@ -508,6 +600,10 @@ internal static class Program
 
         Console.Error.WriteLine($"{references.Count} reference assemblies");
 
+        var loaded = LoadGenerators(blocksDir);
+        if (loaded == null) return ExitNothingChecked;
+        var generators = loaded.Value;
+
         TextWriter rows = args.Length == 3
             ? new StreamWriter(args[2], append: false)
             : Console.Out;
@@ -538,9 +634,33 @@ internal static class Program
                     references: references,
                     options: HasTopLevelStatements(tree) ? ExeOptions : Options);
 
-                var all = compilation.GetDiagnostics()
-                    .Where(d => d.Severity == DiagnosticSeverity.Error)
-                    .ToList();
+                // The generators run on THIS block's compilation, by a driver
+                // made for it and dropped after it. The compilation it hands
+                // back is this block's plus what the generators wrote from it.
+                Compilation checkedCompilation = compilation;
+                var generated = new HashSet<SyntaxTree>();
+                var all = new List<Diagnostic>();
+                if (generators.Length > 0)
+                {
+                    GeneratorDriver driver = CSharpGeneratorDriver.Create(
+                        generators, parseOptions: Parse);
+                    driver = driver.RunGeneratorsAndUpdateCompilation(
+                        compilation, out checkedCompilation, out var generatorDiagnostics);
+                    foreach (var t in checkedCompilation.SyntaxTrees.Except(trees))
+                        generated.Add(t);
+                    // A generator that THROWS is reported by the driver as a
+                    // warning (CS8784 at initialisation, CS8785 when it runs),
+                    // not raised. It is printed so that it is seen, and it does
+                    // not decide the verdict: that is the compilation's to say.
+                    foreach (var result in driver.GetRunResult().Results.Where(r => r.Exception != null))
+                        Console.Error.WriteLine(
+                            $"generator failed: {id}\t{result.Generator.GetGeneratorType().FullName}\t" +
+                            $"{result.Exception.GetType().Name}: {result.Exception.Message}");
+                    // Errors a generator reports are errors in a reader's build.
+                    all.AddRange(generatorDiagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
+                }
+                all.AddRange(checkedCompilation.GetDiagnostics()
+                    .Where(d => d.Severity == DiagnosticSeverity.Error));
 
                 // The verdict is about the BLOCK. An error reported against the
                 // scaffold's tree is an instrument fault, not a documentation
@@ -550,8 +670,15 @@ internal static class Program
                 // as a `scaffold error:` line, and `--report` makes it a finding
                 // (friction #77) -- a unit that does not compile can fail its
                 // page's blocks for a reason that is not the page's.
-                var errors = all.Where(d => d.Location.SourceTree == tree).ToList();
-                foreach (var d in all.Where(d => d.Location.SourceTree != tree))
+                //
+                // A tree a generator wrote is the block's: it exists because
+                // this compilation exists, and a reader's build of the block
+                // would fail on it.
+                bool OwnedByBlock(Diagnostic d) =>
+                    d.Location.SourceTree == tree
+                    || (d.Location.SourceTree != null && generated.Contains(d.Location.SourceTree));
+                var errors = all.Where(OwnedByBlock).ToList();
+                foreach (var d in all.Where(d => !OwnedByBlock(d)))
                 {
                     var pos = d.Location.GetLineSpan().StartLinePosition;
                     var key = (scaffold, d.Id, $"{pos.Line + 1}:{pos.Character + 1}", d.GetMessage());

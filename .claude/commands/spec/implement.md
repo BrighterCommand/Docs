@@ -13,7 +13,11 @@ Current spec: !`cat spec/.current-spec 2>/dev/null || echo "No active spec"`
 1. Verify tasks are approved (a `.tasks-approved` file in the spec directory)
 2. Read tasks.md for the next incomplete task, or the one named by $ARGUMENTS
 3. Read the spec's **standing obligations**, if it has them — they bind every task and are
-   deliberately not restated per task
+   deliberately not restated per task. **If the task is the first of its phase**, open the phase
+   with the two readings `/spec:tasks` § *The standing obligations* items 7 and 8 carry: run
+   `git diff --name-only <last close> <phase base> -- contents` and read every block a
+   non-programme PR changed as the phase's own (018 friction ledger row 86); and write any
+   recurrence check the phase needs as a shape check over blocks, red-proven three ways (row 94)
 4. For the selected task: read its **Input** references; read the file it will edit; write it per
    `CLAUDE.md`; run the checks below; then flip `- [ ]` → `- [x]`
 5. Report what changed, the progress, and what is next. **Re-derive X of Y, never increment it:**

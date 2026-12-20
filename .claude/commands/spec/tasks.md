@@ -59,7 +59,16 @@ reader to treat the unrestated ones as optional. What belongs there, at minimum:
 5. **Cite `CLAUDE.md` and `tools/README.md`; never restate them.** A restatement is a copy that
    drifts, and the copy is the one people read
 6. **Predict gate movement before the work, including "none"** — then reconcile
-7. Whatever this spec's own subject adds
+7. **A phase opens by reading what merged since the last close.** List the paths under
+   `contents` that changed between the last close and the phase base — `/spec:implement` step 3
+   carries the command and runs it — and read every block a non-programme PR changed as the
+   phase's own. Why, and the helper that does it:
+   `spec/018-compile_residual/tasks.md` § *Friction ledger*, row 86
+8. **A recurrence check is a shape check over blocks, not a grep for the words** — fences read
+   through `pagelint.Page`, committed, and red-proven three ways before its row is written: it
+   reads the defect at *Before*, 0 at *After*, and a planted recurrence in the repaired shape. Why:
+   the same ledger, row 94
+9. Whatever this spec's own subject adds
 
 ### The task format
 

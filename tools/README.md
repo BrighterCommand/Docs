@@ -140,9 +140,28 @@ OpenTelemetry packages and `Npgsql.OpenTelemetry` (design D22, D23, D25), **579*
 (D24) was pinned and then reverted. The V4 pin's 28 blocks all build. `pagelint` fell 184 → **89**. Row 8's new entry
 is `ExternalBusConfiguration`, V9's bus configuration type.
 
+**Row 1 moved at spec 019 phase 1**, the tooling-friction repairs. Bugfix 0004 added its record,
+`bugfixes/0004-brighter-10.8.2/bugfix.md`, which is a file `linkcheck` walks, and moved rows 6 and 9 but
+not row 1, so the row stated **169** while the gate read **170**. No other row moved: `pagelint`'s rule 9
+and its four new plants left row 2 at **0 errors, 89 warnings, 162 pages**.
+
+**Row 9 moved at spec 019 phase 2**, which runs the pins' source generators. A reader's project runs
+every generator its packages ship, so a `[LoggerMessage]` partial gets its implementation and a
+`[JsonSerializable]` context its code. `blockcheck` used to run none, so `Logging.md` #5 failed with
+`CS8795` where a reader's build succeeds. Now `tools/blockcheck.py` writes each pin's analyzer list from
+its `obj/project.assets.json`, as `analyzers.txt`, and the compiler runs the generators on each block's own
+compilation. The list holds **27** analyzer assemblies on the main pin and **29** on the v4 pin, and each
+list loads **7** source generators. A generator only adds code, so the one block that moved is `Logging.md`
+#5, FAILED → BUILT, and the baseline went 892 → **893**. **One generator is opt-in, and it stays out.**
+`Microsoft.Extensions.Configuration.Binder`'s targets remove its generator unless the project sets
+`EnableConfigurationBindingGenerator`, so a reader's project does not run it and `OPT_IN_GENERATORS`
+drops it. Run anyway, it fails three blocks that build in a reader's project with `CS9137`. A package
+whose folder is missing, or a listed assembly that cannot be loaded, ends the run with exit 2, *nothing
+was checked*, never a run without generators.
+
 | # | Gate | Command | Expected at `412fd34` |
 |---:|---|---|---|
-| 1 | `linkcheck` | `python3 tools/linkcheck.py` | **169 files, 0 broken** — at bugfix 0003, whose record is a file it walks; it read **168** at bugfix 0002, **166** at `94ad0ed` and **165** at `bd95ee0` |
+| 1 | `linkcheck` | `python3 tools/linkcheck.py` | **170 files, 0 broken** — at spec 019 phase 1, which moved it for bugfix 0004, whose record is a file it walks; it read **169** at bugfix 0003, **168** at bugfix 0002, **166** at `94ad0ed` and **165** at `bd95ee0` |
 | 2 | `pagelint` | `python3 tools/pagelint.py` | **0 errors, 89 warnings, 162 pages**, with **1 block marked `attr-mismatch-intended`** — at spec 018 phase 7; it read **184** at spec 018 phase 6, **271** at spec 018 phase 5, **346** at spec 018 phase 4, **410** at spec 018 phase 3, **512** at `94ad0ed` plus spec 018 phase 1, which moved no warning, **524** at `bd95ee0`, **537** at `5981b12`, **616** at `ca6a0b2`, **658** at `2223fcb`, **706** at `5407298`, **743** at `b941837`, **744** at `3be2a78` and **757** at `412fd34` |
 | 3 | shape | `python3 tools/urlmap.py --check-shape` | **161 pages, 12 sections, widest 12 of 20, deepest 4 of 4** |
 | 4 | redirects | `python3 tools/urlmap.py --check-redirects` | **77 entries, 7858 bytes** |
@@ -150,7 +169,7 @@ is `ExternalBusConfiguration`, V9's bus configuration type.
 | 6 | `optioncheck` | `dotnet run --project tools/optioncheck` | **0 mismatches across 59 tables, 538 rows** — at bugfix 0004, pinned to Brighter 10.8.2; it read **533 rows** against 10.8.1, **529** against 10.8.0 and **519** against 10.7.0 |
 | 7 | `--verify` | `python3 tools/urlmap.py --verify` | **161 predicted = 161 published** |
 | 8 | `symbolcheck` | `python3 tools/symbolcheck.py` | **0 findings — 25 entries, 161 pages, 14 silenced** — at spec 018 phase 7, which listed `ExternalBusConfiguration`; it read **24 entries, 14 silenced** at spec 018 phase 3, which listed `AddServiceActivator` and `UseExternalBus` with opt-outs on `FAQ.md` and `V10MigrationGuide.md`, **22 entries, 3 silenced** at `3be2a78` and **5 entries, 1 silenced** at `412fd34` |
-| 9 | `blockcheck` | `python3 tools/blockcheck.py --report` | **997 blocks: 892 BUILT, 76 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE — 0 findings, 29 skipped**, against **579 reference assemblies** on the main pin and **580** on the v4 pin, **28 blocks on the v4 pin, 28 built**, with **97 scaffold units checked, 0 violations, 0 compile errors** and **4 pages on the v4 pin, 0 violations** — at bugfix 0004, against Brighter 10.8.2 and Darker 4.1.1, once the stale message monitor block's skip came out and it built; it read **997 blocks, 891 BUILT, 30 SKIPPED** after #205's sweeper remedy checks, whose two new `HealthChecks.md` blocks both build, against Brighter 10.8.1; it read **995 blocks, 889 BUILT** after #207's stale message monitor section, whose one C# block is skipped as available from Brighter 10.8.2, and **994 blocks, 889 BUILT, 29 SKIPPED** at spec 018 phase 7, and **994 blocks, 758 BUILT, 207 FAILED, 29 SKIPPED** against 553 with 80 units at spec 018 phase 6, **994 blocks, 644 BUILT, 323 FAILED, 27 SKIPPED** with 67 units at bugfix 0003, **992 blocks, 642 BUILT** at spec 018 phase 5, against 10.8.0, **994 blocks, 536 BUILT, 441 FAILED, 17 SKIPPED** with 60 units at spec 018 phase 4, **993 blocks, 430 BUILT, 546 FAILED** against 552 with 52 units at spec 018 phase 3, **992 blocks, 304 BUILT, 671 FAILED** against 551 with 45 units at bugfix 0002, **993 blocks, 303 BUILT, 673 FAILED** against 548 at spec 018 phase 2, merged with #199, whose three `Telemetry.md` blocks are FAILED, and **990 blocks, 299 BUILT, 674 FAILED** against 545 with 45 units at `bd95ee0`, **295 BUILT** at `5981b12`, **983 blocks, 234 BUILT** against 542 with 35 units at `ca6a0b2`, **189 BUILT** against 538 with 30 units at `2223fcb`, **982 blocks, 129 BUILT** with 22 units at `5407298`, **989 blocks, 101 BUILT, 872 FAILED** at `b941837`, unmoved at `23aa74f` with 14 units, and **985 blocks, 92 BUILT, 12 SKIPPED** at `1e1944d` |
+| 9 | `blockcheck` | `python3 tools/blockcheck.py --report` | **997 blocks: 893 BUILT, 75 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE — 0 findings, 29 skipped**, against **579 reference assemblies** on the main pin and **580** on the v4 pin, with **27 analyzer assemblies, 7 source generators** on the main pin and **29, 7** on the v4 pin, **28 blocks on the v4 pin, 28 built**, with **97 scaffold units checked, 0 violations, 0 compile errors** and **4 pages on the v4 pin, 0 violations** — at spec 019 phase 2, which runs the pins' source generators, so `Logging.md` #5's `[LoggerMessage]` partial builds; it read **997 blocks, 892 BUILT, 76 FAILED** at bugfix 0004, against Brighter 10.8.2 and Darker 4.1.1, once the stale message monitor block's skip came out and it built; it read **997 blocks, 891 BUILT, 30 SKIPPED** after #205's sweeper remedy checks, whose two new `HealthChecks.md` blocks both build, against Brighter 10.8.1; it read **995 blocks, 889 BUILT** after #207's stale message monitor section, whose one C# block is skipped as available from Brighter 10.8.2, and **994 blocks, 889 BUILT, 29 SKIPPED** at spec 018 phase 7, and **994 blocks, 758 BUILT, 207 FAILED, 29 SKIPPED** against 553 with 80 units at spec 018 phase 6, **994 blocks, 644 BUILT, 323 FAILED, 27 SKIPPED** with 67 units at bugfix 0003, **992 blocks, 642 BUILT** at spec 018 phase 5, against 10.8.0, **994 blocks, 536 BUILT, 441 FAILED, 17 SKIPPED** with 60 units at spec 018 phase 4, **993 blocks, 430 BUILT, 546 FAILED** against 552 with 52 units at spec 018 phase 3, **992 blocks, 304 BUILT, 671 FAILED** against 551 with 45 units at bugfix 0002, **993 blocks, 303 BUILT, 673 FAILED** against 548 at spec 018 phase 2, merged with #199, whose three `Telemetry.md` blocks are FAILED, and **990 blocks, 299 BUILT, 674 FAILED** against 545 with 45 units at `bd95ee0`, **295 BUILT** at `5981b12`, **983 blocks, 234 BUILT** against 542 with 35 units at `ca6a0b2`, **189 BUILT** against 538 with 30 units at `2223fcb`, **982 blocks, 129 BUILT** with 22 units at `5407298`, **989 blocks, 101 BUILT, 872 FAILED** at `b941837`, unmoved at `23aa74f` with 14 units, and **985 blocks, 92 BUILT, 12 SKIPPED** at `1e1944d` |
 
 **Four of the nine are not in the `check` job of `.github/workflows/docs.yml`, and each absence
 is a decision rather than an oversight:**
@@ -186,12 +205,14 @@ claim as `0 findings, 1 silenced`, and `blockcheck`'s `0 findings` is only as wi
 baseline — it prints the count of blocks it requires to build beside it. A gate that has silently degraded to checking nothing passes
 every corpus ever written.
 
-**`blockcheck` prints four scope lines, and each can shrink without failing anything:**
-`N reference assemblies` (the pin it compiled against), `baseline: N blocks required to build`,
-`scaffold rule: N units checked, 0 violations, 0 compile errors`, and `pin rule: N pages on the v4
-pin, 0 violations` — row 9 above carries each figure. A smaller first figure is a pin that did not
-restore; a smaller third is a unit the rule never looked at; a smaller fourth is a page that left the
-V4 pin. The compiler's own lines (`N reference assemblies`, `N blocks, N built, N failing`) print
+**`blockcheck` prints five scope lines, and each can shrink without failing anything:**
+`N reference assemblies` (the pin it compiled against), `N analyzer assemblies, N source generators`,
+`baseline: N blocks required to build`, `scaffold rule: N units checked, 0 violations, 0 compile
+errors`, and `pin rule: N pages on the v4 pin, 0 violations` — row 9 above carries each figure. A
+smaller first figure is a pin that did not restore; a smaller second is a generator a reader's build
+runs and this one does not; a smaller fourth is a unit the rule never looked at; a smaller fifth is a
+page that left the V4 pin. The compiler's own lines (`N reference assemblies`, `N analyzer assemblies, N source generators`,
+`N blocks, N built, N failing`) print
 once per pin, and the V4 pin's carry a `(v4 pin)` suffix, so its assembly count is never read as
 the main pin's.
 
@@ -245,7 +266,7 @@ python3 tools/linkcheck.py contents/Glossary.md      # specific files; skips the
 python3 tools/pagelint.py contents/Glossary.md       # specific pages
 python3 tools/pagelint.py --changed origin/master    # strict on code blocks overlapping the diff
 python3 tools/pagelint.py --fix                      # repair banners, fences, descriptions
-python3 tools/pagelint.py --plant                    # rule 8's five in-memory plants; exit 0 only if all behave
+python3 tools/pagelint.py --plant                    # rules 8's and 9's nine in-memory plants; exit 0 only if all behave
 python3 tools/pagelint.py --per-page                 # page<TAB>warnings, sorted; diff two runs for a debt delta
 python3 tools/symbolcheck.py contents/Glossary.md    # specific pages
 python3 tools/symbolcheck.py --census                # open-world report, never a gate, always exit 0
@@ -289,7 +310,11 @@ about — so an empty listing is never mistaken for a clean one:
   always `--report`'s SKIPPED
 - **`--explain`** takes the ids in `--report`'s fourth column as separate arguments, and prints
   every diagnostic of those blocks, sorted, so two runs diff clean. An id matching no block is
-  exit 2
+  exit 2. After the first compile's rows come the second compile's, in the same four columns, for
+  each named block that FAILED: what `--classify` leaves once it has supplied the `using`s it can.
+  Stderr marks where that section starts and names the `using`s each block was given. Its line
+  numbers are the rewritten file's, one lower per `using` supplied. A block that builds prints no
+  second-compile row; one that does not parse is given nothing, so its rows repeat
 
 Two of them need the sibling repositories checked out beside this one:
 `--census` and `--verify-list` read `../Brighter` and `../Darker`, and **refuse rather than
@@ -319,7 +344,7 @@ that file is a diff someone reads, not a command someone reruns until the build 
   `EMPTY TARGET`, and `ORPHAN` — a page under `contents/` that `SUMMARY.md` never links to.
   Orphans are reported only on a whole-repo run.
   **Its corpus is the repository, not the published tree**: it walks everything except `.git`,
-  `.github`, `.claude`, `.repomix`, `spec/` and `node_modules`, which is why its file count (166)
+  `.github`, `.claude`, `.repomix`, `spec/` and `node_modules`, which is why its file count (row 1)
   is higher than `pagelint`'s page count (162) and why *this file* is in it.
   It resolves a link to `CLAUDE.md` but has no index of its headings, so
   **an anchored link into `CLAUDE.md` reports `MISSING ANCHOR` even when the heading exists.**
@@ -329,7 +354,8 @@ that file is a diff someone reads, not a command someone reruns until the build 
   rule and back; do not restate it here. **Rule 8, `ATTRIBUTE KIND`**, is the one rule that reads
   what a block *means* rather than how it is formed: a handler attribute of the wrong kind for its
   method compiles and fails at pipeline build. Its one corpus hit is marked, so CI runs `--plant`
-  beside the whole-repo step to show the rule still fires — `CLAUDE.md` § *Handler attributes
+  beside the whole-repo step to show the rule still fires, and the same plants prove `SYNC_ONLY`
+  and rule 9, `INDENTED FENCE`, each case beside its control — `CLAUDE.md` § *Handler attributes
   match their handler*.
 - **`urlmap --check-shape`** — the navigation's shape: at least 2 pages per section, at most 20
   top-level entries, at most 4 URL segments, and no `SUMMARY.md` heading with leading whitespace.

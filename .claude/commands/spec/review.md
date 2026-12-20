@@ -1,5 +1,5 @@
 ---
-allowed-tools: Bash(cat:*), Bash(echo:*), Bash(test:spec/*), Bash(ls:spec/*), Bash(touch:spec/*), Bash(grep:*), Bash(tail:*), Bash(git diff:*), Bash(git log:*), Bash(python3 tools/linkcheck.py:*), Bash(python3 tools/pagelint.py:*), Bash(python3 tools/urlmap.py:*), Bash(python3 tools/versioncheck.py:*), Bash(python3 tools/symbolcheck.py:*), Bash(dotnet run --project tools/optioncheck:*), Bash(dotnet build tools/blockcheck/refs/refs.csproj:*), Bash(dotnet build tools/blockcheck/blockcheck.csproj:*), Bash(python3 tools/blockcheck.py:*), Read
+allowed-tools: Bash(cat:*), Bash(echo:*), Bash(test:spec/*), Bash(ls:spec/*), Bash(touch:spec/*), Bash(grep:*), Bash(tail:*), Bash(git diff:*), Bash(git log:*), Bash(python3 tools/linkcheck.py:*), Bash(python3 tools/pagelint.py:*), Bash(python3 tools/urlmap.py:*), Bash(python3 tools/versioncheck.py:*), Bash(python3 tools/symbolcheck.py:*), Bash(dotnet run --project tools/optioncheck:*), Bash(dotnet build tools/blockcheck/refs/refs.csproj:*), Bash(dotnet build tools/blockcheck/refs-v4/refs-v4.csproj:*), Bash(dotnet build tools/blockcheck/blockcheck.csproj:*), Bash(python3 tools/blockcheck.py:*), Read
 description: Review current specification phase
 ---
 
@@ -40,7 +40,7 @@ unchecked and say so.
 !`dotnet run --project tools/optioncheck 2>&1 | tail -5`
 
 ### blockcheck
-!`dotnet build tools/blockcheck/refs/refs.csproj -c Release -v q -nologo >/dev/null; dotnet build tools/blockcheck/blockcheck.csproj -c Release -v q -nologo >/dev/null; python3 tools/blockcheck.py --report /dev/null 2>&1 | grep -v ' block [0-9]* — ' | tail -20`
+!`dotnet build tools/blockcheck/refs/refs.csproj -c Release -v q -nologo >/dev/null; dotnet build tools/blockcheck/refs-v4/refs-v4.csproj -c Release -v q -nologo >/dev/null; dotnet build tools/blockcheck/blockcheck.csproj -c Release -v q -nologo >/dev/null; python3 tools/blockcheck.py --report /dev/null 2>&1 | grep -v ' block [0-9]* — ' | tail -20`
 
 ### verify (live sitemap)
 !`python3 tools/urlmap.py --verify | tail -5`
