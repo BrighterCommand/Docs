@@ -102,7 +102,7 @@ WATCHLIST = os.path.join(ROOT, 'tools', 'symbolwatch.tsv')
 # is why neither --census nor --verify-list runs there.
 PRODUCT_REFS = {
     'brighter': ('../Brighter', ('10.8.2', 'origin/master')),
-    'darker': ('../Darker', ('4.1.1', 'origin/master')),
+    'darker': ('../Darker', ('5.0.0', 'origin/master')),
 }
 
 # Q6: the census reads a RECORDED SHA, not whatever origin/master is today, so a
