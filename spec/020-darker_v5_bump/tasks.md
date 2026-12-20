@@ -157,7 +157,7 @@ last.
   - Input: the TSV; design § 5.1
   - Output: the 3 listed blocks `BUILT`
 
-- [ ] **Task 1.13:** Repair `QueryPipelinePolicies.md` (2 blocks)
+- [x] **Task 1.13:** Repair `QueryPipelinePolicies.md` (2 blocks)
   - Input: the TSV; design § 5.1
   - Output: the 2 listed blocks `BUILT`; Q3's rewrite of this page is task 2.9, not here
 

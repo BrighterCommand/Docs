@@ -18,7 +18,7 @@ The simplest way to add policies is to use `AddDefaultPolicies()`:
 ```csharp
 using Microsoft.AspNetCore.Builder;
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Policies;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -47,7 +47,7 @@ For more control over resilience policies, you can create a custom policy regist
 ```csharp
 using Microsoft.AspNetCore.Builder;
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Policies;
 using Polly;
 using Polly.Registry;
