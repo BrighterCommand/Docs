@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 1 next (0 of 74 done).
+**Status:** Tasks approved 2026-12-20 — Phase 1 closed at `94e1117`; Phase 2 next (21 of 74 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 74 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -191,7 +191,7 @@ last.
   - Output: (a) § Red-proof record row — **known-present:** a temporary untracked page under `contents/` with a Darker block `using Paramore.Darker.AspNetCore;` makes `blockcheck --report` report a finding; **known-absent:** the same block with `using Paramore.Darker.Extensions.DependencyInjection;` builds; the page is then deleted (`git status --short contents` clean of it). (b) the *measured* column of the § Phase notes prediction table filled for all nine gates, every difference explained
   - Notes: obligation 3 and 6. `urlmap --verify` is expected `161 agree`: Phase 1 adds no page
 
-- [ ] **Task 1.21:** Open the Phase 1 PR and ask for the merge sign-off
+- [x] **Task 1.21:** Open the Phase 1 PR and ask for the merge sign-off
   - Input: tasks 1.4–1.20; `.github/workflows/docs.yml`
   - Output: a PR whose body lists the nine gate results and the reconciliation; the question "Merge #N and delete `spec/020-phase-1-darker-v5-pin`?" put to the maintainer in its own paragraph; after merge, `git log -1 --format=%h master` recorded as the Phase 1 close in § Phase notes
   - Notes: commits end with the attribution lines the session carries
@@ -606,6 +606,8 @@ Deltas against the values measured at `327d023` (obligation 16). Measured: 2026-
 - The page was deleted before any other gate ran, so `linkcheck` never saw it as an ORPHAN: `git status --short` → empty.
 - **The nine gates**, each run fresh after the deletion: § *Phase 1 prediction*, *Measured* column, and the reconciliation under it. `--report` second method: `cut -f1` of its verdicts file, `sort | uniq -c` → 893 BUILT / 83 FAILED / 29 SKIPPED. `pagelint --changed origin/master` → `0 errors, 89 warnings … across 164 pages`.
 - `tools/README.md` is unchanged: no gate figure moved in this phase that its row does not already give (row 9 moved with tasks 1.6, 1.7 and 1.19). Rows 1, 2, 3, 7 and 8 are stale against #229, not against this phase (§ Defect ledger row 27).
+
+**Task 1.21 — Phase 1 closed.** PR #230 (`spec/020-phase-1-darker-v5-pin`) merged 2026-12-20 on the maintainer's sign-off, with the head ref deleted at the same time. `git log -1 --format=%h master` → **`94e1117`**, the Phase 1 close and the base of Phase 2. Phase 2's branch is `spec/020-phase-2-darker-audit`.
 
 ## Friction ledger
 
