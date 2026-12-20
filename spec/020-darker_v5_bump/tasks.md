@@ -113,7 +113,7 @@ last.
   - Output: a `### Phase 1 prediction` table in § Phase notes with one row per gate (nine) — predicted value, mechanism, and a blank *measured* column that 1.20 fills
   - Notes: includes "none" rows (versioncheck, optioncheck, shape, redirects, `--plant`). Obligation 6
 
-- [ ] **Task 1.4:** Bump `APPLIES_TO` to Darker V5 and red-prove it
+- [x] **Task 1.4:** Bump `APPLIES_TO` to Darker V5 and red-prove it
   - Input: `tools/pagelint.py:166–177`; `CLAUDE.md` § *Page banner*
   - Output: `grep -n '^APPLIES_TO' tools/pagelint.py` prints `('Brighter V10 and Darker V5', 'Brighter V10', 'Darker V5')`; the comment "latest release is 4.1.1" reads 5.0.0; a § Red-proof record red-proof row: **before `--fix`, `python3 tools/pagelint.py` prints `23 errors`** (known-present: the 23 V4 banners) **and, on a page whose banner already says Brighter V10, no error** (known-absent)
   - Notes: obligations 3 and 14. `python3 tools/pagelint.py --plant` recorded as `9 of 9`
@@ -490,6 +490,11 @@ the closing. **The maintainer approves the walk and writes `.accepted`.**
 ## Red-proof record
 
 *(Filled by the red-proof tasks: 1.4, 1.7, 1.8, 1.20, 2.13. Each row: the check, the known-present case and its output, the known-absent case and its output, and the date.)*
+
+| Task | Check | Known-present | Known-absent | Date |
+|---|---|---|---|---|
+| 1.4 | `APPLIES_TO` bump to Darker V5 (`tools/pagelint.py:177`) | `python3 tools/pagelint.py` → `23 errors, 89 warnings … across 164 pages`; `python3 tools/pagelint.py 2>&1 \| grep -c 'BANNER MALFORMED'` → 23, the 23 Darker V4 banners | `python3 tools/pagelint.py contents/AgreementDispatcher.md contents/AnalyzerSupport.md` (banners `Applies to **Brighter V10**`) → `0 errors` | 2026-12-20 |
+| 1.4 | `--plant` with the V5 tuple | `python3 tools/pagelint.py --plant` → `9 of 9 plants behave` | | 2026-12-20 |
 
 ## Phase notes — openings, counts, predictions, reconciliations
 
