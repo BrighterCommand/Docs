@@ -169,7 +169,7 @@ last.
   - Input: the TSV
   - Output: the listed block `BUILT`; the "Scoped Handler Lifetime" section prose untouched (task 2.12)
 
-- [ ] **Task 1.16:** Repair `QueryPatterns.md` (1 block)
+- [x] **Task 1.16:** Repair `QueryPatterns.md` (1 block)
   - Input: the TSV; the `ExecuteAsync(query, cancellationToken)` call at line 312
   - Output: the listed block `BUILT`
 
