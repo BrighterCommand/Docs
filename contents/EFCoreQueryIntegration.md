@@ -125,7 +125,7 @@ public override async Task<OrderDto?> ExecuteAsync(
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 
 builder.Services.AddDarker(options =>
 {

@@ -165,7 +165,7 @@ last.
   - Input: the TSV
   - Output: the 2 listed blocks `BUILT`
 
-- [ ] **Task 1.15:** Repair `EFCoreQueryIntegration.md` (1 block)
+- [x] **Task 1.15:** Repair `EFCoreQueryIntegration.md` (1 block)
   - Input: the TSV
   - Output: the listed block `BUILT`; the "Scoped Handler Lifetime" section prose untouched (task 2.12)
 
