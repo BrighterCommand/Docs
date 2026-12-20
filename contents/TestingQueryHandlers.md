@@ -157,7 +157,7 @@ public class OrderQueryAcceptanceTests
         var query = new GetOrderQuery(1);
 
         // Act
-        var result = await _queryProcessor.ExecuteAsync(query, CancellationToken.None);
+        var result = await _queryProcessor.ExecuteAsync(query, cancellationToken: CancellationToken.None);
 
         // Assert
         Assert.NotNull(result);

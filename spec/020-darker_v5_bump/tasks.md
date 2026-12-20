@@ -177,7 +177,7 @@ last.
   - Input: the TSV
   - Output: the listed block `BUILT`
 
-- [ ] **Task 1.18:** Repair `TestingQueryHandlers.md` (1 block)
+- [x] **Task 1.18:** Repair `TestingQueryHandlers.md` (1 block)
   - Input: the TSV; `contents/TestingQueryHandlers.md:160` (`_queryProcessor.ExecuteAsync(query, CancellationToken.None)`)
   - Output: the listed block `BUILT`. **Handler** `ExecuteAsync(query, CancellationToken.None)` calls at lines 40, 62, 112 are *unchanged* (design D4), so only the processor call changes
 
