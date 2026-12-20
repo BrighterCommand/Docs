@@ -57,9 +57,9 @@ To configure Darker in an ASP.NET Core application, use the `AddDarker` extensio
 ```csharp
 using Microsoft.AspNetCore.Builder;
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Policies;
-using Paramore.Darker.QueryLogging;
+using Paramore.Darker.Logging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -86,7 +86,7 @@ Here's a complete example of using Darker with ASP.NET Core Minimal APIs:
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -142,7 +142,7 @@ public class PeopleController : ControllerBase
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken = default)
     {
         var query = new GetPeopleQuery();
-        var result = await _queryProcessor.ExecuteAsync(query, cancellationToken);
+        var result = await _queryProcessor.ExecuteAsync(query, cancellationToken: cancellationToken);
         return Ok(result);
     }
 
@@ -150,7 +150,7 @@ public class PeopleController : ControllerBase
     public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken = default)
     {
         var query = new GetPersonNameQuery(id);
-        var result = await _queryProcessor.ExecuteAsync(query, cancellationToken);
+        var result = await _queryProcessor.ExecuteAsync(query, cancellationToken: cancellationToken);
         return Ok(result);
     }
 }
@@ -183,7 +183,7 @@ public class OrderService
     public async Task<OrderDetails> GetOrderDetailsAsync(int orderId, CancellationToken cancellationToken = default)
     {
         var query = new GetOrderDetailsQuery(orderId);
-        var result = await _queryProcessor.ExecuteAsync(query, cancellationToken);
+        var result = await _queryProcessor.ExecuteAsync(query, cancellationToken: cancellationToken);
         return result;
     }
 }
@@ -233,8 +233,8 @@ The `AddJsonQueryLogging` extension adds a decorator that logs query execution d
 
 ```csharp
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
-using Paramore.Darker.QueryLogging;
+using Paramore.Darker.Extensions.DependencyInjection;
+using Paramore.Darker.Logging;
 
 builder.Services.AddDarker()
     .AddHandlersFromAssemblies(typeof(Program).Assembly)
@@ -259,7 +259,7 @@ The `AddDefaultPolicies` method adds a default set of policies:
 
 ```csharp
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Policies;
 
 builder.Services.AddDarker()
@@ -273,7 +273,7 @@ For more control, you can create a custom policy registry with specific retry st
 
 ```csharp
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 using System;
 using Paramore.Darker.Policies;
 using Polly;
@@ -320,9 +320,9 @@ This is the most common setup for an ASP.NET Core Web API using Darker:
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Policies;
-using Paramore.Darker.QueryLogging;
+using Paramore.Darker.Logging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -354,7 +354,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -383,7 +383,7 @@ When your query handlers are spread across multiple assemblies, register all of 
 ```csharp
 using Microsoft.AspNetCore.Builder;
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 

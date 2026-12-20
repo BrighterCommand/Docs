@@ -148,7 +148,7 @@ last.
   - Output: every block in the TSV for this page is `BUILT` in `python3 tools/blockcheck.py --report`; `git diff contents/QueryPipeline.md` shows only `using` lines, `ExecuteAsync(…, cancellationToken: …)` call sites and namespace changes, no prose
   - Notes: obligation 12. Which of `Policies.Attributes`/`Logging.Attributes` each attribute needs is decided by the compiler (design P7). `[RetryableQuery]` stays here (Phase 2 moves it)
 
-- [ ] **Task 1.11:** Repair `DarkerBasicConfiguration.md` (10 blocks)
+- [x] **Task 1.11:** Repair `DarkerBasicConfiguration.md` (10 blocks)
   - Input: the TSV; design § 5.1
   - Output: the page's 10 listed blocks `BUILT`; diff shows only compile repairs. The prose install lines (24–50) are **left for task 2.7**
   - Notes: includes the `using Paramore.Darker.AspNetCore` → `Extensions.DependencyInjection` change that is `AddDarker`'s receiver namespace
