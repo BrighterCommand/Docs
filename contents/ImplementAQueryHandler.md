@@ -254,7 +254,7 @@ Use `QueryHandler<TQuery, TResult>` only when:
 
 ```csharp
 using Paramore.Darker;
-using Paramore.Darker.QueryLogging;
+using Paramore.Darker.Logging.Attributes;
 
 namespace MyApp.QueryHandlers;
 
@@ -449,7 +449,7 @@ This scans the assembly and registers all classes that inherit from `QueryHandle
 **Multiple assemblies:**
 
 ```csharp
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 
 builder.Services.AddDarker()
     .AddHandlersFromAssemblies(
