@@ -173,7 +173,7 @@ last.
   - Input: the TSV; the `ExecuteAsync(query, cancellationToken)` call at line 312
   - Output: the listed block `BUILT`
 
-- [ ] **Task 1.17:** Repair `ShowMeTheCode.md` (1 block)
+- [x] **Task 1.17:** Repair `ShowMeTheCode.md` (1 block)
   - Input: the TSV
   - Output: the listed block `BUILT`
 
