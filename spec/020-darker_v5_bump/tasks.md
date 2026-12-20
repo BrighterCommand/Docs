@@ -153,7 +153,7 @@ last.
   - Output: the page's 10 listed blocks `BUILT`; diff shows only compile repairs. The prose install lines (24–50) are **left for task 2.7**
   - Notes: includes the `using Paramore.Darker.AspNetCore` → `Extensions.DependencyInjection` change that is `AddDarker`'s receiver namespace
 
-- [ ] **Task 1.12:** Repair `DarkerConfigurationReference.md` (3 blocks)
+- [x] **Task 1.12:** Repair `DarkerConfigurationReference.md` (3 blocks)
   - Input: the TSV; design § 5.1
   - Output: the 3 listed blocks `BUILT`
 
