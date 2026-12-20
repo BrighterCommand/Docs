@@ -128,7 +128,7 @@ last.
   - Output: `grep -cE 'Paramore\.Darker[^"]*" Version="5\.0\.0"' tools/blockcheck/refs/refs.csproj` prints 9 and the three V4-only IDs print 0; the comment block says nine packages and the page count re-derived by `grep -liE darker contents/*.md | wc -l`; `dotnet build tools/blockcheck/refs/refs.csproj -c Release` succeeds with 0 warnings; the `tools/README.md` row that names the V4 Darker pin is changed in the same commit
   - Notes: obligation 13. The restore against Brighter's `grep -cE 'PackageReference Include="Paramore\.Brighter' tools/blockcheck/refs/refs.csproj` packages was measured in design P2; re-record the DLL count
 
-- [ ] **Task 1.7:** Mirror the Darker lines into `refs-v4.csproj`
+- [x] **Task 1.7:** Mirror the Darker lines into `refs-v4.csproj`
   - Input: `tools/blockcheck/refs-v4/refs-v4.csproj`; the drift check in `tools/blockcheck.py` (`grep -n 'drifted' tools/blockcheck.py`)
   - Output: `blockcheck --report` runs (no "drifted … nothing was checked"); a § Red-proof record red-proof row: with 1.6 applied and 1.7 reverted the gate exits "nothing was checked" (known-present), with both applied it runs (known-absent)
   - Notes: depends on 1.6. Design D1
@@ -495,6 +495,7 @@ the closing. **The maintainer approves the walk and writes `.accepted`.**
 |---|---|---|---|---|
 | 1.4 | `APPLIES_TO` bump to Darker V5 (`tools/pagelint.py:177`) | `python3 tools/pagelint.py` → `23 errors, 89 warnings … across 164 pages`; `python3 tools/pagelint.py 2>&1 \| grep -c 'BANNER MALFORMED'` → 23, the 23 Darker V4 banners | `python3 tools/pagelint.py contents/AgreementDispatcher.md contents/AnalyzerSupport.md` (banners `Applies to **Brighter V10**`) → `0 errors` | 2026-12-20 |
 | 1.4 | `--plant` with the V5 tuple | `python3 tools/pagelint.py --plant` → `9 of 9 plants behave` | | 2026-12-20 |
+| 1.7 | `pin_drift()` in `tools/blockcheck.py` (refs-v4 must mirror refs but for the seven `.V4` swaps) | 1.6 applied, `refs-v4.csproj` at its `HEAD` content (mirrored file copied to the scratchpad, `git show HEAD:… >` the path, then copied back): `python3 tools/blockcheck.py --report` → exit **2**, `refs-v4.csproj has drifted from refs.csproj`, nine `expected, absent: Paramore.Darker… 5.0.0`, four `present, unexpected: … 4.1.1`, `nothing was checked` | 1.6 and 1.7 applied, v4 pin rebuilt: `--report` runs → `1005 blocks: 850 BUILT, 126 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, exit 1 on the 43 known breaks; no "drifted" line | 2026-12-20 |
 
 ## Phase notes — openings, counts, predictions, reconciliations
 
@@ -565,6 +566,15 @@ Deltas against the values measured at `327d023` (obligation 16). Measured: 2026-
 - `python3 tools/blockcheck.py --report` → exit **2**, `refs-v4.csproj has drifted from refs.csproj` listing the nine expected 5.0.0 lines and the four present 4.1.1 lines, then `nothing was checked` — task 1.7's work (§ Defect ledger row 1); `refs-v4.csproj` untouched. The 43 BUILT → FAILED transitions are therefore not observable until 1.7 lands.
 - `tools/README.md` row 9 now names the Darker 5.0.0 main pin and its 585 assemblies, and a *Row 9 moved at spec 020 phase 1* paragraph records the change (obligation 13).
 
+
+**Task 1.7 — `refs-v4.csproj` mirrors the Darker lines.** Measured 2026-12-20 on `spec/020-phase-1-darker-v5-pin`.
+
+- The two hunks of 1.6's `refs.csproj` diff (the DARKER comment and the four → nine `PackageReference` lines) applied verbatim to `refs-v4.csproj`; no Brighter line touched (`git diff tools/blockcheck/refs-v4/refs-v4.csproj` → 23 insertions, 14 deletions, all in those two hunks). `grep -cE 'Paramore\.Darker[^"]*" Version="5\.0\.0"' tools/blockcheck/refs-v4/refs-v4.csproj` → **9**; `grep -c 'Version="4\.1\.1"'` → **0**.
+- Red-proof (§ Red-proof record row 1.7): with `HEAD`'s `refs-v4.csproj` the gate exits **2**, *drifted … nothing was checked*; with the mirror it runs. Between the two, before rebuilding, it exits 2 on the stale stamp (`refs.txt was written by a different refs-v4.csproj`), which `dotnet build tools/blockcheck/refs-v4/refs-v4.csproj -c Release` clears.
+- That build: `0 Error(s)`, **1 warning**, `System.IO.Hashing 11.0.0 doesn't support net9.0`. Not Darker's: `obj/project.assets.json` shows `AWSSDK.Core 4.1.1.2 → System.IO.Hashing 11.0.0`, the AWS V4 family only this pin carries; the main pin resolves 10.0.9 via `Azure.Storage.Common`.
+- **`python3 tools/blockcheck.py --report` → exit 1:** `1005 blocks: 850 BUILT, 126 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, `100 findings, 29 skipped`, `baseline: 893 blocks required to build`, `stopped building (43)`; `585 reference assemblies` (main), `586 reference assemblies (v4 pin)` (580 before), `28 blocks, 28 built … (v4 pin)`, `scaffold rule: 97 units checked, 57 violations, 0 compile errors`, `pin rule: 4 pages on the v4 pin, 0 violations`. The predicted red state: 893 → 850 BUILT, 83 → 126 FAILED.
+- The 43 *stopped building* rows equal `probe/p1-broken-blocks.tsv` exactly (a Python set comparison of page and ordinal: 43 and 43, nothing only in either). The 57 scaffold violations (`… is named by no BUILT block`) sit in eight units, all serving pages with one of the 43 (`grep -o 'SCAFFOLD RULE: [A-Za-z]*Context.cs' | sort | uniq -c`: `QueryPipeline` 22, `ImplementAQueryHandler` 10, `DarkerBasicConfiguration` 9, `TestingQueryHandlers` 6, `DarkerQueryPatterns` 4, `ShowMeTheCode` 3, `DarkerConfigurationReference` 2, `EFCoreQueryIntegration` 1): members the now-FAILED blocks were the only BUILT users of. They are expected to clear as tasks 1.10–1.19 repair the blocks.
+- `tools/README.md` row 9 changed in the same task: it said the v4 pin was still on 4.1.1 and refused; it now gives this run's figures and both pins' assembly counts, and the *Row 9 moved* paragraph records the v4 pin's 586.
 
 ## Friction ledger
 
