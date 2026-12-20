@@ -39,6 +39,8 @@ in error, or raise a log to ensure that there will be manual compensation. A **F
 
 If the send fails, the message stays in the **Outbox** until a **Sweeper** or your own code sends it again, as described in [You always need a Sweeper](#you-always-need-a-sweeper). Without a **Sweeper** or a resend from your own code, nothing sends it, and with the `InMemoryOutbox` it is lost if the application stops.
 
+To hear about a failed send soon after it happens, and not from the log, turn on [Outbox Notifications](/contents/OutboxNotifications.md). A failed send, a broker that does not confirm a message and a sent message that cannot be marked as dispatched each raise a notification that your code can read, whether the clear came from **Post**, from **ClearOutbox** or from the **Sweeper**.
+
 If the failure was on the call to the transport, and not the write to the **Outbox**, you will still have a **Outbox** entry that you can resend via manual compensation later. If the message is posted to the
 broker, it **must** have already been written to the **Outbox**.
 
@@ -177,6 +179,8 @@ There are two approaches to dispatching messages from Brighter's **Outbox**
   
 To explicitly clear a message you can call **CommandProcessor.ClearOutbox** directly in your handler, after the Db transaction completes. This has the lowest latency. You are responsible for tracking the ids of messages that you wish to send in **CommandProcessor.ClearOutbox**, we do not maintain this state for you. 
 
+An explicit clear sends a message whatever its age, including one older than its publication's [max age](/contents/OutboxMaxAge.md), because it reads by id and cannot tell a message that was never sent from one that was.
+
 Note that you cannnot guarantee that this will succeed, although you can Retry. We use the **CommandProcessor.OutboxProducer** resilience pipeline on the write to the Broker, and you should retry errors writing to the Broker in that pipeline. When the send still fails after the retries, Brighter logs it and **ClearOutbox** returns without throwing. However, as the message is now in the **Outbox** you can compensate for eventual failure to write to the Broker by replaying the message from the **Outbox** at a later time.
 
 ### Implicit Clear
@@ -210,6 +214,8 @@ rather than assigning a new one.
 To monitor whether the sweeper is running and keeping to its schedule, see [Outbox Sweeper Metrics](/contents/Telemetry.md#outbox-sweeper-metrics).
 
 To monitor how many messages in the outbox have gone stale, overall and per topic, see [Outbox Stale Message Metrics](/contents/Telemetry.md#outbox-stale-message-metrics).
+
+By default the Sweeper tries a message for as long as the **Outbox** keeps it, even after the message has lost its value. To make it stop, set a [max age](/contents/OutboxMaxAge.md) on the publication: a sweep then leaves out a message older than that age, and the [Outbox Archiver](/contents/OutboxArchiver.md) moves it to the archive. Run the Archiver as well as the Sweeper if you set one. Keep the max age longer than `MinimumMessageAge`, because a Sweeper sends only messages at least that old, and a max age at or below it means a failed send is never tried again.
 
 It is important to note that the lower the Minimum Message age is the more likely it is that your message will be dispatches more than once (as if you are explicitly clearing messages your application may have instructed the clearing of a message at the same time as the **Outbox Sweeper**)
 

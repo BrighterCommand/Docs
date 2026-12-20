@@ -84,6 +84,8 @@
 ## Outbox and Inbox
 
 * [Outbox Support](/contents/BrighterOutboxSupport.md)
+  * [Outbox Notifications](/contents/OutboxNotifications.md)
+  * [Outbox Max Age](/contents/OutboxMaxAge.md)
   * [MSSQL Outbox](/contents/MSSQLOutbox.md)
   * [MySQL Outbox](/contents/MySQLOutbox.md)
   * [Postgres Outbox](/contents/PostgresOutbox.md)
