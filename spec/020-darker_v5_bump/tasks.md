@@ -224,7 +224,7 @@ pages they decide; 2.7–2.12 follow their probe; 2.13 follows all page tasks; 2
   - Output: `spec/020-darker_v5_bump/probe/p9-retry.md`: a handler that fails twice then succeeds under (a) `[RetryableQuery]` + `AddDefaultPolicies()` and (b) `[UseResiliencePipeline]` + `AddResiliencePipelines`, with attempt counts; **control:** an unregistered pipeline name throws `ConfigurationException`; **known-absent:** a handler with neither attribute fails on the first attempt
   - Notes: decides how task 2.9 words ❌/✅ — "obsolete but works" is a behavioural claim
 
-- [ ] **Task 2.5:** Probe — `[ValidateQuery]`, `UseDataAnnotations()` and `UseFluentValidation()`
+- [x] **Task 2.5:** Probe — `[ValidateQuery]`, `UseDataAnnotations()` and `UseFluentValidation()`
   - Input: ADR 0020; `src/Paramore.Darker.Validation*` at 5.0.0; scratch project
   - Output: `spec/020-darker_v5_bump/probe/p10-validation.md`: an invalid query throws `QueryValidationException` (names the property); **control:** a valid query reaches the handler; **known-absent:** an invalid query without `[ValidateQuery]` also reaches the handler
   - Notes: decides task 2.10
