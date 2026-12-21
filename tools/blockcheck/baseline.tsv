@@ -39,6 +39,11 @@
 # Spec 020 task 2.9 rewrote QueryPipelinePolicies.md for Darker 5.0.0 resilience pipelines:
 # twelve blocks where there were seven, all BUILT. Blocks 8-12 are new rows, measured at `7ffebc2`
 # plus the task's edit; rows 1-7 keep their ordinals and refs.
+#
+# Spec 020 task 2.10 rewrote QueryObjectValidation.md around Darker 5.0.0's validation decorator:
+# six blocks where there were three, all BUILT. The three new blocks come first, so rows 1-3 are
+# the new blocks, measured at `3296f0f` plus the task's edit; the three earlier blocks, unchanged,
+# are now 4-6 and keep their ref `3462412`.
 contents/AnalyzerSupport.md	1	-	ec38400
 contents/BoxProvisioning.md	1	-	280d1b7
 contents/BoxProvisioningConfiguration.md	1	BoxProvisioningConfigurationContext.cs	24e6e53
@@ -116,9 +121,12 @@ contents/PostgresOutbox.md	1	RelationalOutboxContext.cs	a8ede7c
 contents/PostgresOutbox.md	2	RelationalOutboxContext.cs	a8ede7c
 contents/PostgresOutbox.md	3	RelationalOutboxContext.cs	a8ede7c
 contents/ProjectionQueryPatterns.md	4	DarkerQueryPatternsContext.cs	1cafef9
-contents/QueryObjectValidation.md	1	QueryObjectValidationContext.cs	3462412
-contents/QueryObjectValidation.md	2	QueryObjectValidationContext.cs	3462412
-contents/QueryObjectValidation.md	3	QueryObjectValidationContext.cs	3462412
+contents/QueryObjectValidation.md	1	QueryObjectValidationContext.cs	3296f0f
+contents/QueryObjectValidation.md	2	QueryObjectValidationContext.cs	3296f0f
+contents/QueryObjectValidation.md	3	QueryObjectValidationContext.cs	3296f0f
+contents/QueryObjectValidation.md	4	QueryObjectValidationContext.cs	3462412
+contents/QueryObjectValidation.md	5	QueryObjectValidationContext.cs	3462412
+contents/QueryObjectValidation.md	6	QueryObjectValidationContext.cs	3462412
 contents/QueryPipelinePolicies.md	1	-	937db00
 contents/QueryPipelinePolicies.md	2	-	3462412
 contents/QueryPipelinePolicies.md	3	-	280d1b7
