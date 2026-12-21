@@ -25,12 +25,12 @@ Darker supports .NET 8.0 and later versions. The sample code in this documentati
 
 You will need the following NuGet packages to use Darker:
 
-- **Paramore.Darker** - Core library providing the `IQueryProcessor` and query handler infrastructure
-- **Paramore.Darker.AspNetCore** - ASP.NET Core integration providing the `AddDarker` extension method for dependency injection
-- **Paramore.Darker.QueryLogging** - Optional package for JSON-based query logging
-- **Paramore.Darker.Policies** - Optional package for integrating Polly resilience policies (retry, circuit breaker, fallback)
+- **Paramore.Darker** - Core library providing the `IQueryProcessor` and query handler infrastructure, including the JSON query logging and Polly resilience policy (retry, circuit breaker, fallback) decorators
+- **Paramore.Darker.Extensions.DependencyInjection** - Integration with `Microsoft.Extensions.DependencyInjection`, providing the `AddDarker` extension method and the `AddJsonQueryLogging`, `AddDefaultPolicies` and `AddPolicies` registrations
 
-Install the packages using the .NET CLI:
+In Darker V4, `AddDarker` came from `Paramore.Darker.AspNetCore`, and query logging and policies were separate packages. Those three packages have no V5 release:
+
+❌ **V4 — superseded**
 
 ```bash
 dotnet add package Paramore.Darker
@@ -39,13 +39,18 @@ dotnet add package Paramore.Darker.QueryLogging
 dotnet add package Paramore.Darker.Policies
 ```
 
+✅ **V5 — current**
+
+```bash
+dotnet add package Paramore.Darker
+dotnet add package Paramore.Darker.Extensions.DependencyInjection
+```
+
 Or using Package Manager Console:
 
 ```powershell
 Install-Package Paramore.Darker
-Install-Package Paramore.Darker.AspNetCore
-Install-Package Paramore.Darker.QueryLogging
-Install-Package Paramore.Darker.Policies
+Install-Package Paramore.Darker.Extensions.DependencyInjection
 ```
 
 ## Quick Start with ASP.NET Core
@@ -406,7 +411,7 @@ This pattern is useful in modular monoliths or when organizing queries by domain
 
 **Handler not found errors**
 
-If a query throws `MissingHandlerException`, *"No handler registered for query"*:
+If a query throws `ConfigurationException`, *"No sync handler registered for query: GetPeopleQuery. If you have an async handler, use ExecuteAsync instead."* (or, from `ExecuteAsync`, *"No async handler registered for query: GetPeopleQuery. If you have a sync handler, use Execute instead."*). It is thrown by the first query that has no handler; `ValidatePipelines()` does not report it at startup, because it checks only the queries that have a registered handler:
 - Verify that the handler class implements `QueryHandler<TQuery, TResult>` or `QueryHandlerAsync<TQuery, TResult>`
 - Ensure the handler's assembly is registered with `AddHandlersFromAssemblies`
 - Check that the query and handler types match exactly (including generic type parameters)

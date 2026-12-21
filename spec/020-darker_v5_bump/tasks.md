@@ -239,7 +239,7 @@ pages they decide; 2.7–2.12 follow their probe; 2.13 follows all page tasks; 2
   - Output: every Darker attribute above an `ExecuteAsync` is its `<Name>AttributeAsync` form, or the block is a labelled ❌ sync example; `design.md` § 8.1 and § 8.3 and § 5.1 name `CacheableQueryAttributeAsync`, `QueryDbSpanAttributeAsync` and the async resilience attribute the compiler accepts; a new sync-attribute-on-`ExecuteAsync` count by two methods is 0 outside ❌ blocks; a **control** run shows one repaired block executes (does not throw `ConfigurationException`)
   - Notes: compile-and-run repair of lines only (obligation 12: no prose here — 2.8 and 2.9 own prose). Where the resilience attribute's name is not settled, wait for probe 2.4. Filing a `pagelint` rule 8 extension for Darker is **later work**, not this task. Ledger rows 30–31 are closed here, not by 2.8/2.9/3.7/4.6
 
-- [ ] **Task 2.7:** Rewrite the install and troubleshooting prose in `DarkerBasicConfiguration.md`
+- [x] **Task 2.7:** Rewrite the install and troubleshooting prose in `DarkerBasicConfiguration.md`
   - Input: lines 24–50 and 403–436; probe p6; design § 5.1 (map); `CLAUDE.md` § *Version markers on code*
   - Output: `grep -nE 'dotnet add package Paramore\.Darker\.(AspNetCore|Policies|QueryLogging)|Install-Package Paramore\.Darker\.(AspNetCore|Policies|QueryLogging)' contents/DarkerBasicConfiguration.md | wc -l` prints 0 outside a block labelled ❌; a ✅ block installs `Paramore.Darker` and `Paramore.Darker.Extensions.DependencyInjection`; line 409's `MissingHandlerException` is replaced by the exception probe p6 observed
   - Notes: obligations 9–12. A V4 reader's package list is a ❌ block, not a deletion
@@ -728,6 +728,30 @@ Both variants build, each with one `CS0618` on the retry attribute. `design.md`'
 **Prose left for tasks 2.8 and 2.9** (obligation 12): `QueryPipeline.md` 94 prints `[RetryableQuery(1)]`, `[QueryLogging(2)]` as attributes to put on the method; 126, 209, 286, 327, 723 and 807 name `[QueryLogging]`, `[RetryableQuery]` or `[FallbackPolicy]` beside an `ExecuteAsync` block. `ImplementAQueryHandler.md` 375 names `[FallbackPolicy]` generically and holds.
 
 **Gates.** `blockcheck --report` → exit 0, `1005 blocks: 893 BUILT, 83 FAILED, 29 SKIPPED`, `baseline: 893`, `scaffold rule: 97 units checked, 0 violations`, `0 findings`; second method: the BUILT `(page, ordinal)` set of its verdicts file equals the Phase 2 opening's (`diff` → silent), so `baseline.tsv` is unchanged and no verdict moved. Three repaired blocks are FAILED before and after for row 33's namespaces (`CQRSWithBrighterAndDarker` 4, 11; `ImplementAQueryHandler` 6) and `DarkerAndBrighterPipelines` 1 is `SKIPPED`, so blockcheck compiles 20 of the 24; the control above is what shows the shape runs. `pagelint` → `0 errors, 89 warnings`; `--changed origin/master` → the same; `linkcheck` → 174 / 0; `symbolcheck` → `25 entries, 163 pages checked, 14 silenced`, no findings.
+
+### Task 2.7
+
+Measured 2026-12-21 at `c69a03f` plus this task's edits. Closes `DarkerBasicConfiguration.md`'s half of § Defect ledger row 6 (`QueryPipeline.md`'s half stays with 2.8; the watchlist row with 2.13).
+
+**Line positions re-measured** (obligation 15): install lines 36–39 and 45–48, `MissingHandlerException` at 409 — unmoved since § *Phase 2 counts*.
+
+**V4 install lines, by two methods.** *Method 1:* `grep -cE '<Output pattern>'` on the page; for "outside ❌", an `awk` that marks a fence as ❌ when a line starting `❌` precedes it with no `✅` between. *Method 2:* a Python read that, for each matching line, finds its enclosing fence and the last non-blank line before that fence's opening.
+
+| | Method 1 | Method 2 |
+|---|---|---|
+| **Before** (`git show HEAD:…`) — all lines | **6** (3 `dotnet add package`, 3 `Install-Package`), all outside any ❌ block | **6** |
+| **After** — all lines | **3**, all `dotnet add package` | **3** |
+| **After** — outside a ❌ block | **0** | **0** (inside ❌: 3) |
+
+The AC3 grep over `contents/` (with the `using Paramore.Darker.AspNetCore` alternative) moves **9 → 6**: the 3 `using` lines of row 33, and the 3 V4 lines now inside this page's ❌ block.
+
+**The rewrite.** The package list names the two V5 packages: `Paramore.Darker` (core, with the logging and policy decorators ADR 0011 folds in) and `Paramore.Darker.Extensions.DependencyInjection` (`AddDarker`, `AddJsonQueryLogging`, `AddDefaultPolicies`, `AddPolicies` — `git -C ../Darker grep -nE 'static .* (AddDarker|AddJsonQueryLogging|AddDefaultPolicies|AddPolicies)\(' 5.0.0 -- 'src/*.cs'` → all four in `src/Paramore.Darker.Extensions.DependencyInjection/`). The V4 `dotnet add package` list is kept as a `bash` block labelled ❌ **V4 — superseded**, followed by ✅ **V5 — current** `bash` and the `powershell` Package Manager pair, both installing exactly `Paramore.Darker` and `Paramore.Darker.Extensions.DependencyInjection`. No versions are shown, as before. "Those three packages have no V5 release": NuGet's flat container lists `4.1.1` as the last version of `paramore.darker.aspnetcore`, `.policies` and `.querylogging`, and `5.0.0` for `paramore.darker.extensions.dependencyinjection`. No C# block added (the pair is `bash`/`powershell`, as § *Phase 2 prediction* says).
+
+**Troubleshooting.** `MissingHandlerException`, *"No handler registered for query"* becomes `ConfigurationException` with the two messages probe p6 (a) observed against the 5.0.0 packages, with a control (`probe/p6-missing-handler.md` § (a), § *What tasks 2.7 and 2.8 print*), and the p6 finding that `ValidatePipelines()` does not report an unregistered query. The four remedy bullets are unchanged. `grep -c MissingHandler contents/DarkerBasicConfiguration.md` → 0; `grep -rn MissingHandler contents/` → 1 (`QueryPipeline.md:723`, task 2.8).
+
+**Left for task 2.12a** (obligation 12): lines 369/418's Scoped `QueryProcessor` claim (row 34); none of the page's `using` lines lie inside 24–50 or 403–436.
+
+**Gates.** `pagelint contents/DarkerBasicConfiguration.md` → `0 errors, 0 warnings`; `pagelint --changed origin/master` → `0 errors, 89 warnings` across 164 pages; `linkcheck` → `No broken internal links (174 files checked)`; `symbolcheck` → `No watchlisted symbols found (25 entries, 163 pages checked, 14 silenced)`; `blockcheck --report` → exit 0, `1005 blocks: 893 BUILT, 83 FAILED, 29 SKIPPED, 0 NOT_COMPILABLE`, `baseline: 893`, `scaffold rule: 97 units checked, 0 violations`, `0 findings`; the page's 11 C# blocks all `BUILT`. Unmoved, as predicted: the edit adds `bash`/`powershell` fences only, so `baseline.tsv` is unchanged.
 
 ## Friction ledger
 
