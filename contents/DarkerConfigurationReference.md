@@ -13,7 +13,7 @@ The options `AddDarker` and `AddHandlersFromAssemblies` take: the query processo
 
 ## Darker Query Processor Lifetime
 
-By default, the `IQueryProcessor` is registered with a **Singleton** lifetime, meaning one instance serves the whole application, and it resolves your handlers from the root service provider. However, if you're using Entity Framework Core, you need to register the Query Processor with a **Scoped** lifetime to match the EF Core DbContext lifetime.
+By default, the `IQueryProcessor` is registered with a **Singleton** lifetime, meaning one instance serves the whole application. Whatever its lifetime, Darker resolves each query's handler from a scope of its own, so a handler that takes the EF Core `DbContext` gets its own instance, which Darker disposes after the query.
 
 **Default Configuration (Singleton):**
 
@@ -24,9 +24,9 @@ builder.Services.AddDarker()
     .AddHandlersFromAssemblies(typeof(Program).Assembly);
 ```
 
-**Scoped Configuration (Required for EF Core):**
+**Scoped Configuration:**
 
-When using Entity Framework Core, the DbContext is registered as scoped by default. To ensure Darker works correctly with EF Core, you must configure the Query Processor to use the same scoped lifetime:
+You can register the Query Processor as Scoped instead. It does not give a handler the request's `DbContext`: the handler still gets its own, as it does with the default.
 
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
@@ -35,14 +35,13 @@ using Paramore.Darker.Extensions.DependencyInjection;
 
 builder.Services.AddDarker(options =>
 {
-    // EFCore registers DbContext as scoped
-    // Query Processor must also be scoped to work with EF Core
+    // A Scoped QueryProcessor: each query's handler still gets its own DbContext
     options.QueryProcessorLifetime = ServiceLifetime.Scoped;
 })
 .AddHandlersFromAssemblies(typeof(Program).Assembly);
 ```
 
-If you don't configure the scoped lifetime when using EF Core, the singleton query processor resolves each handler, and so its `DbContext`, from the root provider. Where scope validation is on, as it is by default in the Development environment, the first query throws an `InvalidOperationException`, *"Cannot resolve … from root provider because it requires scoped service"*. Elsewhere every query shares one `DbContext` for the life of the application.
+To give a handler the request's `DbContext`, set `HandlerLifetime = ServiceLifetime.Scoped` and call `AddDarkerRequestScope()`; see [Scoped Handler Lifetime for EF Core](/contents/EFCoreQueryIntegration.md#scoped-handler-lifetime-for-ef-core).
 
 ## Darker Handler Registration Strategies
 

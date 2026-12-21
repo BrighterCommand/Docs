@@ -93,8 +93,11 @@ public sealed class GetCustomerWithOrdersQueryHandler : QueryHandlerAsync<GetCus
 **Important:** That is not the `DbContext` your controller or endpoint received, and a Scoped `QueryProcessor` does not make it so. To give the handler the request's `DbContext`, make handlers Scoped and call `AddDarkerRequestScope()` from the `Paramore.Darker.Extensions.AspNetCore` package in your `Program.cs`:
 
 ```csharp
+using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
+
+var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDarkerRequestScope();
 

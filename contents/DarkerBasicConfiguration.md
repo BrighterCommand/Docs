@@ -351,7 +351,7 @@ app.Run();
 
 ### Pattern: With EF Core DbContext
 
-When using Entity Framework Core, you must configure the Query Processor with scoped lifetime to match the DbContext:
+When using Entity Framework Core, each query's handler gets its own `DbContext`, and a Scoped Query Processor does not change that:
 
 ```csharp
 using Microsoft.AspNetCore.Builder;
@@ -367,10 +367,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Add Darker with scoped lifetime to match EF Core
+// Add Darker with a Scoped QueryProcessor
 builder.Services.AddDarker(options =>
 {
-    // Critical: Match the DbContext lifetime
+    // The handler still gets its own DbContext, not the request's
     options.QueryProcessorLifetime = ServiceLifetime.Scoped;
 })
 .AddHandlersFromAssemblies(typeof(Program).Assembly);
@@ -379,7 +379,7 @@ var app = builder.Build();
 app.Run();
 ```
 
-Without the scoped configuration, the query processor is a singleton that resolves handlers from the root provider: in Development, where scope validation is on, the first query throws an `InvalidOperationException` (*"Cannot resolve … from root provider because it requires scoped service"*), and elsewhere every query shares one `DbContext` for the life of the application.
+Singleton or Scoped, the Query Processor resolves each query's handler from a scope of its own, and Darker disposes the handler's `DbContext` after the query. To share the request's `DbContext`, see [Scoped Handler Lifetime for EF Core](/contents/EFCoreQueryIntegration.md#scoped-handler-lifetime-for-ef-core).
 
 ### Pattern: Multiple Handler Assemblies
 
@@ -419,8 +419,8 @@ If a query throws `ConfigurationException`, *"No sync handler registered for que
 
 **Lifetime scope issues with EF Core**
 
-If you see an `InvalidOperationException` saying a handler cannot be resolved from the root provider because it requires a scoped service, or queries see each other's changes through one shared `DbContext`:
-- Ensure you've configured `QueryProcessorLifetime = ServiceLifetime.Scoped` in the Darker options
+If you see an `InvalidOperationException` saying a scoped service cannot be consumed from a singleton handler, or queries see each other's changes through one shared `DbContext`:
+- Ensure `HandlerLifetime` is not `ServiceLifetime.Singleton`: a Singleton handler keeps one `DbContext` for the life of the application
 - Verify your DbContext is registered with scoped lifetime (default for EF Core)
 - Check that you're not trying to use the query result after the scope has been disposed
 

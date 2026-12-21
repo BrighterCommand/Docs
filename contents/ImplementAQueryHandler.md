@@ -163,8 +163,9 @@ Here's a complete example showing a handler with decorators applied:
 
 ```csharp
 using Paramore.Darker;
+using Paramore.Darker.Logging.Attributes;
 using Paramore.Darker.Policies;
-using Paramore.Darker.QueryLogging;
+using Paramore.Darker.Policies.Attributes;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -438,7 +439,7 @@ Use `AddHandlersFromAssemblies` to automatically discover and register all query
 
 ```csharp
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 
 builder.Services.AddDarker()
     .AddHandlersFromAssemblies(typeof(GetPeopleQuery).Assembly);

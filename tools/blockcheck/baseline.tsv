@@ -44,6 +44,10 @@
 # six blocks where there were three, all BUILT. The three new blocks come first, so rows 1-3 are
 # the new blocks, measured at `3296f0f` plus the task's edit; the three earlier blocks, unchanged,
 # are now 4-6 and keep their ref `3462412`.
+#
+# Spec 020 task 2.12a replaced QueryHandlerDependencies.md #3's gone `using Paramore.Darker.AspNetCore;`
+# with `Paramore.Darker.Extensions.DependencyInjection` and gave it the `builder` it uses; it builds,
+# measured at `07d431c` plus the task's edit.
 contents/AnalyzerSupport.md	1	-	ec38400
 contents/BoxProvisioning.md	1	-	280d1b7
 contents/BoxProvisioningConfiguration.md	1	BoxProvisioningConfigurationContext.cs	24e6e53
@@ -245,6 +249,7 @@ contents/ProjectionQueryPatterns.md	1	DarkerQueryPatternsContext.cs	1cafef9
 contents/ProjectionQueryPatterns.md	2	DarkerQueryPatternsContext.cs	1cafef9
 contents/QueryHandlerDependencies.md	1	DarkerQueryPatternsContext.cs	1cafef9
 contents/QueryHandlerDependencies.md	2	DarkerQueryPatternsContext.cs	1cafef9
+contents/QueryHandlerDependencies.md	3	DarkerQueryPatternsContext.cs	07d431c
 contents/QueryHandlerDependencies.md	4	DarkerQueryPatternsContext.cs	1cafef9
 contents/QueryPipelinePolicies.md	7	-	1cafef9
 contents/QueryPipelinePolicies.md	8	-	7ffebc2

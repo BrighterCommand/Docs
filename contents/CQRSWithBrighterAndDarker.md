@@ -224,14 +224,18 @@ For more information on Brighter, see [Brighter Basic Configuration](/contents/B
 **Read Optimization:**
 
 - Handlers optimized for reading and projecting data
-- No business logic or validation (queries should be dumb)
+- No business logic (queries should be dumb); validating the query object is a decorator's job, not the handler's — see [Query Object Validation](/contents/QueryObjectValidation.md)
 - Support for denormalized views and read models
 
 **Resilience:**
 
-- Decorator pipeline for logging, retry, and circuit breakers
+- Decorator pipeline for logging, with resilience pipelines for retry and circuit breakers — see [Query Pipeline Policies](/contents/QueryPipelinePolicies.md)
 - Fallback policies for graceful degradation
 - Integration with Polly for transient fault handling
+
+**Also in Darker V5:**
+
+- Query result caching (`Paramore.Darker.Caching`), streaming queries (`IStreamQuery<TResult>` with `ExecuteStream`), OpenTelemetry tracing and metrics (`Paramore.Darker.Extensions.Diagnostics`), and startup pipeline validation with `ValidatePipelines()`
 
 **No External Bus:**
 
@@ -246,8 +250,9 @@ Here's a brief example of a Darker query handler. It projects onto the `OrderIte
 ```csharp
 using Microsoft.EntityFrameworkCore;
 using Paramore.Darker;
+using Paramore.Darker.Logging.Attributes;
 using Paramore.Darker.Policies;
-using Paramore.Darker.QueryLogging;
+using Paramore.Darker.Policies.Attributes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -390,9 +395,8 @@ using Paramore.Brighter.Extensions;
 using Paramore.Brighter.Extensions.DependencyInjection;
 using Polly.Registry;
 using Paramore.Darker;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
 using Paramore.Darker.Policies;
-using Paramore.Darker.QueryLogging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -414,7 +418,7 @@ builder.Services.AddBrighter(options =>
 // Configure Darker (Query Side)
 builder.Services.AddDarker(options =>
 {
-    // Match DbContext lifetime for EF Core
+    // The handler still gets its own DbContext, not the request's
     options.QueryProcessorLifetime = ServiceLifetime.Scoped;
 })
 .AddHandlersFromAssemblies(typeof(GetOrderDetailsQueryHandler).Assembly)
@@ -473,7 +477,7 @@ public class OrdersController : ControllerBase
         CancellationToken cancellationToken)
     {
         var query = new GetOrderDetailsQuery(orderId);
-        var result = await _queryProcessor.ExecuteAsync(query, cancellationToken);
+        var result = await _queryProcessor.ExecuteAsync(query, cancellationToken: cancellationToken);
 
         if (result == null)
             return NotFound();
@@ -876,8 +880,9 @@ It handles the query above and projects onto its DTOs:
 ```csharp
 using Microsoft.EntityFrameworkCore;
 using Paramore.Darker;
+using Paramore.Darker.Logging.Attributes;
 using Paramore.Darker.Policies;
-using Paramore.Darker.QueryLogging;
+using Paramore.Darker.Policies.Attributes;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;

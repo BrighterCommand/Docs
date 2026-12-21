@@ -70,7 +70,7 @@ See: [Query Pipeline and Decorators](/contents/QueryPipeline.md)
 
 ### Query Decorator
 
-A middleware component that wraps query handlers to add cross-cutting functionality. Common decorators include `QueryLogging`, `RetryableQuery`, and `FallbackPolicy`.
+A middleware component that wraps query handlers to add cross-cutting functionality. Common decorators include `QueryLogging`, `UseResiliencePipeline` for retry and circuit breaking, and `FallbackPolicy`; `RetryableQuery` still retries in Darker V5 but is obsolete.
 
 See: [Query Pipeline and Decorators](/contents/QueryPipeline.md)
 
