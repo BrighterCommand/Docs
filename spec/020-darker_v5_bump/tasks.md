@@ -214,7 +214,7 @@ pages they decide; 2.7–2.12 follow their probe; 2.13 follows all page tasks; 2
   - Output: a 19-row table in § Phase notes `### Phase 2 read`, one row per page: *read; nothing V4-specific* or *claim at line N: …*; every claim becomes a task or a § Defect ledger row
   - Notes: greps find strings; this is the reading that finds the rest (design § 12, first risk). `CQRSWithBrighterAndDarker.md` has `ExecuteAsync(query, cancellationToken)` at 476 — it did not appear in the 43, so confirm why before assuming it is correct
 
-- [ ] **Task 2.3:** Probe P6 — what V5 does on a missing handler and a missing decorator
+- [x] **Task 2.3:** Probe P6 — what V5 does on a missing handler and a missing decorator
   - Input: `design.md` § 9 (P6); scratch project against `Paramore.Darker 5.0.0` and `.Extensions.DependencyInjection 5.0.0`; ADR 0025; `QueryPipelineRules.cs`
   - Output: `spec/020-darker_v5_bump/probe/p6-missing-handler.md` with method, the **control** (a registered handler and a registered decorator, which run) and the output: the exception type and message for (a) no handler, (b) `[RetryableQuery]` without `AddPolicies()`/`AddDefaultPolicies()`, (c) the same with `ValidatePipelines()`
   - Notes: obligation 10. The result is what tasks 2.7 and 2.8 print
