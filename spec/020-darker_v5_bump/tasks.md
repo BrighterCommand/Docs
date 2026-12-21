@@ -229,7 +229,7 @@ pages they decide; 2.7–2.12 follow their probe; 2.13 follows all page tasks; 2
   - Output: `spec/020-darker_v5_bump/probe/p10-validation.md`: an invalid query throws `QueryValidationException` (names the property); **control:** a valid query reaches the handler; **known-absent:** an invalid query without `[ValidateQuery]` also reaches the handler
   - Notes: decides task 2.10
 
-- [ ] **Task 2.6:** Probe — what `Paramore.Darker.Testing` provides and whether the testing page reinvents it
+- [x] **Task 2.6:** Probe — what `Paramore.Darker.Testing` provides and whether the testing page reinvents it
   - Input: `git show 5.0.0:src/Paramore.Darker.Testing/FakeQueryProcessor.cs`; `contents/TestingQueryHandlers.md`
   - Output: `spec/020-darker_v5_bump/probe/p11-testing.md`: the public surface of `FakeQueryProcessor` read from the tag, and one sentence per page section saying whether it is still the right advice; any claim run gets a control
   - Notes: no page edit here; task 2.12 uses it
