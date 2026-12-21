@@ -288,8 +288,8 @@ public sealed class GetOrderDetailsQueryHandler :
         _dbContext = dbContext;
     }
 
-    [QueryLogging(step: 1)]
-    [RetryableQuery(step: 2)]
+    [QueryLoggingAttributeAsync(step: 1)]
+    [RetryableQueryAttributeAsync(step: 2)]
     public override async Task<OrderDetailsDto> ExecuteAsync(
         GetOrderDetailsQuery query,
         CancellationToken cancellationToken = default)
@@ -892,8 +892,8 @@ public sealed class GetOrderDetailsQueryHandler :
         _dbContext = dbContext;
     }
 
-    [QueryLogging(step: 1)]
-    [RetryableQuery(step: 2)]
+    [QueryLoggingAttributeAsync(step: 1)]
+    [RetryableQueryAttributeAsync(step: 2)]
     public override async Task<OrderDetailsDto> ExecuteAsync(
         GetOrderDetailsQuery query,
         CancellationToken cancellationToken = default)

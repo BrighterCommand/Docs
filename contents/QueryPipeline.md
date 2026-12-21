@@ -71,9 +71,9 @@ using System.Threading.Tasks;
 
 public sealed class GetPersonQueryHandler : QueryHandlerAsync<GetPersonNameQuery, string>
 {
-    [QueryLogging(1)]              // Executes FIRST (step 1)
-    [FallbackPolicy(2)]            // Executes SECOND (step 2)
-    [RetryableQuery(3)]            // Executes THIRD (step 3)
+    [QueryLoggingAttributeAsync(1)]    // Executes FIRST (step 1)
+    [FallbackPolicyAttributeAsync(2)]  // Executes SECOND (step 2)
+    [RetryableQueryAttributeAsync(3)]  // Executes THIRD (step 3)
     public override async Task<string> ExecuteAsync(
         GetPersonNameQuery query,
         CancellationToken cancellationToken = default)
@@ -141,7 +141,7 @@ public sealed class GetPeopleQueryHandler : QueryHandlerAsync<GetPeopleQuery, IR
         _repository = repository;
     }
 
-    [QueryLogging(1)]  // Execute logging as the first decorator
+    [QueryLoggingAttributeAsync(1)]  // Execute logging as the first decorator
     public override async Task<IReadOnlyDictionary<int, string>> ExecuteAsync(
         GetPeopleQuery query,
         CancellationToken cancellationToken = default)
@@ -226,8 +226,8 @@ public sealed class GetPeopleQueryHandler : QueryHandlerAsync<GetPeopleQuery, IR
         _repository = repository;
     }
 
-    [QueryLogging(1)]
-    [RetryableQuery(2)]            // Retry with the default retry policy
+    [QueryLoggingAttributeAsync(1)]
+    [RetryableQueryAttributeAsync(2)]  // Retry with the default retry policy
     public override async Task<IReadOnlyDictionary<int, string>> ExecuteAsync(
         GetPeopleQuery query,
         CancellationToken cancellationToken = default)
@@ -302,9 +302,9 @@ public sealed class GetPersonQueryHandler : QueryHandlerAsync<GetPersonNameQuery
         _repository = repository;
     }
 
-    [QueryLogging(1)]
-    [FallbackPolicy(2)]  // Provide fallback if query fails
-    [RetryableQuery(3)]
+    [QueryLoggingAttributeAsync(1)]
+    [FallbackPolicyAttributeAsync(2)]  // Provide fallback if query fails
+    [RetryableQueryAttributeAsync(3)]
     public override async Task<string> ExecuteAsync(
         GetPersonNameQuery query,
         CancellationToken cancellationToken = default)
@@ -365,7 +365,7 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies;
 using Paramore.Darker.Policies.Attributes;
 
-[RetryableQuery(2, "ExternalApiRetryAndBreak")]
+[RetryableQueryAttributeAsync(2, "ExternalApiRetryAndBreak")]
 public override async Task<OrderData> ExecuteAsync(
     GetOrderQuery query,
     CancellationToken cancellationToken = default)
@@ -419,8 +419,8 @@ public sealed class GetPeopleQueryHandler : QueryHandlerAsync<GetPeopleQuery, IR
         _repository = repository;
     }
 
-    [QueryLogging(1)]              // Log each call once, timed across its retries
-    [RetryableQuery(2)]            // Retry on transient failures
+    [QueryLoggingAttributeAsync(1)]    // Log each call once, timed across its retries
+    [RetryableQueryAttributeAsync(2)]  // Retry on transient failures
     public override async Task<IReadOnlyDictionary<int, string>> ExecuteAsync(
         GetPeopleQuery query,
         CancellationToken cancellationToken = default)
@@ -464,9 +464,9 @@ public sealed class GetPersonQueryHandler : QueryHandlerAsync<GetPersonNameQuery
         _repository = repository;
     }
 
-    [QueryLogging(1)]              // Log everything
-    [FallbackPolicy(2)]            // Provide fallback if needed
-    [RetryableQuery(3)]            // Retry before falling back
+    [QueryLoggingAttributeAsync(1)]    // Log everything
+    [FallbackPolicyAttributeAsync(2)]  // Provide fallback if needed
+    [RetryableQueryAttributeAsync(3)]  // Retry before falling back
     public override async Task<string> ExecuteAsync(
         GetPersonNameQuery query,
         CancellationToken cancellationToken = default)
@@ -532,8 +532,8 @@ public sealed class GetCustomerOrderSummaryQueryHandler :
         _orderRepository = orderRepository;
     }
 
-    [QueryLogging(1)]
-    [RetryableQuery(2, "CustomerDatabaseCircuitBreaker")]
+    [QueryLoggingAttributeAsync(1)]
+    [RetryableQueryAttributeAsync(2, "CustomerDatabaseCircuitBreaker")]
     public override async Task<CustomerOrderSummary> ExecuteAsync(
         GetCustomerOrderSummaryQuery query,
         CancellationToken cancellationToken = default)
@@ -573,9 +573,9 @@ using Paramore.Darker.Policies;
 using Paramore.Darker.Logging.Attributes;
 using Paramore.Darker.Policies.Attributes;
 
-[QueryLogging(1)]
-[FallbackPolicy(2)]
-[RetryableQuery(3)]
+[QueryLoggingAttributeAsync(1)]
+[FallbackPolicyAttributeAsync(2)]
+[RetryableQueryAttributeAsync(3)]
 public override async Task<OrderData> ExecuteAsync(
     GetOrderQuery query,
     CancellationToken cancellationToken = default)
@@ -597,7 +597,7 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies;
 using Paramore.Darker.Policies.Attributes;
 
-[FallbackPolicy(2)]
+[FallbackPolicyAttributeAsync(2)]
 public override async Task<OrderData> ExecuteAsync(
     GetOrderQuery query,
     CancellationToken cancellationToken = default)
@@ -631,7 +631,7 @@ using Paramore.Darker.Policies.Attributes;
 // For database queries
 public sealed class GetOrderQueryHandler(IOrderStore orders) : QueryHandlerAsync<GetOrderQuery, OrderData>
 {
-    [RetryableQuery(2, "DatabaseCircuitBreaker")]
+    [RetryableQueryAttributeAsync(2, "DatabaseCircuitBreaker")]
     public override async Task<OrderData> ExecuteAsync(
         GetOrderQuery query,
         CancellationToken cancellationToken = default)
@@ -643,7 +643,7 @@ public sealed class GetOrderQueryHandler(IOrderStore orders) : QueryHandlerAsync
 // For API queries
 public sealed class GetOrderFromApiQueryHandler(IExternalApi externalApi) : QueryHandlerAsync<GetOrderQuery, OrderData>
 {
-    [RetryableQuery(2, "ExternalApiCircuitBreaker")]
+    [RetryableQueryAttributeAsync(2, "ExternalApiCircuitBreaker")]
     public override async Task<OrderData> ExecuteAsync(
         GetOrderQuery query,
         CancellationToken cancellationToken = default)
@@ -691,8 +691,8 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies;
 using Paramore.Darker.Policies.Attributes;
 
-[RetryableQuery(1)]
-[FallbackPolicy(2)]  // Catches the first failure, so the retry never runs
+[RetryableQueryAttributeAsync(1)]
+[FallbackPolicyAttributeAsync(2)]  // Catches the first failure, so the retry never runs
 public override async Task<OrderData> ExecuteAsync(
     GetOrderQuery query,
     CancellationToken cancellationToken = default)
@@ -708,8 +708,8 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies;
 using Paramore.Darker.Policies.Attributes;
 
-[FallbackPolicy(1)]  // Runs only once the retries are exhausted
-[RetryableQuery(2)]
+[FallbackPolicyAttributeAsync(1)]  // Runs only once the retries are exhausted
+[RetryableQueryAttributeAsync(2)]
 public override async Task<OrderData> ExecuteAsync(
     GetOrderQuery query,
     CancellationToken cancellationToken = default)
@@ -752,7 +752,7 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies;
 using Paramore.Darker.Policies.Attributes;
 
-[RetryableQuery(2, "MyCircuitBreaker")]  // Policy name doesn't exist
+[RetryableQueryAttributeAsync(2, "MyCircuitBreaker")]  // Policy name doesn't exist
 public override async Task<OrderData> ExecuteAsync(
     GetOrderQuery query,
     CancellationToken cancellationToken = default)
@@ -792,7 +792,7 @@ builder.Services.AddDarker()
 // Reference it by that name
 public sealed class GetOrderQueryHandler : QueryHandlerAsync<GetOrderQuery, OrderData>
 {
-    [RetryableQuery(2, "MyCircuitBreaker")]
+    [RetryableQueryAttributeAsync(2, "MyCircuitBreaker")]
     public override async Task<OrderData> ExecuteAsync(
         GetOrderQuery query,
         CancellationToken cancellationToken = default)
@@ -813,7 +813,7 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies;
 using Paramore.Darker.Policies.Attributes;
 
-[FallbackPolicy(2)]
+[FallbackPolicyAttributeAsync(2)]
 public override async Task<OrderData> ExecuteAsync(
     GetOrderQuery query,
     CancellationToken cancellationToken = default)
@@ -830,7 +830,7 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies;
 using Paramore.Darker.Policies.Attributes;
 
-[FallbackPolicy(2)]
+[FallbackPolicyAttributeAsync(2)]
 public override async Task<OrderData> ExecuteAsync(
     GetOrderQuery query,
     CancellationToken cancellationToken = default)

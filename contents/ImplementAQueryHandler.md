@@ -180,8 +180,8 @@ public sealed class GetPeopleQueryHandler : QueryHandlerAsync<GetPeopleQuery, IR
         _repository = repository;
     }
 
-    [QueryLogging(1)]
-    [RetryableQuery(2)]
+    [QueryLoggingAttributeAsync(1)]
+    [RetryableQueryAttributeAsync(2)]
     public override async Task<IReadOnlyDictionary<int, string>> ExecuteAsync(
         GetPeopleQuery query,
         CancellationToken cancellationToken = default)

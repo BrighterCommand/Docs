@@ -65,7 +65,7 @@ Everything in the 23 pages that compiles and is no longer true. **Each behaviour
 
 | Item | Page(s) | What is checked |
 |---|---|---|
-| 2.1 | `QueryPipelinePolicies.md`, `QueryPipeline.md` | Q3: `[UseResiliencePipeline]`/`AddResiliencePipelines` is ✅, `[RetryableQuery]`/`AddPolicies` is ❌-obsolete but works. ❌/✅ pair. **Run:** the obsolete attribute still retries (control: unregistered pipeline name throws `ConfigurationException`) |
+| 2.1 | `QueryPipelinePolicies.md`, `QueryPipeline.md` | Q3: `[UseResiliencePipelineAttributeAsync]` (on `ExecuteAsync`; `[UseResiliencePipeline]` on `Execute`)/`AddResiliencePipelines` is ✅, `[RetryableQueryAttributeAsync]`/`AddPolicies` is ❌-obsolete but works. ❌/✅ pair. **Run:** the obsolete attribute still retries (control: unregistered pipeline name throws `ConfigurationException`) |
 | 2.2 | `DarkerBasicConfiguration.md:409`, `QueryPipeline.md:718` | D6: what V5 throws on a missing handler and on a decorator not registered. **Run, with the registered case as control.** Rewrite to the observed behaviour |
 | 2.3 | `DarkerBasicConfiguration.md:24–50` | install lines: `dotnet add package Paramore.Darker.Extensions.DependencyInjection` replaces `.AspNetCore`; **`.QueryLogging` and `.Policies` lines are deleted** (folded into core); a ❌/✅ pair for V4 readers (`CLAUDE.md` § *Version markers on code*) |
 | 2.4 | `QueryObjectValidation.md` | becomes the V5 validation page: `[ValidateQuery]`, `UseDataAnnotations()`, `UseFluentValidation()` (§5.1). **Run:** invalid query throws `QueryValidationException` (control: valid query reaches the handler) |
@@ -73,7 +73,7 @@ Everything in the 23 pages that compiles and is no longer true. **Each behaviour
 | 2.6 | `TestingQueryHandlers.md`, `EFCoreQueryIntegration.md:121`, `QueryHandlerDependencies.md:52` | `Paramore.Darker.Testing` (`FakeQueryProcessor`) exists at 5.0.0 — does the page reinvent it?; the "Scoped Handler Lifetime" sections are V4 statements about a sibling scope. **Rewritten only where a run shows them false**; links to the request-scope page wait for Phase 4 |
 | 2.7 | `tools/symbolwatch.tsv` | three rows: `MissingHandlerException`, `MissingHandlerDecoratorException`, `SimpleInjectorHandlers`, each resolved **two ways at both refs** (§9 P3 shows the output). `LightInjectHandlers` is the matching sibling and is added with it. `AddPolicies` is **not** added: it is live at 5.0.0 (`git -C ../Darker grep -lw AddPolicies 5.0.0 -- 'src/*.cs'` → 2 files) |
 | 2.8 | the 42 commits | `git -C ../Darker log --oneline 5.0.0..9d51a02`: read for behaviour a page quotes; the ledger lists those that change documented behaviour, **pages are not edited from `HEAD`** (AC11, P2 item 12) |
-| 2.9 | `RetryableQuery` blocks | 16 blocks name it (`grep -c RetryableQuery` of the scratch report); the ones that teach new work move to `UseResiliencePipeline`; ones illustrating legacy stay and are marked |
+| 2.9 | `RetryableQuery` blocks | 16 blocks name it (`grep -c RetryableQuery` of the scratch report); the ones that teach new work move to `UseResiliencePipelineAttributeAsync` (`UseResiliencePipeline` on a sync `Execute`); ones illustrating legacy stay and are marked |
 
 ### Phase 3 — caching and streaming (P1 item 9, Q9 first tranche)
 
@@ -125,7 +125,11 @@ using Paramore.Darker.Decorators;            using Paramore.Darker.Policies.Hand
 using Paramore.Darker.Policies;              unchanged (namespace survives; FallbackPolicy attributes in .Policies.Attributes)
 IQueryProcessor.ExecuteAsync(q, ct)          ExecuteAsync(q, queryContext = null, ct)  →  ExecuteAsync(q, cancellationToken: ct)
 IQueryHandlerAsync.ExecuteAsync(q, ct)       unchanged (QueryHandlerAsync.ExecuteAsync(TQuery, CancellationToken))
-[RetryableQuery(step)]                       [Obsolete] → [UseResiliencePipeline(step, "name")]
+[X(…)] on ExecuteAsync (any handler attr.)   [XAttributeAsync(…)]: X = QueryLogging, FallbackPolicy, RetryableQuery … ;   probe p19 (a); p9
+                                               a sync attribute on ExecuteAsync throws ConfigurationException
+[RetryableQuery(step)] on Execute            [Obsolete] → [UseResiliencePipeline(step, "name")]                         probe p9
+[RetryableQuery(step)] on ExecuteAsync       [RetryableQueryAttributeAsync(step)] ([Obsolete])                        probe p9
+                                               → [UseResiliencePipelineAttributeAsync(step: n, policy: "name")]
 MissingHandlerException                      dead (0 files at 5.0.0 and origin/master)
 SimpleInjector / LightInject                 packages and extension methods removed (ADR 0006)
 Newtonsoft.Json query logging                System.Text.Json; AddJsonQueryLogging(Action<JsonSerializerOptions> = null)
@@ -248,13 +252,13 @@ Type: How-to — the reader's goal is "cache this query's result"; why it works 
 > **How-to** · Applies to **Darker V5** · Prerequisites: [Darker Basic Configuration](/contents/DarkerBasicConfiguration.md)
 ```
 
-*Opening sentence:* "Darker caches a query's result with `[CacheableQueryAsync]`, so a repeated query is answered from a `HybridCache` without running the handler."
+*Opening sentence:* "Darker caches a query's result with `[CacheableQueryAttributeAsync]`, so a repeated query is answered from a `HybridCache` without running the handler."
 
 | Heading | Content | Code (source) |
 |---|---|---|
 | `## Step 1: Add Darker Caching` | package `Paramore.Darker.Caching`; `AddCaching()` on the `AddDarker` chain | `Caching/README.md` quick start, rebuilt |
 | `## Step 2: Register a HybridCache` | `services.AddHybridCache()` (or a FusionCache `HybridCache`) — Darker does not choose the backing cache | package README |
-| `## Step 3: Mark a Handler Cacheable` | `[CacheableQueryAsync(step: 1, expirationSeconds: 300)]` on `ExecuteAsync`; step ordering relative to other decorators | `CacheableQueryAttribute*.cs` |
+| `## Step 3: Mark a Handler Cacheable` | `[CacheableQueryAttributeAsync(step: 1, expirationSeconds: 300)]` on `ExecuteAsync`; step ordering relative to other decorators | `CacheableQueryAttribute*.cs` |
 | `## Step 4: Choose the Cache Key` | the default key generator; `ICacheKeyGenerator` via `CachingOptions.KeyGenerator`; `IAmCacheable` | `DefaultCacheKeyGenerator.cs`, `CachingOptions.cs` |
 | `## Step 5: Evict a Cache Entry by Tag` | `CacheableQueryAttribute.CacheTag` in the context `Bag`; `CacheTagHelper` | ADR 0021 |
 | `## Step 6: Confirm a Cache Hit` | hit/miss counters; `CacheOutcome` | ADR 0021/0018 |
@@ -280,7 +284,7 @@ Type: How-to — "return a sequence the caller reads as it arrives".
 
 *Opening sentence:* "Darker records a trace span for every query and metrics derived from those spans, which you export by adding `AddDarkerInstrumentation` to your OpenTelemetry setup."
 
-`## Step 1: Add Darker Instrumentation` (package `Paramore.Darker.Extensions.Diagnostics`; both `AddDarkerInstrumentation` overloads) · `## Step 2: Export Query Traces` · `## Step 3: Export Query Metrics` · `## Step 4: Add a Database Span to a Handler` (`[QueryDbSpanAsync]`, ADR 0017) · `## Step 5: Read a Darker Span` (span name and tags **read from ADR 0017/0018 and verified by a run with an in-memory exporter**, since attribute names are the claim a reader copies) · `## Further Reading` (`Telemetry.md`, the Brighter page, which Phase 4 links back to this one). Page name begins `Darker…` because `Telemetry.md` is Brighter's (a file name that collides in meaning, not in path).
+`## Step 1: Add Darker Instrumentation` (package `Paramore.Darker.Extensions.Diagnostics`; both `AddDarkerInstrumentation` overloads) · `## Step 2: Export Query Traces` · `## Step 3: Export Query Metrics` · `## Step 4: Add a Database Span to a Handler` (`[QueryDbSpanAttributeAsync]`, ADR 0017) · `## Step 5: Read a Darker Span` (span name and tags **read from ADR 0017/0018 and verified by a run with an in-memory exporter**, since attribute names are the claim a reader copies) · `## Further Reading` (`Telemetry.md`, the Brighter page, which Phase 4 links back to this one). Page name begins `Darker…` because `Telemetry.md` is Brighter's (a file name that collides in meaning, not in path).
 
 ### 8.4 `contents/DarkerRequestScope.md` — How-to, ~150 lines (Phase 4)
 

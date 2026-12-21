@@ -28,8 +28,8 @@ Both use attributes with step numbers to control decorator execution order:
 public override Task<AddGreetingCommand> HandleAsync(AddGreetingCommand command, CancellationToken cancellationToken = default)
 
 // Darker
-[QueryLogging(1)]
-[RetryableQuery(2)]
+[QueryLoggingAttributeAsync(1)]
+[RetryableQueryAttributeAsync(2)]
 public override Task<string> ExecuteAsync(GetPersonNameQuery query, CancellationToken cancellationToken = default)
 ```
 
