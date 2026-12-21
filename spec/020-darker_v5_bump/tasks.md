@@ -259,7 +259,7 @@ pages they decide; 2.7–2.12 follow their probe; 2.13 follows all page tasks; 2
   - Output: the page shows `[ValidateQuery]`, `UseDataAnnotations()`, `UseFluentValidation()` with blocks `BUILT` against the pin; `grep -nE 'ValidateQuery|QueryValidationException' contents/QueryObjectValidation.md | wc -l` ≥ 3; constructor validation stays (it is still advice)
   - Notes: the page's opening sentence changes, so the `description:` front matter is re-derived by `python3 tools/pagelint.py --fix` and the opening-sentence rule (`CLAUDE.md` § *The opening sentence*) is met
 
-- [ ] **Task 2.11:** Replace the stale paragraph in `RequestValidation.md`
+- [x] **Task 2.11:** Replace the stale paragraph in `RequestValidation.md`
   - Input: `contents/RequestValidation.md:517–518`; task 2.10's page
   - Output: `grep -n 'planned but not yet shipped' contents/RequestValidation.md` prints nothing; the paragraph links `[Query Object Validation](/contents/QueryObjectValidation.md)`; `git diff --stat contents/RequestValidation.md` shows one hunk
   - Notes: a Brighter-banner page; this paragraph is its only edit (requirements, out of scope). AC7
