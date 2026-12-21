@@ -219,7 +219,7 @@ pages they decide; 2.7–2.12 follow their probe; 2.13 follows all page tasks; 2
   - Output: `spec/020-darker_v5_bump/probe/p6-missing-handler.md` with method, the **control** (a registered handler and a registered decorator, which run) and the output: the exception type and message for (a) no handler, (b) `[RetryableQuery]` without `AddPolicies()`/`AddDefaultPolicies()`, (c) the same with `ValidatePipelines()`
   - Notes: obligation 10. The result is what tasks 2.7 and 2.8 print
 
-- [ ] **Task 2.4:** Probe — does `[RetryableQuery]` still retry at 5.0.0, and does the pipeline replace it
+- [x] **Task 2.4:** Probe — does `[RetryableQuery]` still retry at 5.0.0, and does the pipeline replace it
   - Input: ADR 0015; `RetryableQueryAttribute.cs` `[Obsolete]` text; scratch project
   - Output: `spec/020-darker_v5_bump/probe/p9-retry.md`: a handler that fails twice then succeeds under (a) `[RetryableQuery]` + `AddDefaultPolicies()` and (b) `[UseResiliencePipeline]` + `AddResiliencePipelines`, with attempt counts; **control:** an unregistered pipeline name throws `ConfigurationException`; **known-absent:** a handler with neither attribute fails on the first attempt
   - Notes: decides how task 2.9 words ❌/✅ — "obsolete but works" is a behavioural claim
