@@ -35,6 +35,10 @@
 #
 # Spec 019 phase 2 changed no page. Logging.md #5, a `[LoggerMessage]` partial, builds once the
 # tool runs the pin's source generators as a reader's project would; it is at `16ff3cb`.
+#
+# Spec 020 task 2.9 rewrote QueryPipelinePolicies.md for Darker 5.0.0 resilience pipelines:
+# twelve blocks where there were seven, all BUILT. Blocks 8-12 are new rows, measured at `7ffebc2`
+# plus the task's edit; rows 1-7 keep their ordinals and refs.
 contents/AnalyzerSupport.md	1	-	ec38400
 contents/BoxProvisioning.md	1	-	280d1b7
 contents/BoxProvisioningConfiguration.md	1	BoxProvisioningConfigurationContext.cs	24e6e53
@@ -235,6 +239,11 @@ contents/QueryHandlerDependencies.md	1	DarkerQueryPatternsContext.cs	1cafef9
 contents/QueryHandlerDependencies.md	2	DarkerQueryPatternsContext.cs	1cafef9
 contents/QueryHandlerDependencies.md	4	DarkerQueryPatternsContext.cs	1cafef9
 contents/QueryPipelinePolicies.md	7	-	1cafef9
+contents/QueryPipelinePolicies.md	8	-	7ffebc2
+contents/QueryPipelinePolicies.md	9	-	7ffebc2
+contents/QueryPipelinePolicies.md	10	-	7ffebc2
+contents/QueryPipelinePolicies.md	11	-	7ffebc2
+contents/QueryPipelinePolicies.md	12	-	7ffebc2
 contents/HowConfiguringTheDispatcherWorks.md	3	HowConfiguringTheDispatcherWorksContext.cs	f2ce226
 contents/Monitoring.md	1	-	6ad8b0a
 contents/Monitoring.md	2	-	f2ce226
