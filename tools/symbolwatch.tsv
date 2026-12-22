@@ -39,3 +39,7 @@ ApplicationJson	brighter	(removed at V10 — MessageBody takes a System.Net.Mime
 AddServiceActivator	brighter	AddConsumers	018 design D5, E6	2026-10-13
 UseExternalBus	brighter	AddProducers	018 design D10	2026-10-13
 ExternalBusConfiguration	brighter	ProducersConfiguration	018 tasks ledger 89	2026-11-02
+MissingHandlerException	darker	ConfigurationException	020 design §9 P3; probe p6	2026-12-22
+MissingHandlerDecoratorException	darker	ConfigurationException	020 design §9 P3; probe p6	2026-12-22
+SimpleInjectorHandlers	darker	(removed at V5 — no third-party DI package; AddDarker on IServiceCollection; Darker ADR 0006)	020 design §9 P3	2026-12-22
+LightInjectHandlers	darker	(removed at V5 — no third-party DI package; AddDarker on IServiceCollection; Darker ADR 0006)	020 tasks 2.13	2026-12-22
