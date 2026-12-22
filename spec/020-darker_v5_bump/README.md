@@ -32,7 +32,7 @@ Measured 2026-12-10 on `master` at `0860a3c`:
 | Compile pin | `grep -n 'Paramore.Darker' tools/blockcheck/refs/refs.csproj` | four packages at 4.1.1 (lines 279–282) |
 
 **Source state.** `../Darker` was updated by the maintainer 2026-12-10: `master` at `9d51a02`, which is
-`5.0.0-42-g9d51a02` (`git describe --tags`) — **42 commits past the 5.0.0 release** (`git rev-list --count 5.0.0..HEAD`),
+`5.0.0-42-g9d51a02` (`git describe --tags`) — **42 commits past the 5.0.0 release** (`git rev-list --count 5.0.0..origin/master`),
 so the source is *ahead of the deployed package*; document 5.0.0 and check the 42 commits (bugfixes #420/#425/#427/#430,
 nullable enablement, `IQueryContext` caller cancellation token) before quoting any API from `HEAD`. The tree still has
 `?? Darker.sln`; the `Directory.Packages.props` change is gone. `src/Paramore.Darker.{AspNetCore,Policies,QueryLogging,LightInject,SimpleInjector}`

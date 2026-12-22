@@ -61,7 +61,7 @@ need reading for V4 assumptions.
 | `tools/README.md` | `grep -nE 'Darker' tools/README.md` | gate descriptions that name the V4 pin |
 
 **Darker source state** (`git -C ../Darker describe --tags` → `5.0.0-42-g9d51a02`). `master` is **42 commits past the release**
-(`git rev-list --count 5.0.0..HEAD`): bugfixes #420, #425, #427, #430, nullable enablement, and a caller cancellation token on
+(`git rev-list --count 5.0.0..origin/master`): bugfixes #420, #425, #427, #430, nullable enablement, and a caller cancellation token on
 `IQueryContext`. **This spec documents the 5.0.0 tag** (settled with the maintainer 2026-12-10); `HEAD` is read only to know what the
 next release changes. `../Darker` still has `?? Darker.sln` (untracked, not ours). `src/Paramore.Darker.{AspNetCore,Policies,QueryLogging,LightInject,SimpleInjector}`
 are `bin/obj` leftovers on disk, not V5 source (`git ls-files src | cut -d/ -f2 | sort -u` lists none).
