@@ -553,8 +553,9 @@ def check_code_blocks(page, strict_ranges):
 #
 # scan() is spec 017's probe/attr_mismatch.py, moved unchanged, so its 25 runs
 # there stand as this rule's history. It reads every C# block, BUILT or not, and
-# does not consult the banner: PAIRED names Brighter attributes only, and Darker
-# 4.1.1 has no async twins, so a Darker page cannot hit.
+# does not consult the banner: PAIRED names Brighter attributes, and a Darker page
+# cannot hit, because a Darker handler's methods are Execute and ExecuteAsync, which
+# this reads as neither kind, and Darker 5.0.0 spells its twins <Name>AttributeAsync.
 #
 # The opt-out is per block, not per page, because the one page that shows the
 # mistake on purpose (PipelineValidation.md) has correct blocks beside it, and a
