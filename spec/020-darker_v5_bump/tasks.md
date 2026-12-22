@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 1 closed at `94e1117`; Phase 2 next (23 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 next (40 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -294,7 +294,7 @@ pages they decide; 2.7–2.12 follow their probe; 2.13 follows all page tasks; 2
   - Output: the *measured* column of § Phase notes `### Phase 2 prediction` for every gate; `python3 tools/pagelint.py --plant` recorded; the `symbolcheck` row's entry count changed in the same commit as 2.13
   - Notes: `urlmap --verify` expected `161 agree` (no page added)
 
-- [ ] **Task 2.17:** Open the Phase 2 PR and ask for the merge sign-off
+- [x] **Task 2.17:** Open the Phase 2 PR and ask for the merge sign-off
   - Input: tasks 2.1–2.16
   - Output: a PR whose body lists the gate reconciliation and the probe files; the sign-off question with the head-ref deletion named; the Phase 2 close recorded in § Phase notes
 
@@ -619,6 +619,8 @@ Deltas against the values measured at `327d023` (obligation 16). Measured: 2026-
 - `tools/README.md` is unchanged: no gate figure moved in this phase that its row does not already give (row 9 moved with tasks 1.6, 1.7 and 1.19). Rows 1, 2, 3, 7 and 8 are stale against #229, not against this phase (§ Defect ledger row 27).
 
 **Task 1.21 — Phase 1 closed.** PR #230 (`spec/020-phase-1-darker-v5-pin`) merged 2026-12-20 on the maintainer's sign-off, with the head ref deleted at the same time. `git log -1 --format=%h master` → **`94e1117`**, the Phase 1 close and the base of Phase 2. Phase 2's branch is `spec/020-phase-2-darker-audit`.
+
+**Task 2.17 — Phase 2 closed.** PR #231 (`spec/020-phase-2-darker-audit`) merged 2026-12-22 on the maintainer's sign-off, with the head ref deleted at the same time (`git ls-remote --heads origin 'spec/020-phase-2*'` → 0). All eight checks passed on both the push and the pull_request runs. `git log -1 --format=%h master` → **`543abe6`**, the Phase 2 close and the base of Phase 3. Phase 3's branch is `spec/020-phase-3-caching-streaming`.
 
 ### Phase 2 opening
 
