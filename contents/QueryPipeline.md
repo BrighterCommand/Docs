@@ -32,7 +32,7 @@ QueryProcessor.ExecuteAsync(query)
 [FallbackPolicy Decorator - Step 2]
     Catches exceptions, provides fallback
         ↓
-[RetryableQuery Decorator - Step 3]
+[Resilience Pipeline Decorator - Step 3]
     Retries on transient failures
     Circuit breaker protection
         ↓
@@ -41,7 +41,7 @@ QueryProcessor.ExecuteAsync(query)
         ↓
     Result (flows back up through decorators)
         ↓
-[RetryableQuery completes]
+[Resilience Pipeline completes]
         ↓
 [FallbackPolicy completes]
         ↓
@@ -71,9 +71,9 @@ using System.Threading.Tasks;
 
 public sealed class GetPersonQueryHandler : QueryHandlerAsync<GetPersonNameQuery, string>
 {
-    [QueryLogging(1)]              // Executes FIRST (step 1)
-    [FallbackPolicy(2)]            // Executes SECOND (step 2)
-    [RetryableQuery(3)]            // Executes THIRD (step 3)
+    [QueryLoggingAttributeAsync(1)]    // Executes FIRST (step 1)
+    [FallbackPolicyAttributeAsync(2)]  // Executes SECOND (step 2)
+    [UseResiliencePipelineAttributeAsync(step: 3, policy: Constants.RetryPipelineName)]  // Executes THIRD (step 3)
     public override async Task<string> ExecuteAsync(
         GetPersonNameQuery query,
         CancellationToken cancellationToken = default)
@@ -91,7 +91,7 @@ public sealed class GetPersonQueryHandler : QueryHandlerAsync<GetPersonNameQuery
 - **Fallback outside retry (step 2 before 3)**: the retry makes all its attempts, and the fallback runs only when they are exhausted
 - **Retry innermost (step 3)**: each attempt re-runs only the handler
 
-You can adjust the ordering to suit your needs, as long as fallback stays outside retry. Put retry at a lower step than fallback and the fallback handles the first exception, so nothing is retried. Put logging inside retry (`[RetryableQuery(1)]`, `[QueryLogging(2)]`) when you want an *Executing* line for every attempt; only the attempt that succeeds logs its completion.
+You can adjust the ordering to suit your needs, as long as fallback stays outside retry. Put retry at a lower step than fallback and the fallback handles the first exception, so nothing is retried. Put logging inside retry (`[UseResiliencePipelineAttributeAsync(step: 1, …)]`, `[QueryLoggingAttributeAsync(2)]`) when you want an *Executing* line for every attempt; only the attempt that succeeds logs its completion.
 
 ## Available Decorators
 
@@ -123,7 +123,7 @@ The `AddJsonQueryLogging()` method registers the logging decorator in the Darker
 
 #### Usage
 
-Apply the `[QueryLogging]` attribute to your query handler's `ExecuteAsync` method with a step number:
+Apply the `[QueryLoggingAttributeAsync]` attribute to your query handler's `ExecuteAsync` method with a step number:
 
 ```csharp
 using Paramore.Darker;
@@ -141,7 +141,7 @@ public sealed class GetPeopleQueryHandler : QueryHandlerAsync<GetPeopleQuery, IR
         _repository = repository;
     }
 
-    [QueryLogging(1)]  // Execute logging as the first decorator
+    [QueryLoggingAttributeAsync(1)]  // Execute logging as the first decorator
     public override async Task<IReadOnlyDictionary<int, string>> ExecuteAsync(
         GetPeopleQuery query,
         CancellationToken cancellationToken = default)
@@ -168,9 +168,16 @@ This information is written to your application's configured logging output (con
 
 Darker integrates with [Polly](https://github.com/App-vNext/Polly) to provide resilience and transient fault handling through policy decorators. These decorators allow you to add retry logic, circuit breakers, and fallback behavior to your query handlers.
 
-#### RetryableQuery Decorator
+In Darker V5, retry and circuit breaking come from **resilience pipelines**: `[UseResiliencePipelineAttributeAsync]` on the handler, with the pipelines registered by `AddResiliencePipelines(registry)` or `AddDefaultResiliencePipelines()`. The older path, `[RetryableQueryAttributeAsync]` with `AddDefaultPolicies()` or `AddPolicies(registry)`, is obsolete:
 
-The `RetryableQuery` decorator runs a query inside a Polly policy from your policy registry: by default the retry policy that `AddDefaultPolicies()` registers, so a query that hits a transient failure is tried again. Name a different policy, such as a circuit breaker, and it runs that policy instead.
+- ❌ **Obsolete** — `[RetryableQueryAttributeAsync(2)]` with `AddDefaultPolicies()`. It still retries in V5, but the compiler warns `CS0618`: *"Use UseResiliencePipelineAttributeAsync instead. RetryableQueryAttributeAsync will be removed in V6."*
+- ✅ **Current** — `[UseResiliencePipelineAttributeAsync(step: 2, policy: Constants.RetryPipelineName)]` with `AddDefaultResiliencePipelines()`
+
+You can register both, so the two can coexist while you migrate handlers one at a time. The circuit breaker examples further down this page still use the obsolete attribute with named Polly policies, and each one says so.
+
+#### Resilience Pipeline Decorator
+
+The resilience pipeline decorator runs a query inside a Polly resilience pipeline from your pipeline registry, named by the attribute. Name `Constants.RetryPipelineName`, the retry pipeline that `AddDefaultResiliencePipelines()` registers, and a query that hits a transient failure is tried again. Name a different pipeline, such as a circuit breaker, and it runs that pipeline instead.
 
 **Purpose:**
 
@@ -186,7 +193,7 @@ The `RetryableQuery` decorator runs a query inside a Polly policy from your poli
 
 **Configuration:**
 
-First, add policies to your Darker configuration:
+First, add resilience pipelines to your Darker configuration:
 
 ```csharp
 using Paramore.Darker;
@@ -198,7 +205,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDarker()
     .AddHandlersFromAssemblies(typeof(Program).Assembly)
-    .AddDefaultPolicies();  // Adds default retry and circuit breaker policies
+    .AddDefaultResiliencePipelines();  // Adds default retry and circuit breaker pipelines
 
 var app = builder.Build();
 app.Run();
@@ -206,7 +213,7 @@ app.Run();
 
 **Usage:**
 
-Apply the `[RetryableQuery]` attribute with a step number, and optionally the name of the policy to run:
+Apply the `[UseResiliencePipelineAttributeAsync]` attribute to `ExecuteAsync` with a step number and the name of the pipeline to run:
 
 ```csharp
 using Paramore.Darker;
@@ -226,8 +233,8 @@ public sealed class GetPeopleQueryHandler : QueryHandlerAsync<GetPeopleQuery, IR
         _repository = repository;
     }
 
-    [QueryLogging(1)]
-    [RetryableQuery(2)]            // Retry with the default retry policy
+    [QueryLoggingAttributeAsync(1)]
+    [UseResiliencePipelineAttributeAsync(step: 2, policy: Constants.RetryPipelineName)]  // Retry with the default retry pipeline
     public override async Task<IReadOnlyDictionary<int, string>> ExecuteAsync(
         GetPeopleQuery query,
         CancellationToken cancellationToken = default)
@@ -238,12 +245,14 @@ public sealed class GetPeopleQueryHandler : QueryHandlerAsync<GetPeopleQuery, IR
 }
 ```
 
-The `RetryableQuery` attribute takes two parameters:
+The `UseResiliencePipelineAttributeAsync` attribute takes two parameters, step first:
 
-- **Step number**: Controls when this decorator executes in the pipeline (typically after logging and fallback)
-- **Policy name** (optional): The name of the policy in your policy registry that the decorator runs. It defaults to `Constants.RetryPolicyName`, the retry policy `AddDefaultPolicies()` registers
+- **`step`**: Controls when this decorator executes in the pipeline (typically after logging and fallback)
+- **`policy`**: The name of the pipeline in your pipeline registry that the decorator runs. `AddDefaultResiliencePipelines()` registers two: `Constants.RetryPipelineName` and `Constants.CircuitBreakerPipelineName`
 
-The decorator runs that one policy. With the default, a query that fails is executed again, up to the retries your policy allows (see [Configuring Polly Policies](/contents/QueryPipelinePolicies.md)). Naming a circuit breaker runs the breaker *instead of* the retry, not as well; to retry and break, register a policy that wraps both and name that.
+Brighter's attribute takes the name first, and is spelled `[UseResiliencePipelineAsync]`. Neither carries over: in Darker `[UseResiliencePipelineAsync]` does not compile (`CS0246`), and `("name", 1)` in Brighter's order is `CS1503`. Name the arguments, as above.
+
+The decorator runs that one pipeline. With the default, a query that fails is executed again, up to the retries your pipeline allows (see [Configuring Polly Policies](/contents/QueryPipelinePolicies.md)). Naming a circuit breaker runs the breaker *instead of* the retry, not as well; to retry and break, register a pipeline that holds both and name that.
 
 #### FallbackPolicy Decorator
 
@@ -263,7 +272,7 @@ The `FallbackPolicy` decorator provides a way to return a default or degraded re
 
 **Configuration:**
 
-The FallbackPolicy decorator is available when you add policies to Darker:
+`AddDarker()` registers the FallbackPolicy decorator itself, so the attribute needs no registration of its own. The handler below also retries, so register the resilience pipeline it names:
 
 ```csharp
 using Paramore.Darker;
@@ -273,9 +282,9 @@ using Microsoft.AspNetCore.Builder;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDarker()
+builder.Services.AddDarker()  // Registers the fallback decorator
     .AddHandlersFromAssemblies(typeof(Program).Assembly)
-    .AddDefaultPolicies();  // Includes fallback support
+    .AddDefaultResiliencePipelines();  // For the handler's retry pipeline
 
 var app = builder.Build();
 app.Run();
@@ -283,7 +292,7 @@ app.Run();
 
 **Usage:**
 
-Apply the `[FallbackPolicy]` attribute and implement a `FallbackAsync` method in your handler:
+Apply the `[FallbackPolicyAttributeAsync]` attribute and implement a `FallbackAsync` method in your handler:
 
 ```csharp
 using Paramore.Darker;
@@ -302,9 +311,9 @@ public sealed class GetPersonQueryHandler : QueryHandlerAsync<GetPersonNameQuery
         _repository = repository;
     }
 
-    [QueryLogging(1)]
-    [FallbackPolicy(2)]  // Provide fallback if query fails
-    [RetryableQuery(3)]
+    [QueryLoggingAttributeAsync(1)]
+    [FallbackPolicyAttributeAsync(2)]  // Provide fallback if query fails
+    [UseResiliencePipelineAttributeAsync(step: 3, policy: Constants.RetryPipelineName)]
     public override async Task<string> ExecuteAsync(
         GetPersonNameQuery query,
         CancellationToken cancellationToken = default)
@@ -324,10 +333,10 @@ public sealed class GetPersonQueryHandler : QueryHandlerAsync<GetPersonNameQuery
 }
 ```
 
-**Important:** When you use the `[FallbackPolicy]` attribute, you **must** implement the `FallbackAsync` method with the same signature (except method name) as `ExecuteAsync`. The fallback method is called when:
+**Important:** When you use the `[FallbackPolicyAttributeAsync]` attribute, you **must** implement the `FallbackAsync` method with the same signature (except method name) as `ExecuteAsync`. The fallback method is called when:
 
 - The primary `ExecuteAsync` method throws an exception
-- All retries have been exhausted (if using `RetryableQuery`)
+- All retries have been exhausted (if the handler also has a retry pipeline)
 - The circuit breaker is open
 
 The fallback method should:
@@ -339,7 +348,7 @@ The fallback method should:
 
 #### Circuit Breaker Integration
 
-A Polly circuit breaker is a policy like any other: register it under a name, and pass that name to `RetryableQuery`. A circuit breaker prevents your application from repeatedly attempting operations that are likely to fail, giving failing systems time to recover.
+A Polly circuit breaker is a policy like any other: register it under a name, and pass that name to the attribute. A circuit breaker prevents your application from repeatedly attempting operations that are likely to fail, giving failing systems time to recover.
 
 **Circuit Breaker States:**
 
@@ -357,7 +366,9 @@ A Polly circuit breaker is a policy like any other: register it under a name, an
 
 **Usage:**
 
-The `RetryableQuery` attribute runs only the policy it names, so naming a circuit breaker on its own gives you a breaker with no retry. To retry and break, name a policy that wraps a retry around a breaker, as [Configuring Polly Policies](/contents/QueryPipelinePolicies.md#advanced-query-policy-configurations) shows:
+The attribute runs only the policy it names, so naming a circuit breaker on its own gives you a breaker with no retry. To retry and break, name a policy that wraps a retry around a breaker, as [Configuring Polly Policies](/contents/QueryPipelinePolicies.md#advanced-query-policy-configurations) shows.
+
+The example below, like the other named-policy examples on this page, uses the **obsolete** `[RetryableQueryAttributeAsync]` with a Polly policy registered by `AddPolicies(registry)`. It still runs in V5 and warns `CS0618`, and the attribute is removed in V6:
 
 ```csharp
 using System.Threading;
@@ -365,7 +376,7 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies;
 using Paramore.Darker.Policies.Attributes;
 
-[RetryableQuery(2, "ExternalApiRetryAndBreak")]
+[RetryableQueryAttributeAsync(2, "ExternalApiRetryAndBreak")]  // Obsolete: warns CS0618, removed in V6
 public override async Task<OrderData> ExecuteAsync(
     GetOrderQuery query,
     CancellationToken cancellationToken = default)
@@ -393,13 +404,13 @@ Based on the Darker architecture, custom decorators would need to:
 2. **Wrapping the IQueryProcessor**: For application-wide concerns, you can create a wrapper around `IQueryProcessor`
 3. **Contributing to Darker**: If you develop a useful custom decorator pattern, consider contributing it back to the Darker project
 
-For most scenarios, the combination of QueryLogging, RetryableQuery, and FallbackPolicy decorators with custom Polly policies provides sufficient flexibility.
+For most scenarios, the combination of the QueryLogging, resilience pipeline and FallbackPolicy decorators with your own Polly resilience pipelines provides sufficient flexibility.
 
 ## Decorator Patterns
 
 ### Pattern: Logging + Retry
 
-This is the most common pattern for query handlers that interact with external dependencies. Logging records each query and how long it took, retries included, while the retry policy handles transient failures:
+This is the most common pattern for query handlers that interact with external dependencies. Logging records each query and how long it took, retries included, while the retry pipeline handles transient failures:
 
 ```csharp
 using Paramore.Darker;
@@ -419,8 +430,8 @@ public sealed class GetPeopleQueryHandler : QueryHandlerAsync<GetPeopleQuery, IR
         _repository = repository;
     }
 
-    [QueryLogging(1)]              // Log each call once, timed across its retries
-    [RetryableQuery(2)]            // Retry on transient failures
+    [QueryLoggingAttributeAsync(1)]    // Log each call once, timed across its retries
+    [UseResiliencePipelineAttributeAsync(step: 2, policy: Constants.RetryPipelineName)]  // Retry on transient failures
     public override async Task<IReadOnlyDictionary<int, string>> ExecuteAsync(
         GetPeopleQuery query,
         CancellationToken cancellationToken = default)
@@ -441,7 +452,7 @@ public sealed class GetPeopleQueryHandler : QueryHandlerAsync<GetPeopleQuery, IR
 
 - Visibility into every query call and its total duration
 - Automatic recovery from transient failures
-- Circuit breaker protection as well, if you name a policy that wraps a breaker inside the retry
+- Circuit breaker protection as well, if you name a pipeline that holds a breaker as well as the retry
 
 ### Pattern: Logging + Fallback + Retry
 
@@ -464,9 +475,9 @@ public sealed class GetPersonQueryHandler : QueryHandlerAsync<GetPersonNameQuery
         _repository = repository;
     }
 
-    [QueryLogging(1)]              // Log everything
-    [FallbackPolicy(2)]            // Provide fallback if needed
-    [RetryableQuery(3)]            // Retry before falling back
+    [QueryLoggingAttributeAsync(1)]    // Log everything
+    [FallbackPolicyAttributeAsync(2)]  // Provide fallback if needed
+    [UseResiliencePipelineAttributeAsync(step: 3, policy: Constants.RetryPipelineName)]  // Retry before falling back
     public override async Task<string> ExecuteAsync(
         GetPersonNameQuery query,
         CancellationToken cancellationToken = default)
@@ -489,7 +500,7 @@ public sealed class GetPersonQueryHandler : QueryHandlerAsync<GetPersonNameQuery
 
 1. QueryLogging logs the query attempt
 2. FallbackPolicy wraps the inner execution
-3. RetryableQuery attempts the query, retrying on failure
+3. The resilience pipeline attempts the query, retrying on failure
 4. If all retries fail, FallbackPolicy catches the exception and calls `FallbackAsync`
 5. QueryLogging logs the final result (either from successful query or fallback)
 
@@ -507,7 +518,7 @@ public sealed class GetPersonQueryHandler : QueryHandlerAsync<GetPersonNameQuery
 
 ### Pattern: Multiple Circuit Breakers for Different Dependencies
 
-When your query handler interacts with multiple external systems, you can apply different circuit breakers to different failure scenarios. Each is a policy you register under its own name; the decorator runs only that policy, so a breaker named here does not also retry unless you register it wrapped in a retry:
+When your query handler interacts with multiple external systems, you can apply different circuit breakers to different failure scenarios. Each is a policy you register under its own name; the decorator runs only that policy, so a breaker named here does not also retry unless you register it wrapped in a retry. Like the [circuit breaker example](#circuit-breaker-integration) above, it uses the obsolete `[RetryableQueryAttributeAsync]`:
 
 ```csharp
 using Paramore.Darker;
@@ -532,8 +543,8 @@ public sealed class GetCustomerOrderSummaryQueryHandler :
         _orderRepository = orderRepository;
     }
 
-    [QueryLogging(1)]
-    [RetryableQuery(2, "CustomerDatabaseCircuitBreaker")]
+    [QueryLoggingAttributeAsync(1)]
+    [RetryableQueryAttributeAsync(2, "CustomerDatabaseCircuitBreaker")]  // Obsolete: warns CS0618, removed in V6
     public override async Task<CustomerOrderSummary> ExecuteAsync(
         GetCustomerOrderSummaryQuery query,
         CancellationToken cancellationToken = default)
@@ -573,9 +584,9 @@ using Paramore.Darker.Policies;
 using Paramore.Darker.Logging.Attributes;
 using Paramore.Darker.Policies.Attributes;
 
-[QueryLogging(1)]
-[FallbackPolicy(2)]
-[RetryableQuery(3)]
+[QueryLoggingAttributeAsync(1)]
+[FallbackPolicyAttributeAsync(2)]
+[UseResiliencePipelineAttributeAsync(step: 3, policy: Constants.RetryPipelineName)]
 public override async Task<OrderData> ExecuteAsync(
     GetOrderQuery query,
     CancellationToken cancellationToken = default)
@@ -597,7 +608,7 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies;
 using Paramore.Darker.Policies.Attributes;
 
-[FallbackPolicy(2)]
+[FallbackPolicyAttributeAsync(2)]
 public override async Task<OrderData> ExecuteAsync(
     GetOrderQuery query,
     CancellationToken cancellationToken = default)
@@ -620,7 +631,7 @@ Each decorator should have a single responsibility. Compose multiple simple deco
 
 **5. Use named policies for different dependencies**
 
-Register a separate circuit breaker for each external dependency, and name it on that dependency's handlers:
+Register a separate circuit breaker for each external dependency, and name it on that dependency's handlers. These two handlers use the obsolete `[RetryableQueryAttributeAsync]` with named Polly policies; it still runs in V5 and is removed in V6:
 ```csharp
 using System.Threading;
 using System.Threading.Tasks;
@@ -631,7 +642,7 @@ using Paramore.Darker.Policies.Attributes;
 // For database queries
 public sealed class GetOrderQueryHandler(IOrderStore orders) : QueryHandlerAsync<GetOrderQuery, OrderData>
 {
-    [RetryableQuery(2, "DatabaseCircuitBreaker")]
+    [RetryableQueryAttributeAsync(2, "DatabaseCircuitBreaker")]  // Obsolete: warns CS0618, removed in V6
     public override async Task<OrderData> ExecuteAsync(
         GetOrderQuery query,
         CancellationToken cancellationToken = default)
@@ -643,7 +654,7 @@ public sealed class GetOrderQueryHandler(IOrderStore orders) : QueryHandlerAsync
 // For API queries
 public sealed class GetOrderFromApiQueryHandler(IExternalApi externalApi) : QueryHandlerAsync<GetOrderQuery, OrderData>
 {
-    [RetryableQuery(2, "ExternalApiCircuitBreaker")]
+    [RetryableQueryAttributeAsync(2, "ExternalApiCircuitBreaker")]  // Obsolete: warns CS0618, removed in V6
     public override async Task<OrderData> ExecuteAsync(
         GetOrderQuery query,
         CancellationToken cancellationToken = default)
@@ -691,8 +702,8 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies;
 using Paramore.Darker.Policies.Attributes;
 
-[RetryableQuery(1)]
-[FallbackPolicy(2)]  // Catches the first failure, so the retry never runs
+[UseResiliencePipelineAttributeAsync(step: 1, policy: Constants.RetryPipelineName)]
+[FallbackPolicyAttributeAsync(2)]  // Catches the first failure, so the retry never runs
 public override async Task<OrderData> ExecuteAsync(
     GetOrderQuery query,
     CancellationToken cancellationToken = default)
@@ -708,8 +719,8 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies;
 using Paramore.Darker.Policies.Attributes;
 
-[FallbackPolicy(1)]  // Runs only once the retries are exhausted
-[RetryableQuery(2)]
+[FallbackPolicyAttributeAsync(1)]  // Runs only once the retries are exhausted
+[UseResiliencePipelineAttributeAsync(step: 2, policy: Constants.RetryPipelineName)]
 public override async Task<OrderData> ExecuteAsync(
     GetOrderQuery query,
     CancellationToken cancellationToken = default)
@@ -718,9 +729,9 @@ public override async Task<OrderData> ExecuteAsync(
 }
 ```
 
-**2. Forgetting to configure policies**
+**2. Forgetting to register pipelines or policies**
 
-Using `[RetryableQuery]` without calling `AddDefaultPolicies()` or `AddPolicies()` throws a `MissingHandlerDecoratorException`, *"Handler decorator could not be created for type: …RetryableQueryDecorator…"*, the first time the handler runs. Neither call has registered the decorator the attribute names.
+Using `[UseResiliencePipelineAttributeAsync]` without calling `AddDefaultResiliencePipelines()` or `AddResiliencePipelines()` throws a `ConfigurationException`, *"Decorator could not be created for type: …UseResiliencePipelineHandlerAsync…. Ensure it is registered in the decorator registry."*, the first time the handler runs. The obsolete `[RetryableQueryAttributeAsync]` without `AddDefaultPolicies()` or `AddPolicies()` throws the same exception, naming `RetryableQueryDecoratorAsync`. In each case no call has registered the decorator the attribute names. With `ValidatePipelines()` at the end of the registration, the host fails to start instead, with a `PipelineValidationException` whose `[DecoratorResolvable]` error names the unregistered decorator.
 
 ❌ Bad:
 ```csharp
@@ -728,7 +739,7 @@ using Paramore.Darker.Extensions.DependencyInjection;
 
 builder.Services.AddDarker()
     .AddHandlersFromAssemblies(typeof(Program).Assembly);
-    // No policies configured!
+    // No pipelines or policies registered!
 ```
 
 ✅ Good:
@@ -738,12 +749,17 @@ using Paramore.Darker.Policies;
 
 builder.Services.AddDarker()
     .AddHandlersFromAssemblies(typeof(Program).Assembly)
-    .AddDefaultPolicies();
+    .AddDefaultResiliencePipelines()  // For [UseResiliencePipelineAttributeAsync]
+    .AddDefaultPolicies();            // Only while handlers still use the obsolete [RetryableQueryAttributeAsync]
 ```
 
 **3. Policy naming mismatches**
 
 Naming a policy that doesn't exist in the policy registry throws a `ConfigurationException`, *"Policy does not exist in policy registry"*, the first time the handler runs. Register yours beside Darker's two defaults, `Constants.RetryPolicyName` and `Constants.CircuitBreakerPolicyName`: `AddPolicies` requires both, and throws a `ConfigurationException` at startup when either is missing.
+
+The same mistake with a resilience pipeline throws a `ConfigurationException`, *"Resilience pipeline does not exist in the registry: MyCircuitBreaker"*, the first time the handler runs. `ValidatePipelines()` does not check pipeline names, so the host still starts.
+
+Both blocks below use the obsolete `[RetryableQueryAttributeAsync]` and a Polly `PolicyRegistry`, which still run in V5 and are the path that requires the two defaults.
 
 ❌ Bad:
 ```csharp
@@ -752,7 +768,7 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies;
 using Paramore.Darker.Policies.Attributes;
 
-[RetryableQuery(2, "MyCircuitBreaker")]  // Policy name doesn't exist
+[RetryableQueryAttributeAsync(2, "MyCircuitBreaker")]  // Policy name doesn't exist
 public override async Task<OrderData> ExecuteAsync(
     GetOrderQuery query,
     CancellationToken cancellationToken = default)
@@ -792,7 +808,7 @@ builder.Services.AddDarker()
 // Reference it by that name
 public sealed class GetOrderQueryHandler : QueryHandlerAsync<GetOrderQuery, OrderData>
 {
-    [RetryableQuery(2, "MyCircuitBreaker")]
+    [RetryableQueryAttributeAsync(2, "MyCircuitBreaker")]  // Obsolete: warns CS0618, removed in V6
     public override async Task<OrderData> ExecuteAsync(
         GetOrderQuery query,
         CancellationToken cancellationToken = default)
@@ -804,7 +820,7 @@ public sealed class GetOrderQueryHandler : QueryHandlerAsync<GetOrderQuery, Orde
 
 **4. Fallback not implemented when using FallbackPolicy**
 
-If you use the `[FallbackPolicy]` attribute, implement `FallbackAsync`. Without it, `QueryHandlerAsync`'s own `FallbackAsync` answers the failed query with `default(TResult)`: no exception, and `null` for a reference type, which the caller then has to guard against.
+If you use the `[FallbackPolicyAttributeAsync]` attribute, implement `FallbackAsync`. Without it, `QueryHandlerAsync`'s own `FallbackAsync` answers the failed query with `default(TResult)`: no exception, and `null` for a reference type, which the caller then has to guard against.
 
 ❌ Bad:
 ```csharp
@@ -813,7 +829,7 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies;
 using Paramore.Darker.Policies.Attributes;
 
-[FallbackPolicy(2)]
+[FallbackPolicyAttributeAsync(2)]
 public override async Task<OrderData> ExecuteAsync(
     GetOrderQuery query,
     CancellationToken cancellationToken = default)
@@ -830,7 +846,7 @@ using System.Threading.Tasks;
 using Paramore.Darker.Policies;
 using Paramore.Darker.Policies.Attributes;
 
-[FallbackPolicy(2)]
+[FallbackPolicyAttributeAsync(2)]
 public override async Task<OrderData> ExecuteAsync(
     GetOrderQuery query,
     CancellationToken cancellationToken = default)

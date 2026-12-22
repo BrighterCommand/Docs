@@ -187,8 +187,8 @@ public sealed class GetProductCatalogQueryHandler :
         _dbContext = dbContext;
     }
 
-    [QueryLogging(step: 1)]
-    [RetryableQuery(step: 2)]
+    [QueryLoggingAttributeAsync(step: 1)]
+    [RetryableQueryAttributeAsync(step: 2)]
     public override async Task<PagedResult<ProductCatalogItemDto>> ExecuteAsync(
         GetProductCatalogQuery query,
         CancellationToken cancellationToken = default)

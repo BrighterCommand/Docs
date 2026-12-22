@@ -28,8 +28,8 @@ Both use attributes with step numbers to control decorator execution order:
 public override Task<AddGreetingCommand> HandleAsync(AddGreetingCommand command, CancellationToken cancellationToken = default)
 
 // Darker
-[QueryLogging(1)]
-[RetryableQuery(2)]
+[QueryLoggingAttributeAsync(1)]
+[RetryableQueryAttributeAsync(2)]
 public override Task<string> ExecuteAsync(GetPersonNameQuery query, CancellationToken cancellationToken = default)
 ```
 
@@ -53,7 +53,7 @@ Both support custom decorators for application-specific cross-cutting concerns.
 
 **Decorator Focus:**
 
-- **Darker**: Decorators are query-specific (QueryLogging, RetryableQuery, FallbackPolicy)
+- **Darker**: Decorators are query-specific (QueryLogging, UseResiliencePipeline, FallbackPolicy; the older RetryableQuery still works in V5 but is obsolete)
 - **Brighter**: Decorators are request-specific (RequestLogging, UsePolicy, UseInbox, UseOutbox)
 
 **Use Cases:**

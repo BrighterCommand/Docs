@@ -51,7 +51,7 @@ Dependencies are resolved automatically by the DI container when the handler is 
 
 ## Scoped Query Handler Dependencies (EF Core DbContext)
 
-When using Entity Framework Core, inject the DbContext as a scoped dependency. Remember to configure Darker with scoped lifetime:
+When using Entity Framework Core, inject the DbContext as a scoped dependency. By default Darker resolves the handler from a new scope for each query, so the handler gets its own `DbContext`, which Darker disposes after the query:
 
 ```csharp
 using Microsoft.EntityFrameworkCore;
@@ -90,18 +90,25 @@ public sealed class GetCustomerWithOrdersQueryHandler : QueryHandlerAsync<GetCus
 }
 ```
 
-**Important:** Ensure you've configured Darker with scoped lifetime in your `Program.cs`:
+**Important:** That is not the `DbContext` your controller or endpoint received, and a Scoped `QueryProcessor` does not make it so. To give the handler the request's `DbContext`, make handlers Scoped and call `AddDarkerRequestScope()` from the `Paramore.Darker.Extensions.AspNetCore` package in your `Program.cs`:
 
 ```csharp
+using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
-using Paramore.Darker.AspNetCore;
+using Paramore.Darker.Extensions.DependencyInjection;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDarkerRequestScope();
 
 builder.Services.AddDarker(options =>
 {
-    options.QueryProcessorLifetime = ServiceLifetime.Scoped;
+    options.HandlerLifetime = ServiceLifetime.Scoped;
 })
 .AddHandlersFromAssemblies(typeof(Program).Assembly);
 ```
+
+See [Scoped Handler Lifetime for EF Core](/contents/EFCoreQueryIntegration.md#scoped-handler-lifetime-for-ef-core) for what each setting gives a handler.
 
 ## Multiple Query Handler Dependencies
 

@@ -103,8 +103,8 @@ using Paramore.Darker.Policies.Attributes;
 public class FindGreetingsForPersonHandlerAsync(IAmARelationalDbConnectionProvider relationalDbConnectionProvider)
     : QueryHandlerAsync<FindGreetingsForPerson, FindPersonsGreetings>
 {
-    [QueryLogging(0)]
-    [RetryableQuery(1, Retry.EXPONENTIAL_RETRYPOLICYASYNC)]
+    [QueryLoggingAttributeAsync(0)]
+    [RetryableQueryAttributeAsync(1, Retry.EXPONENTIAL_RETRYPOLICYASYNC)]
     public override async Task<FindPersonsGreetings> ExecuteAsync(FindGreetingsForPerson query,
         CancellationToken cancellationToken = new())
     {

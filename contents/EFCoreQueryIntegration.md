@@ -120,20 +120,27 @@ public override async Task<OrderDto?> ExecuteAsync(
 
 ## Scoped Handler Lifetime for EF Core
 
-**Critical:** When using Entity Framework Core, configure the Query Processor with scoped lifetime to match the DbContext lifetime:
+Darker resolves each query's handler from a DI scope, so a handler can take the `DbContext` that EF Core registers as Scoped. Which `DbContext` it gets depends on the handler lifetime and on whether Darker can join the request's scope:
+
+- **By default, and with `QueryProcessorLifetime = ServiceLifetime.Scoped`**, Darker creates a new scope for each query. The handler gets its own `DbContext`, not the one your controller or endpoint received in the same request, and Darker disposes it after the query. A Scoped `QueryProcessor` does not change this: the scope Darker creates for the query is still a sibling of the request's scope, not a child of it.
+- **To share the request's `DbContext`**, set `HandlerLifetime = ServiceLifetime.Scoped` and call `AddDarkerRequestScope()` from the `Paramore.Darker.Extensions.AspNetCore` package. The handler then resolves from the request's scope, and ASP.NET Core disposes the `DbContext` at the end of the request. Both are needed: with a Transient handler, `AddDarkerRequestScope()` still gives each query its own scope.
 
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
-using Paramore.Darker;
 using Paramore.Darker.Extensions.DependencyInjection;
+
+// Paramore.Darker.Extensions.AspNetCore: offer the request's scope to Darker
+builder.Services.AddDarkerRequestScope();
 
 builder.Services.AddDarker(options =>
 {
-    // Match DbContext lifetime (scoped by default)
-    options.QueryProcessorLifetime = ServiceLifetime.Scoped;
+    // Resolve handlers from the request's scope, so they share its DbContext
+    options.HandlerLifetime = ServiceLifetime.Scoped;
 })
 .AddHandlersFromAssemblies(typeof(Program).Assembly);
 ```
+
+Queries in one request then share one `DbContext`. A `DbContext` does not support concurrent operations, so if you run queries in one request concurrently — for example with `Task.WhenAll` — call `AddDarkerRequestScope(ScopeAffinity.AlwaysNew)` instead, which gives each query its own scope again.
 
 For more details, see [Darker Configuration Reference](/contents/DarkerConfigurationReference.md#darker-query-processor-lifetime).
 

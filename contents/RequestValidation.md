@@ -514,6 +514,7 @@ and one of the shipped providers under
 - Working samples: `Brighter/samples/Validation/` —
   `FluentValidationSample`, `DataAnnotationsSample`, and `SpecificationSample`.
 
-> **Darker queries.** Request validation currently applies to Brighter requests.
-> The equivalent for Darker queries is planned but not yet shipped, so it is out of
-> scope for this page.
+> **Darker queries.** This page covers Brighter requests. Darker V5 validates query
+> objects in its own pipeline, with `[ValidateQueryAttributeAsync]` and a
+> DataAnnotations or FluentValidation provider; see
+> [Query Object Validation](/contents/QueryObjectValidation.md).

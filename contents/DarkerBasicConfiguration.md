@@ -25,12 +25,12 @@ Darker supports .NET 8.0 and later versions. The sample code in this documentati
 
 You will need the following NuGet packages to use Darker:
 
-- **Paramore.Darker** - Core library providing the `IQueryProcessor` and query handler infrastructure
-- **Paramore.Darker.AspNetCore** - ASP.NET Core integration providing the `AddDarker` extension method for dependency injection
-- **Paramore.Darker.QueryLogging** - Optional package for JSON-based query logging
-- **Paramore.Darker.Policies** - Optional package for integrating Polly resilience policies (retry, circuit breaker, fallback)
+- **Paramore.Darker** - Core library providing the `IQueryProcessor` and query handler infrastructure, including the JSON query logging and Polly resilience policy (retry, circuit breaker, fallback) decorators
+- **Paramore.Darker.Extensions.DependencyInjection** - Integration with `Microsoft.Extensions.DependencyInjection`, providing the `AddDarker` extension method and the `AddJsonQueryLogging`, `AddDefaultPolicies` and `AddPolicies` registrations
 
-Install the packages using the .NET CLI:
+In Darker V4, `AddDarker` came from `Paramore.Darker.AspNetCore`, and query logging and policies were separate packages. Those three packages have no V5 release:
+
+❌ **V4 — superseded**
 
 ```bash
 dotnet add package Paramore.Darker
@@ -39,13 +39,18 @@ dotnet add package Paramore.Darker.QueryLogging
 dotnet add package Paramore.Darker.Policies
 ```
 
+✅ **V5 — current**
+
+```bash
+dotnet add package Paramore.Darker
+dotnet add package Paramore.Darker.Extensions.DependencyInjection
+```
+
 Or using Package Manager Console:
 
 ```powershell
 Install-Package Paramore.Darker
-Install-Package Paramore.Darker.AspNetCore
-Install-Package Paramore.Darker.QueryLogging
-Install-Package Paramore.Darker.Policies
+Install-Package Paramore.Darker.Extensions.DependencyInjection
 ```
 
 ## Quick Start with ASP.NET Core
@@ -346,7 +351,7 @@ app.Run();
 
 ### Pattern: With EF Core DbContext
 
-When using Entity Framework Core, you must configure the Query Processor with scoped lifetime to match the DbContext:
+When using Entity Framework Core, each query's handler gets its own `DbContext`, and a Scoped Query Processor does not change that:
 
 ```csharp
 using Microsoft.AspNetCore.Builder;
@@ -362,10 +367,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Add Darker with scoped lifetime to match EF Core
+// Add Darker with a Scoped QueryProcessor
 builder.Services.AddDarker(options =>
 {
-    // Critical: Match the DbContext lifetime
+    // The handler still gets its own DbContext, not the request's
     options.QueryProcessorLifetime = ServiceLifetime.Scoped;
 })
 .AddHandlersFromAssemblies(typeof(Program).Assembly);
@@ -374,7 +379,7 @@ var app = builder.Build();
 app.Run();
 ```
 
-Without the scoped configuration, the query processor is a singleton that resolves handlers from the root provider: in Development, where scope validation is on, the first query throws an `InvalidOperationException` (*"Cannot resolve … from root provider because it requires scoped service"*), and elsewhere every query shares one `DbContext` for the life of the application.
+Singleton or Scoped, the Query Processor resolves each query's handler from a scope of its own, and Darker disposes the handler's `DbContext` after the query. To share the request's `DbContext`, see [Scoped Handler Lifetime for EF Core](/contents/EFCoreQueryIntegration.md#scoped-handler-lifetime-for-ef-core).
 
 ### Pattern: Multiple Handler Assemblies
 
@@ -406,7 +411,7 @@ This pattern is useful in modular monoliths or when organizing queries by domain
 
 **Handler not found errors**
 
-If a query throws `MissingHandlerException`, *"No handler registered for query"*:
+If a query throws `ConfigurationException`, *"No sync handler registered for query: GetPeopleQuery. If you have an async handler, use ExecuteAsync instead."* (or, from `ExecuteAsync`, *"No async handler registered for query: GetPeopleQuery. If you have a sync handler, use Execute instead."*). It is thrown by the first query that has no handler; `ValidatePipelines()` does not report it at startup, because it checks only the queries that have a registered handler:
 - Verify that the handler class implements `QueryHandler<TQuery, TResult>` or `QueryHandlerAsync<TQuery, TResult>`
 - Ensure the handler's assembly is registered with `AddHandlersFromAssemblies`
 - Check that the query and handler types match exactly (including generic type parameters)
@@ -414,8 +419,8 @@ If a query throws `MissingHandlerException`, *"No handler registered for query"*
 
 **Lifetime scope issues with EF Core**
 
-If you see an `InvalidOperationException` saying a handler cannot be resolved from the root provider because it requires a scoped service, or queries see each other's changes through one shared `DbContext`:
-- Ensure you've configured `QueryProcessorLifetime = ServiceLifetime.Scoped` in the Darker options
+If you see an `InvalidOperationException` saying a scoped service cannot be consumed from a singleton handler, or queries see each other's changes through one shared `DbContext`:
+- Ensure `HandlerLifetime` is not `ServiceLifetime.Singleton`: a Singleton handler keeps one `DbContext` for the life of the application
 - Verify your DbContext is registered with scoped lifetime (default for EF Core)
 - Check that you're not trying to use the query result after the scope has been disposed
 
