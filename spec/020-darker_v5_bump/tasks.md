@@ -310,7 +310,7 @@ independent probes/asks; pages follow.
   - Input: obligations 1, 6, 7; `design.md` § 10 "After Phase 3"
   - Output: `### Phase 3 opening` in § Phase notes, with the path list since the Phase 2 close and the prediction table
 
-- [ ] **Task 3.2:** Probe P5 — does `optioncheck` skip or mis-bind a Darker options table?
+- [x] **Task 3.2:** Probe P5 — does `optioncheck` skip or mis-bind a Darker options table?
   - Input: `design.md` § 9 (P5); `tools/optioncheck/` (`Binding.cs`, `Synthesise.cs`); an existing Brighter options table for the *known-present* shape
   - Output: `spec/020-darker_v5_bump/probe/p5-optioncheck.md`: a scratch page (outside `contents/`, passed by path to `dotnet run --project tools/optioncheck -- <path>`) with (a) a Brighter options table, which must bind, and (b) a Darker options table; the result for (b); the decision "Reference sections use tables / use prose lists"
   - Notes: the design rests on this number; it is measured **before any table is written**. If (b) mis-binds, tasks 3.9 and 4.9 use lists, and the § Phase notes prediction for `optioncheck` is "unmoved"
@@ -1027,6 +1027,15 @@ Deltas against the values measured at `8e33778` (§ *Phase 3 opening*; obligatio
 | urlmap `--verify` | 163 predicted, 163 published, 163 agree | **predicted 165, published 163, 163 agree** — exit 1 until GitBook publishes the merge, then **165 agree** | two `SUMMARY.md` entries add two predicted paths (`darker/querypipeline/darkercaching`, `darker/queriesandqueryobjects/darkerstreamingqueries`); `--verify` compares the live site and is not in CI (`.github/workflows/docs.yml` runs only `--check-shape` and `--check-redirects`) | |
 | `--check-shape` / `--check-redirects` | 0 failures (163 pages, 12 sections, deepest 4 of 4, widest 12 of 20) / 0 failures (77 entries, 7858 bytes) | **0 failures — 165 pages, 12 sections, deepest 4 of 4, widest 12 of 20** / **unchanged — 77 entries, 7858 bytes** | sub-topic nesting at 3 segments adds no top-level entry and no depth; no existing URL moves, so `.gitbook.yaml` and `urlmap --redirects` stay empty of new entries | |
 
+### Task 3.2
+
+Measured 2026-12-22 at `4e01c77`, `PATH=/usr/local/share/dotnet:$PATH`; the evidence, scratch pages and outputs verbatim, is `probe/p5-optioncheck.md`. **Decision: Reference sections use prose lists.**
+
+- **(a) known-present binds.** `CommandProcessorConfigurationReference.md:475–480`'s `BrighterPipelineValidationOptions` table, copied to a scratch page outside the repo → `scope: 1 table, 2 rows`, `0 mismatches across 1 table and 2 rows.`, exit 0. Control (`ThrowOnError` default written `false`) → `WRONG DEFAULT — ThrowOnError is true on a constructed instance`, exit 1.
+- **(b) a Darker table does not bind.** Marked tables for `Paramore.Darker.Caching.CachingOptions` (`KeyGenerator`, the one property at the tag) and `Paramore.Darker.Extensions.DependencyInjection.DarkerPipelineValidationOptions` (`ThrowOnError`) → counted (`scope: 2 tables, 2 rows`) and each reported `THE TYPE IS GONE — … in none of the 62 pinned packages at 10.8.2`, exit 1; the wrong-row control (`NoSuchOption`) prints the identical finding, so the instrument cannot tell a right Darker table from a wrong one. Unmarked, the same table is skipped silently (`scope: NOTHING`, `0 mismatches across 0 tables and 0 rows.`). `--describe Paramore.Darker.Caching.CachingOptions` → `THE TYPE IS GONE`, exit 1. Cause: `Reflect.Resolve` reads only `tools/optioncheck/optioncheck.csproj`'s Brighter 10.8.2 pin, which holds no Darker package (`grep -in darker tools/optioncheck/*.cs tools/optioncheck/optioncheck.csproj` → nothing); the nine Darker 5.0.0 packages are in `blockcheck`'s pin only.
+- **Consequence.** Tasks 3.9 and 4.9 write list items (name, type, default, meaning), no `<!-- optioncheck: -->` marker and no four-column options table. § *Phase 3 prediction*'s `optioncheck` row takes its *lists* branch: **unchanged — 0 mismatches / 59 tables / 538 rows**; Phase 4's the same. The prediction cell is left as written (obligation 6). § Defect ledger row 13 closed. Tables would need Darker packages in `optioncheck.csproj` — a pin change reserved to the maintainer and not needed by this decision, so no pause.
+- **Checks.** Whole repo `dotnet run --project tools/optioncheck` → `0 mismatches across 59 tables and 538 rows.`; `git status --porcelain -- contents tools` → empty; `python3 tools/linkcheck.py` → `No broken internal links (174 files checked).`
+
 ## Friction ledger
 
 *(Rows from 112. Filled by task 5.5. Split candidates recorded during the phases: `QueryPipeline.md`, 889 lines when task 2.8 was written, **912** after it (`wc -l`; Python `len(lines)` agrees) — not split in Phase 2, per task 2.8's Notes.)*
@@ -1056,7 +1065,7 @@ column separates what an instrument reported from what re-derivation found.
 | 10 | Five new pages nest under *Darker Basic Configuration* | that page has 1 child; the pages each feature elaborates have 2–5 | re-derivation | closed — `design.md` § 6; tasks 3.10, 4.10 |
 | 11 | Issue #222: Newtonsoft and `JsonSerializerSettings` are a docs repair | no Darker page mentions either (hits are `QuartzScheduler`, `Routing`, `ImplementingExternalBus`) | re-derivation (`grep -rlE`) | closed — no repair needed |
 | 12 | "Brighter's 67 packages" | 79 `Paramore.Brighter*` references | re-derivation (`grep -c`) | closed — requirements corrected |
-| 13 | `optioncheck` rises with Reference sections | `DarkerConfigurationReference.md` has 0 table rows and `optioncheck` is pinned to Brighter's packages | re-derivation | open — task 3.2 |
+| 13 | `optioncheck` rises with Reference sections | `DarkerConfigurationReference.md` has 0 table rows and `optioncheck` is pinned to Brighter's packages | re-derivation | **closed by task 3.2** (probe p5): it does not rise — a marked Darker table is counted and fails `THE TYPE IS GONE` whatever its rows say (no Darker package in `optioncheck.csproj`), an unmarked one is skipped, so tasks 3.9 and 4.9 use prose lists and `optioncheck` stays 0 / 59 / 538 (§ Phase notes `### Task 3.2`) |
 | 14 | `PROMPT.md`: "`refs-v4` becomes a V5 pin?" | `refs-v4` is the AWS V4 twin; Darker has one pin | re-derivation | closed — task 1.7 mirrors |
 | 15 | Design § 4: `QueryPipeline.md` is Explanation, `ShowMeTheCode.md` Tutorial/How-to | both banners say **How-to** | re-derivation (`grep -m1` of each banner) | closed — `design.md` corrected |
 | 16 | Design § 12: "~45 `SCAFFOLD RULE` lines" | 57 in the V5 scratch report, 0 in the unmodified report | re-derivation | closed — `design.md` corrected |
