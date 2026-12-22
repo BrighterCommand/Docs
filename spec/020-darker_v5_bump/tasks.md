@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 in progress (43 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 in progress (44 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -320,7 +320,7 @@ independent probes/asks; pages follow.
   - Output: `spec/020-darker_v5_bump/probe/p8-stream-registration.md`: a stream handler is found by `AddHandlersFromAssemblies`; **control:** a class that is not a handler is not
   - Notes: decides the content of the streaming page's Step 3
 
-- [ ] **Task 3.4:** Ask the maintainer per page about samples (Q6) for caching and streaming
+- [x] **Task 3.4:** Ask the maintainer per page about samples (Q6) for caching and streaming
   - Input: `design.md` § 7 (the survey); `SampleMinimalApi/Program.cs` at 5.0.0
   - Output: the question put to the maintainer for each of `DarkerCaching.md` and `DarkerStreamingQueries.md`, with the survey attached; the answers recorded in § Phase notes; no page waits
   - Notes: a sample PR to `../Darker/samples` needs a fresh ask with the reuse/extend/new survey done (memory: per-PR). The default if unanswered: inline code, no sample link
@@ -1044,6 +1044,17 @@ Measured 2026-12-22 at `0ddfed4` against `Paramore.Darker` and `Paramore.Darker.
 - **Control.** A plain non-handler class and a look-alike with the right `ExecuteAsync` but no interface get no descriptor (`GetService` → `null`); internal, abstract and not-scanned-assembly handlers are not registered, and their queries throw `ConfigurationException: No stream handler registered for query: <full name>`. The not-scanned handler enumerates once its assembly is scanned or it is registered with `AddStreamHandlers` (two-way).
 - **Gotcha for Step 3/4.** The exception arrives at the first `MoveNextAsync`, not at the `ExecuteStream` call; `ValidatePipelines()` with four handler-less stream queries in the scan reports 0 errors / 0 warnings and the host starts.
 - **The task's grep does not answer its question.** `git grep -n 'IStreamQueryHandler' 5.0.0 -- 'src/Paramore.Darker.Extensions.DependencyInjection'` prints only the three `AddStreamHandlers` lines; the scan is `StreamQueryHandlerRegistry.RegisterFromAssemblies` in `src/Paramore.Darker`, reached from `ServiceCollectionDarkerHandlerBuilder.AddHandlersFromAssemblies`. `design.md` § 8.2 poses Step 3 as a question and asserts nothing, so no defect row. Stream attributes are `StreamQueryLoggingAttribute(int step)` and `UseResiliencePipelineStreamAttribute(int step, string policy)` — no `…AttributeAsync` twin; task 3.6 runs them.
+
+### Task 3.4 — samples (Q6), asked 2026-12-22
+
+Put to the maintainer per page, with the `design.md` § 7 survey attached: `../Darker` has two samples at 5.0.0, `SampleMinimalApi` and `SampleMauiTestApp`; neither uses caching or streaming (`grep -nE 'Cacheable|AddCaching|Stream' SampleMinimalApi/Program.cs` → none), so reuse is impossible.
+
+| Page | Answer | Consequence |
+|---|---|---|
+| `DarkerCaching.md` | **Inline code, no sample** | Blocks compiled against the released 5.0.0 packages and run with controls (probe p14); no Darker PR; Further Reading links no sample |
+| `DarkerStreamingQueries.md` | **Inline code, no sample** | Blocks compiled and run with controls (probes p8, p15); no Darker PR |
+
+No page waited. No sample PR is opened in Phase 3; the per-PR ask stands for any later one.
 
 ## Friction ledger
 
