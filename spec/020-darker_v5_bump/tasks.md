@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 next (40 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 in progress (43 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -315,7 +315,7 @@ independent probes/asks; pages follow.
   - Output: `spec/020-darker_v5_bump/probe/p5-optioncheck.md`: a scratch page (outside `contents/`, passed by path to `dotnet run --project tools/optioncheck -- <path>`) with (a) a Brighter options table, which must bind, and (b) a Darker options table; the result for (b); the decision "Reference sections use tables / use prose lists"
   - Notes: the design rests on this number; it is measured **before any table is written**. If (b) mis-binds, tasks 3.9 and 4.9 use lists, and the § Phase notes prediction for `optioncheck` is "unmoved"
 
-- [ ] **Task 3.3:** Probe P8 — does `AddHandlersFromAssemblies` register stream handlers?
+- [x] **Task 3.3:** Probe P8 — does `AddHandlersFromAssemblies` register stream handlers?
   - Input: `git grep -n 'IStreamQueryHandler' 5.0.0 -- 'src/Paramore.Darker.Extensions.DependencyInjection'`; scratch project
   - Output: `spec/020-darker_v5_bump/probe/p8-stream-registration.md`: a stream handler is found by `AddHandlersFromAssemblies`; **control:** a class that is not a handler is not
   - Notes: decides the content of the streaming page's Step 3
@@ -1035,6 +1035,15 @@ Measured 2026-12-22 at `4e01c77`, `PATH=/usr/local/share/dotnet:$PATH`; the evid
 - **(b) a Darker table does not bind.** Marked tables for `Paramore.Darker.Caching.CachingOptions` (`KeyGenerator`, the one property at the tag) and `Paramore.Darker.Extensions.DependencyInjection.DarkerPipelineValidationOptions` (`ThrowOnError`) → counted (`scope: 2 tables, 2 rows`) and each reported `THE TYPE IS GONE — … in none of the 62 pinned packages at 10.8.2`, exit 1; the wrong-row control (`NoSuchOption`) prints the identical finding, so the instrument cannot tell a right Darker table from a wrong one. Unmarked, the same table is skipped silently (`scope: NOTHING`, `0 mismatches across 0 tables and 0 rows.`). `--describe Paramore.Darker.Caching.CachingOptions` → `THE TYPE IS GONE`, exit 1. Cause: `Reflect.Resolve` reads only `tools/optioncheck/optioncheck.csproj`'s Brighter 10.8.2 pin, which holds no Darker package (`grep -in darker tools/optioncheck/*.cs tools/optioncheck/optioncheck.csproj` → nothing); the nine Darker 5.0.0 packages are in `blockcheck`'s pin only.
 - **Consequence.** Tasks 3.9 and 4.9 write list items (name, type, default, meaning), no `<!-- optioncheck: -->` marker and no four-column options table. § *Phase 3 prediction*'s `optioncheck` row takes its *lists* branch: **unchanged — 0 mismatches / 59 tables / 538 rows**; Phase 4's the same. The prediction cell is left as written (obligation 6). § Defect ledger row 13 closed. Tables would need Darker packages in `optioncheck.csproj` — a pin change reserved to the maintainer and not needed by this decision, so no pause.
 - **Checks.** Whole repo `dotnet run --project tools/optioncheck` → `0 mismatches across 59 tables and 538 rows.`; `git status --porcelain -- contents tools` → empty; `python3 tools/linkcheck.py` → `No broken internal links (174 files checked).`
+
+### Task 3.3
+
+Measured 2026-12-22 at `0ddfed4` against `Paramore.Darker` and `Paramore.Darker.Extensions.DependencyInjection` 5.0.0 (`PackageReference` only), SDK 9.0.100; evidence verbatim in `probe/p8-stream-registration.md`. **Decision for `DarkerStreamingQueries.md` Step 3: register the assembly with `AddHandlersFromAssemblies`, like any other handler; `AddStreamHandlers(r => r.Register<TQuery, TResult, THandler>())` is the explicit form.**
+
+- **Found.** One `AddHandlersFromAssemblies` call registered a `StreamQueryHandler<,>` subclass (3 of 3 items enumerated), a bare `IStreamQueryHandler<,>` implementation (2 of 2), and the `QueryHandlerAsync<,>` beside them (`42.0`). Source: `AddHandlersFromAssemblies` calls `_registryStream.RegisterFromAssemblies`, which matches `IStreamQueryHandler<,>` on public, concrete classes. Each is registered under its concrete type only, at `HandlerLifetime` (`Transient`).
+- **Control.** A plain non-handler class and a look-alike with the right `ExecuteAsync` but no interface get no descriptor (`GetService` → `null`); internal, abstract and not-scanned-assembly handlers are not registered, and their queries throw `ConfigurationException: No stream handler registered for query: <full name>`. The not-scanned handler enumerates once its assembly is scanned or it is registered with `AddStreamHandlers` (two-way).
+- **Gotcha for Step 3/4.** The exception arrives at the first `MoveNextAsync`, not at the `ExecuteStream` call; `ValidatePipelines()` with four handler-less stream queries in the scan reports 0 errors / 0 warnings and the host starts.
+- **The task's grep does not answer its question.** `git grep -n 'IStreamQueryHandler' 5.0.0 -- 'src/Paramore.Darker.Extensions.DependencyInjection'` prints only the three `AddStreamHandlers` lines; the scan is `StreamQueryHandlerRegistry.RegisterFromAssemblies` in `src/Paramore.Darker`, reached from `ServiceCollectionDarkerHandlerBuilder.AddHandlersFromAssemblies`. `design.md` § 8.2 poses Step 3 as a question and asserts nothing, so no defect row. Stream attributes are `StreamQueryLoggingAttribute(int step)` and `UseResiliencePipelineStreamAttribute(int step, string policy)` — no `…AttributeAsync` twin; task 3.6 runs them.
 
 ## Friction ledger
 
