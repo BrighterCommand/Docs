@@ -161,6 +161,7 @@
   * [Projection Query Patterns](/contents/ProjectionQueryPatterns.md)
   * [Collection and Aggregation Query Patterns](/contents/AggregationQueryPatterns.md)
   * [Entity Framework Core Query Integration](/contents/EFCoreQueryIntegration.md)
+* [Darker Caching](/contents/DarkerCaching.md)
 
 ## Health Checks and Observability
 
