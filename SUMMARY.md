@@ -162,6 +162,7 @@
   * [Collection and Aggregation Query Patterns](/contents/AggregationQueryPatterns.md)
   * [Entity Framework Core Query Integration](/contents/EFCoreQueryIntegration.md)
 * [Darker Caching](/contents/DarkerCaching.md)
+* [Darker Streaming Queries](/contents/DarkerStreamingQueries.md)
 
 ## Health Checks and Observability
 

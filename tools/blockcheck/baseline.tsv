@@ -51,6 +51,9 @@
 #
 # Spec 020 task 3.7 wrote DarkerCaching.md, the Darker 5.0.0 caching how-to: seven C# blocks,
 # all BUILT with no scaffold unit, measured at `618359c` plus the task's edit.
+#
+# Spec 020 task 3.8 wrote DarkerStreamingQueries.md, the Darker 5.0.0 streaming how-to: five C#
+# blocks, all BUILT with no scaffold unit, measured at `fbfe8fb` plus the task's edit.
 contents/AnalyzerSupport.md	1	-	ec38400
 contents/BoxProvisioning.md	1	-	280d1b7
 contents/BoxProvisioningConfiguration.md	1	BoxProvisioningConfigurationContext.cs	24e6e53
@@ -77,6 +80,11 @@ contents/DarkerCaching.md	4	-	618359c
 contents/DarkerCaching.md	5	-	618359c
 contents/DarkerCaching.md	6	-	618359c
 contents/DarkerCaching.md	7	-	618359c
+contents/DarkerStreamingQueries.md	1	-	fbfe8fb
+contents/DarkerStreamingQueries.md	2	-	fbfe8fb
+contents/DarkerStreamingQueries.md	3	-	fbfe8fb
+contents/DarkerStreamingQueries.md	4	-	fbfe8fb
+contents/DarkerStreamingQueries.md	5	-	fbfe8fb
 contents/DynamoOutbox.md	1	DynamoOutboxContext.cs	280d1b7
 contents/DynamoOutbox.md	2	DynamoOutboxContext.cs	a8ede7c
 contents/DynamoOutbox.md	3	DynamoOutboxContext.cs	a8ede7c
