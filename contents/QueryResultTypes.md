@@ -99,7 +99,7 @@ public sealed class GetActiveOrdersQuery : IQuery<IReadOnlyList<OrderSummary>>
 {
 }
 
-// IEnumerable (for streaming scenarios)
+// IEnumerable (still returned whole; to stream items use IStreamQuery and ExecuteStream)
 public sealed class GetLargeDataSetQuery : IQuery<IEnumerable<DataRow>>
 {
 }
@@ -210,3 +210,4 @@ public class PagedResult<T>
 - [Queries and Query Objects](/contents/QueriesAndQueryObjects.md) - The query objects that declare these types
 - [Query Object Validation](/contents/QueryObjectValidation.md) - Keeping an invalid query away from a handler
 - [Projection Query Patterns](/contents/ProjectionQueryPatterns.md) - Building projection types in a handler
+- [Streaming Queries](/contents/DarkerStreamingQueries.md) - Returning items one at a time with `IStreamQuery`
