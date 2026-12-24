@@ -9,7 +9,7 @@ layout:
 
 > **How-to** · Applies to **Darker V5** · Prerequisites: [Queries and Query Objects](/contents/QueriesAndQueryObjects.md)
 
-Darker streams a query's results through `IStreamQuery<TResult>` and `ExecuteStream`, so a caller reads each item as it arrives instead of waiting for a whole list. The handler is an async iterator that yields items one at a time, and the query processor hands each item on as the handler produces it.
+Darker streams a query's results through [`IStreamQuery<TResult>`](/contents/Glossary.md#stream-query) and `ExecuteStream`, so a caller reads each item as it arrives instead of waiting for a whole list. The handler is an async iterator that yields items one at a time, and the query processor hands each item on as the handler produces it.
 
 Streaming is part of the core `Paramore.Darker` package, which the dependency injection package brings with it:
 

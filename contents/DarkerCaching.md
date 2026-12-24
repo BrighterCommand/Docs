@@ -9,7 +9,7 @@ layout:
 
 > **How-to** · Applies to **Darker V5** · Prerequisites: [Darker Basic Configuration](/contents/DarkerBasicConfiguration.md)
 
-Darker caches a query's result with `[CacheableQueryAttributeAsync]`, so a repeated query is answered from a `HybridCache` without running the handler. Caching is a [decorator](/contents/Glossary.md#query-decorator) in the query pipeline: you opt a handler in with the attribute, and Darker stores its result under a key derived from the query. When the same query arrives again within the expiry window, that is a *cache hit*: the decorator returns the stored result and your handler does not run.
+Darker caches a query's result with `[CacheableQueryAttributeAsync]`, so a repeated query is answered from a [`HybridCache`](/contents/Glossary.md#hybrid-cache) without running the handler. Caching is a [decorator](/contents/Glossary.md#query-decorator) in the query pipeline: you opt a handler in with the attribute, and Darker stores its result under a key derived from the query. When the same query arrives again within the expiry window, that is a *cache hit*: the decorator returns the stored result and your handler does not run.
 
 ## Step 1: Add Darker Caching
 

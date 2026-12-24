@@ -74,6 +74,18 @@ A middleware component that wraps query handlers to add cross-cutting functional
 
 See: [Query Pipeline and Decorators](/contents/QueryPipeline.md)
 
+### Stream Query
+
+A query that returns its results one item at a time instead of as a whole collection. A stream query implements `IStreamQuery<TResult>`, where `TResult` is the type of each item. Its handler derives from `StreamQueryHandler<TQuery, TResult>` and yields the items, and the caller reads them with `ExecuteStream` and `await foreach`. A query that returns `IEnumerable<T>` is not a stream query: it is executed with `ExecuteAsync` and returns the whole collection.
+
+See: [Streaming Queries](/contents/DarkerStreamingQueries.md)
+
+### Hybrid Cache
+
+The cache that Darker's caching decorator stores query results in. It is the `HybridCache` abstraction from `Microsoft.Extensions.Caching.Hybrid`. Darker resolves it from the container and does not choose the implementation: you register one, for example with `AddHybridCache()`.
+
+See: [Caching Query Results](/contents/DarkerCaching.md)
+
 ### Command-Query Separation (CQS)
 
 The principle that a method either changes state or reports it, never both, so a Query never has the

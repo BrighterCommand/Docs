@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 in progress (51 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 in progress (52 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -360,7 +360,7 @@ independent probes/asks; pages follow.
   - Output: one added `[Caching Query Results](/contents/DarkerCaching.md)` link in `QueryPipeline.md` and one `[Streaming Queries](…)` in `QueriesAndQueryObjects.md`; `python3 tools/linkcheck.py` 0 faults
   - Notes: Further Reading lines only; no body edit (obligation 12), **with one recorded exception:** the single sentence at `QueryResultTypes.md:102` ("`IEnumerable` (for streaming scenarios)", ledger row 37) is corrected to point at `IStreamQuery`/`ExecuteStream` and the new streaming page, because that is the page that makes the claim wrong
 
-- [ ] **Task 3.12:** Glossary check for terms the two pages introduce
+- [x] **Task 3.12:** Glossary check for terms the two pages introduce
   - Input: `grep -n -iE 'hybrid|stream query|cache hit' contents/Glossary.md`
   - Output: either "already defined: <entry>" in § Phase notes or new entries for *Hybrid cache* and *Stream query* in `contents/Glossary.md`, linked from the new pages' first mention
   - Notes: edit nothing already defined
@@ -1138,6 +1138,10 @@ Done by the orchestrator (four lines). Further Reading only, plus the one record
 | `QueryResultTypes.md` | + `[Streaming Queries](/contents/DarkerStreamingQueries.md)` in Further Reading; and the **one-sentence exception** (ledger row 37): the code comment `// IEnumerable (for streaming scenarios)` becomes `// IEnumerable (still returned whole; to stream items use IStreamQuery and ExecuteStream)` |
 
 `git diff --stat`: 3 files, 4 insertions, 1 deletion. linkcheck 176 files / 0; pagelint 0 errors, 88 warnings, 166 pages; symbolcheck 29 entries, no findings; blockcheck `--report` after the comment edit: 1025 blocks, 914 BUILT / 82 FAILED / 29 SKIPPED, 0 findings, baseline 914, `QueryResultTypes` block 3 still BUILT — no baseline change.
+
+### Task 3.12 — glossary check
+
+`grep -n -iE 'hybrid|stream query|cache hit' contents/Glossary.md` → **no match** before the edit, so nothing was already defined. Two entries added after *Query Decorator* (edits nothing existing): **Stream Query** and **Hybrid Cache**, each with a *See:* link to the page that teaches it. *Cache hit* is not a glossary entry: `DarkerCaching.md` defines it inline at first use, as design § 8.1 said. First mentions link the entries: `DarkerCaching.md` opening sentence links `HybridCache` to `Glossary.md#hybrid-cache`; `DarkerStreamingQueries.md` links `IStreamQuery<TResult>` to `Glossary.md#stream-query` (link text unchanged, so each page's opening sentence and `description:` are identical when stripped). linkcheck 176 files / 0; pagelint 0 errors on the three pages and 88 warnings repo-wide; symbolcheck clean. `Request scope` is Phase 4's.
 
 ## Friction ledger
 
