@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 in progress (49 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 in progress (50 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -350,7 +350,7 @@ independent probes/asks; pages follow.
   - Output: a `## Darker Caching Options` section (qualified, unique: `python3 tools/pagelint.py contents/DarkerConfigurationReference.md` 0 errors), with a table or list per probe p5
   - Notes: streaming has no option of its own and gets none
 
-- [ ] **Task 3.10:** Nest the two pages in `SUMMARY.md` and check the prediction
+- [x] **Task 3.10:** Nest the two pages in `SUMMARY.md` and check the prediction
   - Input: `design.md` § 6; `SUMMARY.md:143–162`
   - Output: `* [Caching Query Results](/contents/DarkerCaching.md)` nested under *Query Pipeline and Decorators* and `* [Streaming Queries](/contents/DarkerStreamingQueries.md)` under *Queries and Query Objects*; `python3 tools/urlmap.py | grep -E 'darkercaching|darkerstreamingqueries'` prints both at 3 segments; `git diff -U0 .gitbook.yaml` is empty; `python3 tools/urlmap.py --redirects` prints no new block
   - Notes: sub-topic nesting; no URL of an existing page moves
@@ -1112,6 +1112,20 @@ Measured 2026-12-24 at `2878546` plus this task's edits, `PATH=/usr/local/share/
 - **The section.** `## Darker Caching Options`, `contents/DarkerConfigurationReference.md:96–115`, before `## Further Reading`: **20 lines** of section, plus **1** Further Reading line (`[Darker Caching](/contents/DarkerCaching.md)`) — `git diff --stat` → `22 insertions(+)`, this page only. Prose list per probe p5 (task 3.2): `-` items under bold labels, the page's existing style (its two sections use bold labels, prose and code; no tables); **no `<!-- optioncheck: -->` marker and no table**. **No C# block**: the how-to's Step 1 and Step 4 show the code, so the fence count stays 8 (`grep -c '^```'`) and no blockcheck ordinal moves (the section sits below every existing block). `grep -rn '^## Darker Caching Options' contents/` → this page only. Opening sentence and `description:` unchanged: rule 7 passes.
 - **What each item cites.** `AddCaching()` / `AddCaching(Action<CachingOptions>)` on `IDarkerHandlerBuilder`, both decorators, no `HybridCache` — `CachingDarkerBuilderExtensions.cs:47–48, 65–81`; `AddHandlersFromAssemblies` returning `IDarkerHandlerBuilder` — `Extensions.DependencyInjection/IDarkerHandlerBuilder.cs:11`. `KeyGenerator` type, sole property, default `null` → `DefaultCacheKeyGenerator` — `CachingOptions.cs:30–38`, `CachingDarkerBuilderExtensions.cs:75–78`; precedence of an earlier registration — `TryAddSingleton` at the same lines and p14 (e1). Attribute signatures, both arguments required — `CacheableQueryAttributeAsync.cs:85, 98`, `CacheableQueryAttribute.cs:85, 106`, and p14 *Attribute spelling* (`CS7036`); sync on `Execute` — p14 (a4). `step` and a higher step skipped on a hit — p14 (a3). `expirationSeconds` lifetime not extended by reads — p14 (b); `> 0` — `CacheableQueryDecoratorAsync.cs:84`; `0` passes `ValidatePipelines()` and throws at the first query — p14 (e2), (e3). `CacheTag` value and its one home — `CacheableQueryAttribute.cs:93`; non-blank `string` tags, other values untagged — `CacheTagHelper.cs:45–52` and p14 (c); `RemoveByTagAsync` — p14 (c). `IAmCacheable.CacheKey` — `IAmCacheable.cs:31–34`; verbatim, blank throws — p14 (d), (d3). Default key shape, fields excluded — `DefaultCacheKeyGenerator.cs:62, 72–74` and p14 (d), (d2). No streaming content (§ 8.6).
 - **Gates.** `pagelint contents/DarkerConfigurationReference.md` → `0 errors, 0 warnings across 1 pages.`; whole repo and `--changed origin/master` → `0 errors, 88 warnings (using-directive debt: 88 blocks across 28 pages) across 166 pages.` (unmoved) · `linkcheck` → `No broken internal links (176 files checked).` (unmoved) · `symbolcheck` → `29 entries, 165 pages checked, 14 silenced`, no findings · `optioncheck` → `0 mismatches across 59 tables and 538 rows.` — the *lists* branch of § *Phase 3 prediction* · `blockcheck --report` **not run**: no block added or changed, so no verdict, baseline row or `tools/README.md` row 9 can move. § *Phase 3 counts*' Reference estimate (0–1 blocks) lands at **0**, so Phase 3's n = 12 (7 + 5).
+
+### Task 3.10 — pages nested in `SUMMARY.md`
+
+Done by the orchestrator (two lines). `SUMMARY.md` Darker section: `* [Streaming Queries](/contents/DarkerStreamingQueries.md)` is nested under *Queries and Query Objects*, and `* [Caching Query Results](/contents/DarkerCaching.md)` under *Query Pipeline and Decorators*; the two flat entries tasks 3.7 and 3.8 added are removed.
+
+| Check | Command | Result |
+|---|---|---|
+| Both pages at 3 segments | `python3 tools/urlmap.py \| grep -iE 'darkercaching\|darkerstreamingqueries'` | `darker/queriesandqueryobjects/darkerstreamingqueries`, `darker/querypipeline/darkercaching` |
+| No redirect needed | `python3 tools/urlmap.py --redirects <origin/master SUMMARY.md>` | `no published path changed; no redirects needed` |
+| `.gitbook.yaml` untouched | `git diff -U0 .gitbook.yaml \| wc -l` | 0 |
+| Shape | `--check-shape` | 0 failures — 165 pages, 12 sections, deepest 4 of 4, widest 12 of 20 |
+| Redirect block | `--check-redirects` | 0 failures — 77 entries, 7858 bytes |
+| Links | `linkcheck` | 176 files, 0 broken |
+| Verify | `--verify` | predicted 165, published 163, 163 agree (the two disagree by exactly the two new pages until GitBook publishes) |
 
 ## Friction ledger
 
