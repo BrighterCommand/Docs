@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (55 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (56 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -386,7 +386,7 @@ two deferred links from Phase 2. **Order:** 4.1 first; 4.2–4.5 independent; pa
   - Output: the question for `DarkerTelemetry.md` and the answer recorded in § Phase notes
   - Notes: `DarkerRequestScope.md` and `DarkerStartupPipelineValidation.md` link to `SampleMinimalApi` as it is — no ask
 
-- [ ] **Task 4.3:** Probe telemetry with an in-memory exporter
+- [x] **Task 4.3:** Probe telemetry with an in-memory exporter
   - Input: ADR 0017, 0018; `Extensions.Diagnostics` at 5.0.0; scratch project with `OpenTelemetry` in-memory exporters
   - Output: `spec/020-darker_v5_bump/probe/p16-telemetry.md`: the span name, kind and tags for a query and for a `[QueryDbSpan]` step, and the metric names — as emitted, not as the ADR states; **control:** without `AddDarkerInstrumentation` no Darker span is exported
   - Notes: attribute names are what a reader copies, so they come from the run
@@ -1250,6 +1250,17 @@ Put to the maintainer for `DarkerTelemetry.md` alone (task 4.2's Notes: the requ
 Each of those claims is the PR author's, made against a local build of `src/` past 5.0.0 (the sample uses `ProjectReference`); task 4.3 re-measures every one that the page will make against the released packages (`probe/p16-telemetry.md`).
 
 **Consequence for the page — an open dependency, not a defect.** Until #437 merges, the sample path exists on no branch a reader can clone. `DarkerTelemetry.md` therefore teaches from inline blocks built against the released 5.0.0 packages, and may name the sample only as *"`samples/SampleMinimalApi` at [Darker#437](https://github.com/BrighterCommand/Darker/pull/437), until merged"* — it must not say the sample is released or link a `master` path that does not yet hold the code (obligations 9 and 11). Task 4.6 states the dependency in its record; the page's link to the merged sample waits for the merge, and whichever task lands after it (4.6 if #437 has merged by then, otherwise a later edit) changes the wording. No defect-ledger row: nothing written said otherwise — `design.md` § 7's "Telemetry: no" is still true at the tag, and "no page waits" still holds, since the page ships on its inline blocks.
+
+### Task 4.3
+
+Measured 2026-12-25 at `f69fa52` against `Paramore.Darker`, `…Extensions.DependencyInjection`, `…Extensions.Diagnostics` and `…Caching` 5.0.0 with `OpenTelemetry.Extensions.Hosting`, `…Exporter.InMemory` and `…Instrumentation.AspNetCore` 1.20.1 (`PackageReference` only), SDK 9.0.100, each run twice with identical results; evidence verbatim in `probe/p16-telemetry.md`.
+
+- **As emitted.** Source and meter `paramore.darker`. Query span `"<Type.Name> query"`, `Internal`; tags `paramore.darker.queryid` (only on `Query<TResult>`), `paramore.darker.querytype` (full name), `paramore.darker.operation` = `query`, `paramore.darker.query_body` (on by default), `spancontext.*` from the `Bag`, `error.type` on failure; one event per step named by CLR type (`` QueryDbSpanDecoratorAsync`2 ``) with `paramore.darker.handlername`/`handlertype`/`is_sink`, plus `exception`. Db span `"select shop orders"`, `Client`, child of the query span; `db.system`, `db.name`, `db.operation`, `db.sql.table`. Metrics `paramore.darker.query.duration` and `db.client.operation.duration` (histograms, `s`, default bounds `[0, 5, … 10000]`, so all 8 points fell in `(0, 5]`), `paramore.darker.cache.requests` (counter, `miss`/`hit`).
+- **(a)** No `AddDarkerInstrumentation()` → 0 spans, 0 metrics; `AddSource("paramore.darker")` alone → 0 (no `IAmADarkerTracer`). **Control:** with it → 6 spans, 2 metric streams.
+- **(b)** `WithTracing` before `WithMetrics` → 6 spans, **0 metrics**, no warning; **control:** `WithMetrics` first → both. Metrics need the call on both builders.
+- **(c)** ASP.NET Core without `AddAspNetCoreInstrumentation()` (default logging) → the request activity is unrecorded, 0 spans, 0 metrics; **control:** with it → server → query → db, 3 spans. `AlwaysOnSampler` restores the Darker spans (parent unexported); no logging providers → no request activity, spans as roots. Reproduced in a console with a `new Activity` at `ActivityTraceFlags.None` (0 spans) against `Recorded` (2).
+- **(d)** Decorator not registered: `ValidatePipelines()` stops the host with `PipelineValidationException` (two `[DecoratorResolvable]`); without validation every decorated call throws `ConfigurationException`, recorded on the query span. **Control:** registered → starts, both spans.
+- **(f)** ADR 0018's `Sdk.Create…Builder()` wiring beside `services.AddDarker()` → 0 spans, 0 metrics. ADR 0018's DB tag names (`db.namespace`, `db.operation.name`) are not what is emitted — upstream text, recorded in the probe, no ledger row.
 
 ## Friction ledger
 
