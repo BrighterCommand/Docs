@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (56 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (57 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -391,7 +391,7 @@ two deferred links from Phase 2. **Order:** 4.1 first; 4.2–4.5 independent; pa
   - Output: `spec/020-darker_v5_bump/probe/p16-telemetry.md`: the span name, kind and tags for a query and for a `[QueryDbSpan]` step, and the metric names — as emitted, not as the ADR states; **control:** without `AddDarkerInstrumentation` no Darker span is exported
   - Notes: attribute names are what a reader copies, so they come from the run
 
-- [ ] **Task 4.4:** Probe the request scope with a control
+- [x] **Task 4.4:** Probe the request scope with a control
   - Input: `SampleMinimalApi/Program.cs:12–16,39–40`; `release_notes.md` spec 015 at the tag; scratch project
   - Output: `spec/020-darker_v5_bump/probe/p17-request-scope.md`: the `DbContext` instance in the handler equals the one in the endpoint with `AddDarkerRequestScope()`; **control:** without it the instances differ; and `ScopeAffinity.AlwaysNew` with two concurrent queries does not share
   - Notes: the sample's own comment makes this claim; the page re-measures it
@@ -1261,6 +1261,16 @@ Measured 2026-12-25 at `f69fa52` against `Paramore.Darker`, `…Extensions.Depen
 - **(c)** ASP.NET Core without `AddAspNetCoreInstrumentation()` (default logging) → the request activity is unrecorded, 0 spans, 0 metrics; **control:** with it → server → query → db, 3 spans. `AlwaysOnSampler` restores the Darker spans (parent unexported); no logging providers → no request activity, spans as roots. Reproduced in a console with a `new Activity` at `ActivityTraceFlags.None` (0 spans) against `Recorded` (2).
 - **(d)** Decorator not registered: `ValidatePipelines()` stops the host with `PipelineValidationException` (two `[DecoratorResolvable]`); without validation every decorated call throws `ConfigurationException`, recorded on the query span. **Control:** registered → starts, both spans.
 - **(f)** ADR 0018's `Sdk.Create…Builder()` wiring beside `services.AddDarker()` → 0 spans, 0 metrics. ADR 0018's DB tag names (`db.namespace`, `db.operation.name`) are not what is emitted — upstream text, recorded in the probe, no ledger row.
+
+### Task 4.4
+
+Measured 2026-12-25 at `4e1aafb` against `Paramore.Darker`, `…Extensions.DependencyInjection` and `…Extensions.AspNetCore` 5.0.0 (`PackageReference` only), SDK 9.0.100, a `WebApplication` on Kestrel `127.0.0.1:0` per scenario, 19 scenarios each run twice with identical verdicts; evidence verbatim in `probe/p17-request-scope.md`. A Scoped `RequestCorrelation` (`Guid`) stands in for the `DbContext`, and a Scoped guard that throws on overlapping use stands in for its concurrency check (p12 measured a real `DbContext`).
+
+- **Case:** `AddDarkerRequestScope()` + `HandlerLifetime = Scoped` → the handler's instance is the endpoint's, `ExecuteAsync` and `Execute` alike (SAME ×3, Production and Development). **Control:** without `AddDarkerRequestScope()` → DIFFERENT ×3. With the default `HandlerLifetime` (**`Transient`**, not Singleton as the brief had it; `DarkerOptions.cs`) → DIFFERENT and one `AdoptionDiagnostics` Warning.
+- **Order.** `AddDarkerRequestScope()` after `AddDarker` still shares at runtime, with or without `ValidatePipelines()` on the chain. It matters to validation only (the snapshot): Transient + reverse + validation starts with *"found no problems"* and silently does not share, where the right order stops the host with `[InertScopeAffinity]`; with `DefaultScopeAffinity = JoinAmbient` the reverse order reports the existing provider missing. The page's "before the chain, so `ValidatePipelines()` sees it" is the measured reason; it must not say the order changes runtime behaviour.
+- **Concurrency.** `JoinAmbient`: two queries under `Task.WhenAll` share the Scoped instance and one handler instance; the stand-in throws on 1 of 2. `AddDarkerRequestScope(ScopeAffinity.AlwaysNew)` → SEPARATE, no exception, validates clean. `ScopeAffinity` (`Paramore.Darker`; `AlwaysNew`, `JoinAmbient` — names as the task text) is set only at registration (`AddDarkerRequestScope(affinity)`, `AddDarkerScopeProvider<T>(affinity)`, `DarkerOptions.DefaultScopeAffinity`), read once when the processor is built: **no per-query affinity**, so `AlwaysNew` also stops a single query sharing with the endpoint.
+- **Singleton handler** (set explicitly): Production → one captured instance for the app's life plus one Warning; Development → host build fails, *"Cannot consume scoped service 'RequestCorrelation' from singleton …"*; with `ValidatePipelines()` → `[InertScopeAffinity]` error plus one `[CaptiveDependency]` warning per Scoped parameter. `PipelineValidationException`'s first line counts errors only (*"failed with 1 error(s)"*) but lists warnings too (5 lines).
+- No § *Defect ledger* row: no written artefact states a fact the run contradicts; the brief's default-lifetime slip is corrected in the probe.
 
 ## Friction ledger
 
