@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (57 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (58 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -396,7 +396,7 @@ two deferred links from Phase 2. **Order:** 4.1 first; 4.2–4.5 independent; pa
   - Output: `spec/020-darker_v5_bump/probe/p17-request-scope.md`: the `DbContext` instance in the handler equals the one in the endpoint with `AddDarkerRequestScope()`; **control:** without it the instances differ; and `ScopeAffinity.AlwaysNew` with two concurrent queries does not share
   - Notes: the sample's own comment makes this claim; the page re-measures it
 
-- [ ] **Task 4.5:** Probe startup validation with controls
+- [x] **Task 4.5:** Probe startup validation with controls
   - Input: ADR 0025; `PipelineValidationExtensions.cs`; scratch project
   - Output: `spec/020-darker_v5_bump/probe/p18-validate-pipelines.md`: an unregistered decorator throws `PipelineValidationException` at host start with `throwOnError: true` and only logs with `false`; **control:** a correct registration starts; and an `internal` handler registered explicitly runs but fails validation
   - Notes: depends on probe p6's wording
@@ -1271,6 +1271,17 @@ Measured 2026-12-25 at `4e1aafb` against `Paramore.Darker`, `…Extensions.Depen
 - **Concurrency.** `JoinAmbient`: two queries under `Task.WhenAll` share the Scoped instance and one handler instance; the stand-in throws on 1 of 2. `AddDarkerRequestScope(ScopeAffinity.AlwaysNew)` → SEPARATE, no exception, validates clean. `ScopeAffinity` (`Paramore.Darker`; `AlwaysNew`, `JoinAmbient` — names as the task text) is set only at registration (`AddDarkerRequestScope(affinity)`, `AddDarkerScopeProvider<T>(affinity)`, `DarkerOptions.DefaultScopeAffinity`), read once when the processor is built: **no per-query affinity**, so `AlwaysNew` also stops a single query sharing with the endpoint.
 - **Singleton handler** (set explicitly): Production → one captured instance for the app's life plus one Warning; Development → host build fails, *"Cannot consume scoped service 'RequestCorrelation' from singleton …"*; with `ValidatePipelines()` → `[InertScopeAffinity]` error plus one `[CaptiveDependency]` warning per Scoped parameter. `PipelineValidationException`'s first line counts errors only (*"failed with 1 error(s)"*) but lists warnings too (5 lines).
 - No § *Defect ledger* row: no written artefact states a fact the run contradicts; the brief's default-lifetime slip is corrected in the probe.
+
+### Task 4.5
+
+Measured 2026-12-25 at `4bfea3c` against `Paramore.Darker` and `…Extensions.DependencyInjection` 5.0.0 with `Microsoft.Extensions.Hosting` 9.0.0 (`PackageReference` only; p6's set), SDK 9.0.100, a `Host.CreateApplicationBuilder()` console host per scenario, 14 scenarios each run twice (identical but for two elapsed times); evidence verbatim in `probe/p18-validate-pipelines.md`, wording shared with p6.
+
+- **Where.** `ValidatePipelines(this IDarkerHandlerBuilder, bool throwOnError = true)` returns the builder; neither the call nor `Build()` throws. `PipelineValidationException` (`Paramore.Darker.PipelineValidation`) comes out of `host.StartAsync()`, from `PipelineValidationResult.ThrowIfInvalid()`, before any query.
+- **(i)** `[QueryLoggingAttributeAsync(1)]` without `AddJsonQueryLogging()` → `Pipeline validation failed with 1 error(s):` / `[DecoratorResolvable] Handler 'GetOrderHandler': … uses 'QueryLoggingDecoratorAsync<,>', which is not registered. Register it with the container.` With `throwOnError: false` → the same finding logged at `Error`, category `…Extensions.DependencyInjection.DarkerValidationHostedService`, template `Pipeline validation [{RuleId}] {Source}: {Message}`; the host starts and the first query throws p6's runtime `ConfigurationException`. **(ii) Control:** `AddJsonQueryLogging()` → starts, `Pipeline validation found no problems` at `Debug`, the query runs through the decorator.
+- **(iii)** An `internal` handler registered explicitly runs (`7`); with `ValidatePipelines()` → `[HandlerPublic] … is not public. Make it public, because a handler is the public facade of a module.`; with `false` → logged, runs. **Control:** the same handler `public` → clean, runs. A `public` handler nested in an `internal` class fails too (`IsVisible`); an internal handler under `AddHandlersFromAssemblies` is never registered, so no rule sees it and the query throws *"No async handler registered …"*.
+- **(iv)** One exception lists every finding (`2 error(s)`, two lines); the count is errors only, warnings are listed after them (p17). `provider.ValidateAll()` returns the same findings without throwing.
+- **(v)** Every failure is `PipelineValidationException` at start or `ConfigurationException` at first query; the V4 decorator exception is not among the 5.0.0 assemblies' exception types (reflection: `AmbientScopeSourceException`, `ConfigurationException`, `RoutingException`, `PipelineValidationException`). `symbolcheck` reads `contents/` only (`PAGES_DIR`; a `spec/` path exits 2, *"not a page under contents/"*); p18 does not name the identifier anyway.
+- No § *Defect ledger* row: no written artefact states a fact the run contradicts.
 
 ## Friction ledger
 
