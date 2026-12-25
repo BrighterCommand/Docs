@@ -157,6 +157,7 @@
   * [Query Pipeline Policies](/contents/QueryPipelinePolicies.md)
   * [Darker and Brighter Pipelines](/contents/DarkerAndBrighterPipelines.md)
   * [Caching Query Results](/contents/DarkerCaching.md)
+  * [Darker Telemetry](/contents/DarkerTelemetry.md)
 * [Query Patterns](/contents/QueryPatterns.md)
   * [Parameterized Query Patterns](/contents/ParameterizedQueryPatterns.md)
   * [Pagination Query Patterns](/contents/PaginationQueryPatterns.md)

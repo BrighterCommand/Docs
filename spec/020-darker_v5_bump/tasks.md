@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (58 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (59 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -401,7 +401,7 @@ two deferred links from Phase 2. **Order:** 4.1 first; 4.2–4.5 independent; pa
   - Output: `spec/020-darker_v5_bump/probe/p18-validate-pipelines.md`: an unregistered decorator throws `PipelineValidationException` at host start with `throwOnError: true` and only logs with `false`; **control:** a correct registration starts; and an `internal` handler registered explicitly runs but fails validation
   - Notes: depends on probe p6's wording
 
-- [ ] **Task 4.6:** Write `contents/DarkerTelemetry.md`
+- [x] **Task 4.6:** Write `contents/DarkerTelemetry.md`
   - Input: `design.md` § 8.3; probe p16; task 4.2's answer; `contents/Telemetry.md` (Brighter) for cross-link
   - Output: the page exists with banner `… Prerequisites: [Query Pipeline and Decorators](/contents/QueryPipeline.md)`, five `## Step N:` headings plus `## Further Reading`, blocks `BUILT`, ~150 lines; the page links `[Telemetry](/contents/Telemetry.md)` and **Caching Query Results** (which now exists)
   - Notes: the file name begins `Darker…` because `Telemetry.md` is Brighter's
@@ -1282,6 +1282,10 @@ Measured 2026-12-25 at `4bfea3c` against `Paramore.Darker` and `…Extensions.De
 - **(iv)** One exception lists every finding (`2 error(s)`, two lines); the count is errors only, warnings are listed after them (p17). `provider.ValidateAll()` returns the same findings without throwing.
 - **(v)** Every failure is `PipelineValidationException` at start or `ConfigurationException` at first query; the V4 decorator exception is not among the 5.0.0 assemblies' exception types (reflection: `AmbientScopeSourceException`, `ConfigurationException`, `RoutingException`, `PipelineValidationException`). `symbolcheck` reads `contents/` only (`PAGES_DIR`; a `spec/` path exits 2, *"not a page under contents/"*); p18 does not name the identifier anyway.
 - No § *Defect ledger* row: no written artefact states a fact the run contradicts.
+
+### Task 4.6
+
+`contents/DarkerTelemetry.md` written (189 lines against the ~150 estimate, the surplus tables and prose; five `## Step N:` headings, `## Further Reading`). **4 C# blocks, all BUILT, +4 baseline rows** (ordinals 1–4; the two `bash` install blocks are not C#). Every block compiled alone against the released 5.0.0 packages (`OpenTelemetry` 1.20.1) in a scratch project, blocks 5–6 of the page (handler and `RegisterDecorator`) also run with an in-memory exporter. Every span, tag and metric name is probe p16's as-emitted, not ADR 0018's (`db.name`/`db.operation`, not `db.namespace`/`db.operation.name`); `WithMetrics` precedes `WithTracing` in the wiring blocks against design §8.3's step order, as p16 control (b) requires. The page claims nothing about `InstrumentationOptions`, `query_body` suppression, histogram buckets beyond the measured fact, or console-exporter output. **The sample is not linked as released:** Darker#437 appears only in Further Reading, as unmerged. **`blockcheck` needed `OpenTelemetry.Exporter.Console` 1.19.1 in `refs.csproj` and `refs-v4.csproj`** (both, the drift check requires the mirror); the pin is the Brighter 10.8.2 line already used there, so the page's install block names 1.20.1, which the scratch build used, and the gate compiles at 1.19.1; the API is the same. Baseline `ref` column = `7e0b099`, the commit the blocks were measured on top of. `SUMMARY.md`: `darker/querypipeline/darkertelemetry`, 3 segments (task 4.10's entry, landed with the page so it is never an orphan).
 
 ## Friction ledger
 
