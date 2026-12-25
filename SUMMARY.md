@@ -153,6 +153,7 @@
 * [How to Implement a Query Handler](/contents/ImplementAQueryHandler.md)
   * [Query Handler Dependencies](/contents/QueryHandlerDependencies.md)
   * [Testing Query Handlers](/contents/TestingQueryHandlers.md)
+  * [Sharing the Request Scope with Darker](/contents/DarkerRequestScope.md)
 * [Query Pipeline and Decorators](/contents/QueryPipeline.md)
   * [Query Pipeline Policies](/contents/QueryPipelinePolicies.md)
   * [Darker and Brighter Pipelines](/contents/DarkerAndBrighterPipelines.md)

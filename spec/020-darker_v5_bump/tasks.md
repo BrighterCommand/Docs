@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (59 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (60 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -406,7 +406,7 @@ two deferred links from Phase 2. **Order:** 4.1 first; 4.2–4.5 independent; pa
   - Output: the page exists with banner `… Prerequisites: [Query Pipeline and Decorators](/contents/QueryPipeline.md)`, five `## Step N:` headings plus `## Further Reading`, blocks `BUILT`, ~150 lines; the page links `[Telemetry](/contents/Telemetry.md)` and **Caching Query Results** (which now exists)
   - Notes: the file name begins `Darker…` because `Telemetry.md` is Brighter's
 
-- [ ] **Task 4.7:** Write `contents/DarkerRequestScope.md`
+- [x] **Task 4.7:** Write `contents/DarkerRequestScope.md`
   - Input: `design.md` § 8.4; probe p17; `SampleMinimalApi/Program.cs`
   - Output: the page exists with the two-link banner from design § 8.4, five `## Step N:` headings plus `## Further Reading` linking the sample path `Darker/samples/SampleMinimalApi/`; blocks `BUILT`; ~150 lines
   - Notes: `AddDarkerRequestScope()` is shown **before** `AddDarker`, per the README at the tag
@@ -1286,6 +1286,10 @@ Measured 2026-12-25 at `4bfea3c` against `Paramore.Darker` and `…Extensions.De
 ### Task 4.6
 
 `contents/DarkerTelemetry.md` written (189 lines against the ~150 estimate, the surplus tables and prose; five `## Step N:` headings, `## Further Reading`). **4 C# blocks, all BUILT, +4 baseline rows** (ordinals 1–4; the two `bash` install blocks are not C#). Every block compiled alone against the released 5.0.0 packages (`OpenTelemetry` 1.20.1) in a scratch project, blocks 5–6 of the page (handler and `RegisterDecorator`) also run with an in-memory exporter. Every span, tag and metric name is probe p16's as-emitted, not ADR 0018's (`db.name`/`db.operation`, not `db.namespace`/`db.operation.name`); `WithMetrics` precedes `WithTracing` in the wiring blocks against design §8.3's step order, as p16 control (b) requires. The page claims nothing about `InstrumentationOptions`, `query_body` suppression, histogram buckets beyond the measured fact, or console-exporter output. **The sample is not linked as released:** Darker#437 appears only in Further Reading, as unmerged. **`blockcheck` needed `OpenTelemetry.Exporter.Console` 1.19.1 in `refs.csproj` and `refs-v4.csproj`** (both, the drift check requires the mirror); the pin is the Brighter 10.8.2 line already used there, so the page's install block names 1.20.1, which the scratch build used, and the gate compiles at 1.19.1; the API is the same. Baseline `ref` column = `7e0b099`, the commit the blocks were measured on top of. `SUMMARY.md`: `darker/querypipeline/darkertelemetry`, 3 segments (task 4.10's entry, landed with the page so it is never an orphan).
+
+### Task 4.7
+
+`contents/DarkerRequestScope.md` written (123 lines against ~150; five `## Step N:` headings, `## Further Reading` linking `Darker/samples/SampleMinimalApi/`, which exists at 5.0.0). H1 *Sharing the Request Scope with Darker*, the link text task 4.11 uses. **2 C# blocks, both BUILT, +2 baseline rows** (the install block is `bash`). Each compiled alone against 5.0.0; block 1 also run with a control (ids match with `AddDarkerRequestScope()`, differ without). Corrects the brief: the default `HandlerLifetime` is **Transient**, not Singleton (probe p17). The page says registration order matters only to the snapshot `ValidatePipelines()` reads, never that it changes runtime sharing. Left out because unmeasured: EF Core's concurrency exception type, any advice beyond "a `DbContext` is not thread-safe", and anything about `AddBrighterRequestScope()` beyond the README's "independent" wording (Step 5 is prose, no block). `SUMMARY.md`: `darker/implementaqueryhandler/darkerrequestscope`, 3 segments.
 
 ## Friction ledger
 
