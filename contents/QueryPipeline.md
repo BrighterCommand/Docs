@@ -902,6 +902,7 @@ Always pass the `CancellationToken` through the pipeline to allow graceful cance
 ## Further Reading
 
 - [Query Pipeline Policies](/contents/QueryPipelinePolicies.md) - Configuring the Polly policies decorators use
+- [Caching Query Results](/contents/DarkerCaching.md) - Answering a repeated query from a cache with `[CacheableQueryAttributeAsync]`
 - [Darker and Brighter Pipelines](/contents/DarkerAndBrighterPipelines.md) - Where the two pipelines agree and differ
 - [Implementing a Query Handler](/contents/ImplementAQueryHandler.md) - Learn how to implement query handlers that use decorators
 - [Basic Configuration](/contents/DarkerBasicConfiguration.md) - Configure Darker with policies and decorators

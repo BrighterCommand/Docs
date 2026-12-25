@@ -623,6 +623,7 @@ public class SalesStatistics
 ## Further Reading
 
 - [Query Result Types](/contents/QueryResultTypes.md) - What a query can return, and what each choice costs
+- [Streaming Queries](/contents/DarkerStreamingQueries.md) - Reading a query's results item by item with `IStreamQuery`
 - [Query Object Validation](/contents/QueryObjectValidation.md) - Keeping an invalid query away from a handler
 - [Implementing a Query Handler](/contents/ImplementAQueryHandler.md) - Learn how to create handlers for your queries
 - [Query Pipeline](/contents/QueryPipeline.md) - Understanding decorators and middleware for queries

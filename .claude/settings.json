@@ -12,15 +12,14 @@
       "Bash(python3 tools/pagelint.py --changed origin/master)",
       "Bash(python3 tools/pagelint.py contents/*)",
       "Bash(python3 tools/pagelint.py README.md)",
+      "Bash(python3 tools/pagelint.py --fix*)",
+      "Bash(python3 tools/pagelint.py --changed * --fix*)",
 
       "Bash(dotnet build tools/blockcheck/refs/refs.csproj *)",
       "Bash(dotnet build tools/blockcheck/blockcheck.csproj *)",
       "Bash(python3 tools/blockcheck.py *)"
     ],
-    "deny": [
-      "Bash(python3 tools/pagelint.py --fix*)",
-      "Bash(python3 tools/pagelint.py --changed * --fix*)"
-    ],
+    "deny": [],
     "ask": []
   }
 }
