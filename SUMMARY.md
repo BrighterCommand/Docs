@@ -146,6 +146,7 @@
 
 * [Darker Basic Configuration](/contents/DarkerBasicConfiguration.md)
   * [Darker Configuration Reference](/contents/DarkerConfigurationReference.md)
+  * [Darker Startup Pipeline Validation](/contents/DarkerStartupPipelineValidation.md)
 * [Queries and Query Objects](/contents/QueriesAndQueryObjects.md)
   * [Query Result Types](/contents/QueryResultTypes.md)
   * [Query Object Validation](/contents/QueryObjectValidation.md)

@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (60 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (61 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -411,7 +411,7 @@ two deferred links from Phase 2. **Order:** 4.1 first; 4.2–4.5 independent; pa
   - Output: the page exists with the two-link banner from design § 8.4, five `## Step N:` headings plus `## Further Reading` linking the sample path `Darker/samples/SampleMinimalApi/`; blocks `BUILT`; ~150 lines
   - Notes: `AddDarkerRequestScope()` is shown **before** `AddDarker`, per the README at the tag
 
-- [ ] **Task 4.8:** Write `contents/DarkerStartupPipelineValidation.md`
+- [x] **Task 4.8:** Write `contents/DarkerStartupPipelineValidation.md`
   - Input: `design.md` § 8.5; probes p6, p18; `contents/PipelineValidation.md` (Brighter's page for the same feature)
   - Output: the page exists, four `## Step N:` headings plus `## Further Reading`, banner as design § 8.5, blocks `BUILT`, links `[Pipeline Validation](/contents/PipelineValidation.md)`; ~120 lines
   - Notes: replaces V4's `MissingHandlerDecoratorException` advice with observed behaviour
@@ -420,7 +420,7 @@ two deferred links from Phase 2. **Order:** 4.1 first; 4.2–4.5 independent; pa
   - Input: `design.md` § 8.6; probe p5's decision; probes p16–p18
   - Output: `## Darker Request Scope Options`, `## Darker Pipeline Validation Options`, `## Darker Telemetry Options`; the page now has five unique qualified `##` headings plus *Further Reading* (`grep -c '^## ' contents/DarkerConfigurationReference.md`); `pagelint` 0 errors
 
-- [ ] **Task 4.10:** Nest the three pages in `SUMMARY.md`
+- [x] **Task 4.10:** Nest the three pages in `SUMMARY.md`
   - Input: `design.md` § 6
   - Output: the three entries nested under *Darker Basic Configuration*, *How to Implement a Query Handler* and *Query Pipeline and Decorators* as in the design; `python3 tools/urlmap.py | grep -E 'darkertelemetry|darkerrequestscope|darkerstartuppipelinevalidation'` prints three paths of 3 segments; `.gitbook.yaml` diff empty; `python3 tools/urlmap.py` shape line still `deepest 4 of 4` or less
   - Notes: sub-topic nesting
@@ -1290,6 +1290,10 @@ Measured 2026-12-25 at `4bfea3c` against `Paramore.Darker` and `…Extensions.De
 ### Task 4.7
 
 `contents/DarkerRequestScope.md` written (123 lines against ~150; five `## Step N:` headings, `## Further Reading` linking `Darker/samples/SampleMinimalApi/`, which exists at 5.0.0). H1 *Sharing the Request Scope with Darker*, the link text task 4.11 uses. **2 C# blocks, both BUILT, +2 baseline rows** (the install block is `bash`). Each compiled alone against 5.0.0; block 1 also run with a control (ids match with `AddDarkerRequestScope()`, differ without). Corrects the brief: the default `HandlerLifetime` is **Transient**, not Singleton (probe p17). The page says registration order matters only to the snapshot `ValidatePipelines()` reads, never that it changes runtime sharing. Left out because unmeasured: EF Core's concurrency exception type, any advice beyond "a `DbContext` is not thread-safe", and anything about `AddBrighterRequestScope()` beyond the README's "independent" wording (Step 5 is prose, no block). `SUMMARY.md`: `darker/implementaqueryhandler/darkerrequestscope`, 3 segments.
+
+### Tasks 4.8 and 4.10
+
+`contents/DarkerStartupPipelineValidation.md` written (171 lines against ~120: four complete C# blocks with their `using`s; four `## Step N:` headings, `## Further Reading`). **4 C# blocks, all BUILT, +4 baseline rows**; three `text` blocks hold the messages as emitted (p18). Each C# block compiled alone against 5.0.0 and blocks 2–4 were run. It does not name the V4 exceptions (symbolcheck 0 findings). `AddDarkerRequestScope()` stays prose (it lives in the AspNetCore package, outside this probe's project), and no claim is made that a decorator registered after `ValidatePipelines()` goes unseen, which p17 measured only for scope configuration. **Task 4.10** is done by the page commits themselves: each page's entry was nested in the commit that added it so none was ever an orphan: `darker/darkerbasicconfiguration/darkerstartuppipelinevalidation`, `darker/implementaqueryhandler/darkerrequestscope`, `darker/querypipeline/darkertelemetry` — 3 segments each, `urlmap --check-shape` deepest 4 of 4, `.gitbook.yaml` diff empty. **Gates after the three pages, at this commit:** linkcheck 179 files / 0 · pagelint 0 errors / 88 warnings / 169 pages · `--plant` 9 of 9 · blockcheck **1035 blocks: 924 BUILT, 82 FAILED, 29 SKIPPED, 0 findings, baseline 924** (n = b = **+10**: 4 + 2 + 4; the opening's estimate was ≈ 13) · symbolcheck 29 / 14 / 168 pages · versioncheck 0 of 18 · optioncheck 0 / 59 / 538 (files scanned 168) · `--check-shape` 0 (168) · `--check-redirects` 0 (77) · `--verify` predicted 168, published 165 (3 unpublished: the Phase 4 pages). `tools/README.md` rows 1, 2, 3, 8, 9 moved in this commit (the two earlier page commits left them at their previous figures; the full figures are reconciled by task 4.15). Baseline `ref` columns for 4.7 and 4.8 are the commit each was measured on top of.
 
 ## Friction ledger
 
