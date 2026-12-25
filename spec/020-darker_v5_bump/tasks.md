@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (54 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (55 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -381,7 +381,7 @@ two deferred links from Phase 2. **Order:** 4.1 first; 4.2–4.5 independent; pa
   - Input: obligations 1, 6, 7; `design.md` § 10 "After Phase 4"
   - Output: `### Phase 4 opening` in § Phase notes, with the path list since the Phase 3 close and the prediction table
 
-- [ ] **Task 4.2:** Ask the maintainer per page about samples (Q6) for telemetry
+- [x] **Task 4.2:** Ask the maintainer per page about samples (Q6) for telemetry
   - Input: `design.md` § 7
   - Output: the question for `DarkerTelemetry.md` and the answer recorded in § Phase notes
   - Notes: `DarkerRequestScope.md` and `DarkerStartupPipelineValidation.md` link to `SampleMinimalApi` as it is — no ask
@@ -1230,6 +1230,26 @@ Deltas against the values measured at `04cce2c` (§ *Phase 4 opening*; obligatio
 | optioncheck | 0 mismatches / 59 tables / 538 rows; 165 files scanned | **0 / 59 / 538**, unchanged; files scanned **168** (+3) | probe p5 (§ Defect ledger row 13): task 4.9 writes its three sections as prose lists with no `optioncheck` marker, as 3.9 did, so no table is counted; a marked Darker table would fail `THE TYPE IS GONE` | |
 | urlmap `--verify` | predicted 165, published 165, 165 agree | **predicted 168, published 165, 165 agree** — exit 1 until GitBook publishes the merge, then **168 agree** (task 4.16) | three `SUMMARY.md` entries add three predicted paths (§ *Phase 4 counts*, `SUMMARY.md` row); `--verify` compares the live site and is not in CI | |
 | `--check-shape` / `--check-redirects` | 0 failures (165 pages, 12 sections, deepest 4 of 4, widest 12 of 20) / 0 failures (77 entries, 7858 bytes) | **0 failures — 168 pages, 12 sections, deepest 4 of 4, widest 12 of 20** / **unchanged — 77 entries, 7858 bytes** | sub-topic nesting at 3 segments adds no top-level entry and no depth; no existing URL moves, so `.gitbook.yaml` and `urlmap --redirects` gain nothing | |
+
+### Task 4.2 — samples (Q6), asked 2026-12-25
+
+Put to the maintainer for `DarkerTelemetry.md` alone (task 4.2's Notes: the request-scope and startup-validation pages link `SampleMinimalApi` as it is), with the `design.md` § 7 survey re-run at the tag: `git -C ../Darker ls-tree -d --name-only 5.0.0 samples/` → `SampleMauiTestApp`, `SampleMinimalApi`; `git -C ../Darker grep -nlE 'AddDarkerInstrumentation|OpenTelemetry|QueryDbSpan' 5.0.0 -- samples` → no match (exit 1). Neither sample has telemetry, so reuse is impossible; `SampleMinimalApi` already carries the pipeline (`[QueryLoggingAttributeAsync(1)]`, `[UseResiliencePipelineAttributeAsync(2, …)]` on `GetPeopleQueryHandler`) that a database-span step would extend.
+
+| Page | Answer | Consequence |
+|---|---|---|
+| `DarkerTelemetry.md` | **Extend `SampleMinimalApi`**, by a PR to Darker | [Darker#437](https://github.com/BrighterCommand/Darker/pull/437), branch `sample/minimal-api-telemetry`, head `3406f97`, **OPEN, not merged** (`gh pr view 437 --json state,mergedAt` → `OPEN`, `null`) |
+
+**What #437 adds**, and nothing outside `samples/SampleMinimalApi/` and `test/Paramore.Darker.SampleMinimalApi.Tests/` (`gh pr diff 437`):
+
+- `Program.cs`: `AddOpenTelemetry().ConfigureResource(…).WithMetrics(m => m.AddDarkerInstrumentation().AddConsoleExporter()).WithTracing(t => t.AddAspNetCoreInstrumentation().AddDarkerInstrumentation().AddConsoleExporter())` — tracing and metrics to the console, `AddDarkerInstrumentation()` on **both** builders, `WithMetrics` **before** `WithTracing` (the tracing call adds the metrics-from-spans processor only if the meter registrations are already in the collection; `DarkerTracerBuilderExtensions.cs` at 5.0.0 tests `services.Any(… IAmADarkerQueryMeter …)` inside `ConfigureServices`).
+- `AddAspNetCoreInstrumentation()` (`OpenTelemetry.Instrumentation.AspNetCore`) is **required**, not decoration: without it ASP.NET Core's request activity is unrecorded and the default parent-based sampler drops every Darker span beneath it.
+- `GetPeopleQueryHandler` gains `[QueryDbSpanAttributeAsync(3, DbSystem.Other, "people", "person", "select")]` as the innermost step, which needs `darker.RegisterDecorator(typeof(QueryDbSpanDecoratorAsync<,>))` — no `Add…()` call registers it, and without it `ValidatePipelines()` fails at startup with `[DecoratorResolvable]`. `RegisterDecorator` returns `IQueryProcessorExtensionBuilder`, so the chain is broken into a `darker` local with `ValidatePipelines()` last (the p15 shape).
+- `SampleMinimalApi.csproj`: a `ProjectReference` to `Paramore.Darker.Extensions.Diagnostics`, `OpenTelemetry.Extensions.Hosting` at its central version, and `OpenTelemetry.Exporter.Console` and `OpenTelemetry.Instrumentation.AspNetCore` by `VersionOverride="1.20.1"`; `Directory.Packages.props` untouched.
+- Two tests, a case and its control: `GET /people` records a `GetPeopleQuery query` span with one Client child `select people person`; `GET /people/1` (no database-span step) records a query span with no database child.
+
+Each of those claims is the PR author's, made against a local build of `src/` past 5.0.0 (the sample uses `ProjectReference`); task 4.3 re-measures every one that the page will make against the released packages (`probe/p16-telemetry.md`).
+
+**Consequence for the page — an open dependency, not a defect.** Until #437 merges, the sample path exists on no branch a reader can clone. `DarkerTelemetry.md` therefore teaches from inline blocks built against the released 5.0.0 packages, and may name the sample only as *"`samples/SampleMinimalApi` at [Darker#437](https://github.com/BrighterCommand/Darker/pull/437), until merged"* — it must not say the sample is released or link a `master` path that does not yet hold the code (obligations 9 and 11). Task 4.6 states the dependency in its record; the page's link to the merged sample waits for the merge, and whichever task lands after it (4.6 if #437 has merged by then, otherwise a later edit) changes the wording. No defect-ledger row: nothing written said otherwise — `design.md` § 7's "Telemetry: no" is still true at the tag, and "no page waits" still holds, since the page ships on its inline blocks.
 
 ## Friction ledger
 
