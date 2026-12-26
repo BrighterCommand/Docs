@@ -28,7 +28,7 @@ You will need the following NuGet packages to use Darker:
 - **Paramore.Darker** - Core library providing the `IQueryProcessor` and query handler infrastructure, including the JSON query logging and Polly resilience policy (retry, circuit breaker, fallback) decorators
 - **Paramore.Darker.Extensions.DependencyInjection** - Integration with `Microsoft.Extensions.DependencyInjection`, providing the `AddDarker` extension method and the `AddJsonQueryLogging`, `AddDefaultPolicies` and `AddPolicies` registrations
 
-In Darker V4, `AddDarker` came from `Paramore.Darker.AspNetCore`, and query logging and policies were separate packages. Those three packages have no V5 release:
+Before V5, `AddDarker` came from `Paramore.Darker.AspNetCore`, and query logging and policies were separate packages. Those three packages have no V5 release:
 
 ❌ **V4 — superseded**
 
