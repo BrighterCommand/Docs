@@ -99,6 +99,7 @@ That 53 is a historical set, not a census, and the difference is the point: meas
 2026-09-16, `grep -rlE '^> \*\*How-to\*\*' contents/` finds **57**, of which **6** use
 `## Step N:`. The four that arrived since were written under the ruling and the other
 53 predate it — so a rising count is the rule working, not the rule breaking.
+Measured again 2026-12-26: **62** pages typed How-to, of which **11** use `## Step N:`.
 
 ### SUMMARY.md Management
 
@@ -538,7 +539,7 @@ Exit code is 1 when anything is an error, 0 when clean or warnings only, 2 on ba
 arguments — the same contract as `linkcheck.py`, which it runs beside in
 `.github/workflows/docs.yml`.
 
-**Scope is `contents/` plus `README.md`, which is 143 pages.** The README is not a
+**Scope is `contents/` plus `README.md`, which is 169 pages** (measured 2026-12-26: `python3 tools/pagelint.py` ends `across 169 pages`; it read 143 when this rule was written). The README is not a
 documentation page — it is the site root — but GitBook publishes it, and its
 `description:` reaches a reader through `/llms.txt` exactly like any other page's. It
 therefore takes **rule 7 and nothing else**: a root page carries no banner, so rules 1

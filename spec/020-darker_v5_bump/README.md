@@ -1,7 +1,7 @@
 # Spec 020: Darker V5 Bump
 
 **Created:** 2026-12-10
-**Status:** Writing Phase
+**Status:** Accepted 2026-12-26 (maintainer approved the walk; `.accepted` written)
 
 > **Re-derive this README before executing it.** It was written before anyone looked — check every
 > count and every named gap against the tree, with the command beside the figure.
@@ -56,7 +56,7 @@ ruling that every V5 feature gets a page.
 ## Open questions
 
 All nine are in `requirements.md` § *Open questions*; Q1–Q7 and Q9 are ruled (2026-12-11), Q8 (when to pin the new
-packages) is open with a recommendation. The README's first draft assumed a `refs-v4` Darker pin; `refs-v4` is the AWS SDK
+packages) was closed by probe P2 (nine packages restore with 0 warnings, task 1.6). The README's first draft assumed a `refs-v4` Darker pin; `refs-v4` is the AWS SDK
 V4 second pin and Darker has one pin, in `refs.csproj`.
 
 ## Status Checklist
@@ -66,9 +66,9 @@ V4 second pin and Darker has one pin, in `refs.csproj`.
 - [x] Documentation outline created
 - [x] Outline reviewed and approved
 - [x] Writing tasks identified
-- [ ] Writing complete
-- [ ] Documentation reviewed
-- [ ] Spec closed
+- [x] Writing complete
+- [x] Documentation reviewed
+- [x] Spec closed
 
 ## Next Steps
 
@@ -83,3 +83,22 @@ V4 second pin and Darker has one pin, in `refs.csproj`.
 - `tools/README.md` is the authority on the gates and their expected numbers
 - Source code lives in `../Brighter` and `../Darker`, and is **read-only**
 - `SUMMARY.md` gets updated whenever a page is added, or the page is an orphan
+
+## State at Close
+
+Measured 2026-12-26 at Phase 5 (full walk in `tasks.md` § *Acceptance walk and backwards check*):
+
+| What | Command | At close |
+|---|---|---|
+| Pages with a Darker V4 banner | `grep -rlE 'Darker V4' contents/ \| wc -l` | **1**, a history sentence, not a banner (`DarkerBasicConfiguration.md:31`); banners: 0 |
+| Compile gate | `python3 tools/blockcheck.py --report` | **1036 blocks: 925 BUILT, 82 FAILED, 29 SKIPPED, 0 findings**, baseline 925 |
+| Pages | `python3 tools/pagelint.py` | **0 errors, 88 warnings, 169 pages** |
+| Links / navigation | `linkcheck`, `urlmap --verify` | **179 files, 0 faults**; **168 predicted = 168 published** |
+| Watchlist | `python3 tools/symbolcheck.py` | **0 findings**, 29 entries, 168 pages, 14 silenced; 4 `darker` rows |
+| Tasks | `grep -c '^- \[x\] \*\*Task' tasks.md` | against the totals line (76) |
+
+Open at close, for the maintainer: defect rows 52, 53 and 56 (`tasks.md` § *Defect ledger*).
+
+## Residual Gap
+
+The next spec starts from three acceptance criteria whose literal instruments read non-zero on met intent (AC1's history sentence, AC2's XML comment, `DarkerTelemetry.md`'s stale "not yet released" line for Darker #437) and from `QueryPipeline.md`, still 912 lines against the ~500-line guideline.
