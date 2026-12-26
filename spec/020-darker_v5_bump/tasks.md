@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 closed at `37f2ac1`; Phase 5 opened (73 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 closed at `37f2ac1`; Phase 5 opened (74 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -480,7 +480,7 @@ the closing. **The maintainer approves the walk and writes `.accepted`.**
   - Output: § Defect ledger complete: every defect with a *found by* column that distinguishes the instrument's wins (the pin, `pagelint` 23, `symbolcheck`) from the re-derivation's (D1, D4, D12), and the final state of each
   - Notes: obligation 2
 
-- [ ] **Task 5.5:** Write the friction ledger
+- [x] **Task 5.5:** Write the friction ledger
   - Input: the session record; spec 019's ledger for the numbering (it ended at 111)
   - Output: § Friction ledger rows numbered from **112**, each a fact (*what got in the way; what it cost; what would have prevented it*), including at minimum the `--fix` permission refusal, the 269.6 s blockcheck against the 12 s measured in scratch, and the `PROMPT.md` premise about `refs-v4`
   - Notes: the next spec inherits these
@@ -1351,6 +1351,28 @@ Measured 2026-12-26 at `e21197f` (working tree clean; `origin/master` still `761
 ## Friction ledger
 
 *(Rows from 112. Filled by task 5.5. Split candidates recorded during the phases: `QueryPipeline.md`, 889 lines when task 2.8 was written, **912** after it (`wc -l`; Python `len(lines)` agrees) — not split in Phase 2, per task 2.8's Notes.)*
+
+Task 5.5, written 2026-12-26. Spec 019's ledger ended at 111. Each row: *what got in the way; what it cost; what would have prevented it.*
+
+| # | What got in the way | Cost | What would have prevented it |
+|---|---|---|---|
+| 112 | The project permission file refused `pagelint --fix` (two `deny` rules in `.claude/settings.json`), so tasks 2.x that repair a page by tool had to edit by hand | one session of hand edits and a ledger row (42); lifted by the maintainer 2026-12-22 (`4e01c77`) | a deny rule that carries its own reason and expiry, and a task note saying "this task needs `--fix`" at the phase opening |
+| 113 | `blockcheck --report` took **269 s cold** (`327d023`, task 1.2) against the **12 s** measured in a warm scratch directory; the plan priced the gate on the scratch figure. Warm in later phases: about 15 s | a stalled first run and a wrong expectation of how often the gate can be run; Phase 4 learned to run it once, in the background | stating cold and warm times side by side in `tools/README.md` row 9, and measuring the gate where it will be run |
+| 114 | `PROMPT.md` and the plan said "`refs-v4` becomes a V5 pin?" | an unneeded question; `refs-v4` is the AWS V4 twin and Darker has one pin (defect row 14, task 1.7 mirrors) | reading `refs-v4.csproj`'s header before writing the question; probe P-series should include "what does this file do" |
+| 115 | The Phase 4 plan contradicted the probes four times: default `HandlerLifetime` is Transient not Singleton; `--verify` disagreed by 3 not 5; the reference page ends with 6 `##` headings not 5; probe number p19 was taken | four ledger rows (48–51 and p17/p20 renumbering); no page shipped wrong | re-deriving a plan's figures at the phase opening — task 4.1 did, which is why most were caught early. Make that a standing obligation |
+| 116 | Adding `OpenTelemetry.Exporter.Console` to `refs.csproj` failed with "refs-v4.csproj has drifted" until mirrored, and the refs `bin/` needed rebuilding (`dotnet build` for `refs`, `refs-v4`, `blockcheck`) | one failed run per pin change | the drift message already names the builds; a single `make`-style entry in `tools/README.md` that builds all three |
+| 117 | `baseline.tsv`'s `ref` column is "the commit the blocks were measured BUILT at", and a block cannot name the commit that adds it | a question per phase; Phase 4 used the parent `HEAD` (Task 4.8's entry) | one sentence in the baseline header stating the rule |
+| 118 | Parallel page-writing agents in one worktree: safe only when each is confined to one file and forbidden `git`/`blockcheck --report`; README row 9 then moved once (task 4.8) instead of per page, an obligation 13 lapse recorded in Task 4.15 | a documented lapse, no wrong figure | a batch-writing recipe in the spec skill: agents write, the orchestrator measures and commits |
+| 119 | The Darker sample PR (#437) needed an unplanned package (`OpenTelemetry.Instrumentation.AspNetCore`); its first test forced all spans recorded and passed while the real run exported nothing | a rewrite of the test with a control (p16's lesson) | probe the real host, with a control that can fail, before writing the test |
+| 120 | `Directory.Packages.props` in Darker is outside the samples-only exception | the PR used `VersionOverride` on the sample csproj | record `VersionOverride` as the pattern for future sample PRs, in the exception's text in `CLAUDE.md` |
+| 121 | Darker's TDD rules ask for a human-approval pause after each test; the sample agent did not pause (the PR review stood in) | none observed; process drift | brief a sample agent with the target repo's rule file, not only the task |
+| 122 | Acceptance criteria AC1, AC2 and AC9 were written as literal greps that return counts for intent-met states (a history sentence, an XML comment, Darker pages named without "darker") — defect rows 52–54 | three findings at close, each needing a maintainer ruling | writing each criterion with its grep run against the *expected* final state at design time (row 17 made this point for AC9 and the text was not carried into the criterion) |
+| 123 | The probe set numbering does not follow run order (p19 first; two files numbered 12; no p7) and `p12-dev-environment.md` records its package set only by reference | a reader of task 5.1's walk has to be told | allocate the next free number at the *start* of a probe and record `dotnet list package` in every probe file |
+| 124 | `tasks.md` Status line ("N of 76") and the checkbox count drift unless moved in every task commit | corrected twice in Phase 5 (the 5.1 commit left it at 69) | a gate that compares the Status line with `grep -c '^- \[x\] \*\*Task'` |
+| 125 | A Darker pull request merged during the session (#437) made a published-page sentence stale in tone | defect row 56, open | a Further Reading line that points at a *path* rather than a PR number, so it cannot go stale |
+
+**Split candidate (carried):** `QueryPipeline.md`, **912 lines** (`wc -l`), over the ~500-line guideline; not split in Phase 2, per task 2.8's Notes. **Other residual candidates for 5.7:** the permission-file residual from spec 019; `PolicyFallback.md`'s new Further Reading line points at `QueryPipelinePolicies.md`, which does not document Darker's `[FallbackPolicyAttributeAsync]` (that is in `QueryPipeline.md`) — a maintainer's call, asked 2026-12-26, unanswered.
+
 
 ## Acceptance walk and backwards check
 
