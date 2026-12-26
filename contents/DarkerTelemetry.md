@@ -184,6 +184,6 @@ These are the names Darker 5.0.0 emits, read from an in-memory exporter. Darker'
 - [Query Pipeline and Decorators](/contents/QueryPipeline.md) — how decorators and their steps form the pipeline the database span sits in
 - [Caching Query Results](/contents/DarkerCaching.md) — the caching decorator whose lookups `paramore.darker.cache.requests` counts
 - [Telemetry](/contents/Telemetry.md) — Brighter's spans, for the command side of the same trace
-- [Darker pull request #437](https://github.com/BrighterCommand/Darker/pull/437) adds this wiring to `SampleMinimalApi`; it is not yet released
+- [`SampleMinimalApi`](https://github.com/BrighterCommand/Darker/blob/master/samples/SampleMinimalApi/Program.cs) on Darker `master` shows this wiring end to end (merged in pull request #437)
 - The design rationale for query tracing and database spans: `Darker/docs/adr/0017-query-tracing-and-database-spans.md`
 - The design rationale for metrics derived from traces: `Darker/docs/adr/0018-metrics-from-query-traces.md`
