@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (62 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (63 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -416,7 +416,7 @@ two deferred links from Phase 2. **Order:** 4.1 first; 4.2–4.5 independent; pa
   - Output: the page exists, four `## Step N:` headings plus `## Further Reading`, banner as design § 8.5, blocks `BUILT`, links `[Pipeline Validation](/contents/PipelineValidation.md)`; ~120 lines
   - Notes: replaces V4's `MissingHandlerDecoratorException` advice with observed behaviour
 
-- [ ] **Task 4.9:** Add the three Reference sections to `DarkerConfigurationReference.md`
+- [x] **Task 4.9:** Add the three Reference sections to `DarkerConfigurationReference.md`
   - Input: `design.md` § 8.6; probe p5's decision; probes p16–p18
   - Output: `## Darker Request Scope Options`, `## Darker Pipeline Validation Options`, `## Darker Telemetry Options`; the page now has five unique qualified `##` headings plus *Further Reading* (`grep -c '^## ' contents/DarkerConfigurationReference.md`); `pagelint` 0 errors
 
@@ -1294,6 +1294,10 @@ Measured 2026-12-25 at `4bfea3c` against `Paramore.Darker` and `…Extensions.De
 ### Tasks 4.8 and 4.10
 
 `contents/DarkerStartupPipelineValidation.md` written (171 lines against ~120: four complete C# blocks with their `using`s; four `## Step N:` headings, `## Further Reading`). **4 C# blocks, all BUILT, +4 baseline rows**; three `text` blocks hold the messages as emitted (p18). Each C# block compiled alone against 5.0.0 and blocks 2–4 were run. It does not name the V4 exceptions (symbolcheck 0 findings). `AddDarkerRequestScope()` stays prose (it lives in the AspNetCore package, outside this probe's project), and no claim is made that a decorator registered after `ValidatePipelines()` goes unseen, which p17 measured only for scope configuration. **Task 4.10** is done by the page commits themselves: each page's entry was nested in the commit that added it so none was ever an orphan: `darker/darkerbasicconfiguration/darkerstartuppipelinevalidation`, `darker/implementaqueryhandler/darkerrequestscope`, `darker/querypipeline/darkertelemetry` — 3 segments each, `urlmap --check-shape` deepest 4 of 4, `.gitbook.yaml` diff empty. **Gates after the three pages, at this commit:** linkcheck 179 files / 0 · pagelint 0 errors / 88 warnings / 169 pages · `--plant` 9 of 9 · blockcheck **1035 blocks: 924 BUILT, 82 FAILED, 29 SKIPPED, 0 findings, baseline 924** (n = b = **+10**: 4 + 2 + 4; the opening's estimate was ≈ 13) · symbolcheck 29 / 14 / 168 pages · versioncheck 0 of 18 · optioncheck 0 / 59 / 538 (files scanned 168) · `--check-shape` 0 (168) · `--check-redirects` 0 (77) · `--verify` predicted 168, published 165 (3 unpublished: the Phase 4 pages). `tools/README.md` rows 1, 2, 3, 8, 9 moved in this commit (the two earlier page commits left them at their previous figures; the full figures are reconciled by task 4.15). Baseline `ref` columns for 4.7 and 4.8 are the commit each was measured on top of.
+
+### Task 4.9
+
+`## Darker Request Scope Options`, `## Darker Pipeline Validation Options` and `## Darker Telemetry Options` were added to `contents/DarkerConfigurationReference.md` (lines 117–167, before *Further Reading*, which gained three links; 55 insertions). They are prose lists under the p5 decision: no table, no marker, no C# block (fences stay 8, so no baseline ordinal moves), no diff line opens with `|`. Each item links its how-to page's step anchor and was either run in p16/p17/p18 or read at the 5.0.0 tag; source-only items say so (`AddDarkerScopeProvider<T>`, `ValidatePipelines`' last-call and `InvalidOperationException` behaviour, the nine rule ids not seen in a run, `InstrumentationOptions` members below `All`). `grep -c '^## '` → **7** (six qualified plus *Further Reading*), not the task's five: ledger row 49. The page's opening sentence and `description:` still cover only `AddDarker`/`AddHandlersFromAssemblies`, as task 3.9 left them.
 
 ## Friction ledger
 
