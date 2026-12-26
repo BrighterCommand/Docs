@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (63 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (64 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -425,7 +425,7 @@ two deferred links from Phase 2. **Order:** 4.1 first; 4.2–4.5 independent; pa
   - Output: the three entries nested under *Darker Basic Configuration*, *How to Implement a Query Handler* and *Query Pipeline and Decorators* as in the design; `python3 tools/urlmap.py | grep -E 'darkertelemetry|darkerrequestscope|darkerstartuppipelinevalidation'` prints three paths of 3 segments; `.gitbook.yaml` diff empty; `python3 tools/urlmap.py` shape line still `deepest 4 of 4` or less
   - Notes: sub-topic nesting
 
-- [ ] **Task 4.11:** Link the request-scope page from the two pages Phase 2 left alone
+- [x] **Task 4.11:** Link the request-scope page from the two pages Phase 2 left alone
   - Input: `contents/EFCoreQueryIntegration.md:121`, `contents/QueryHandlerDependencies.md:52`; task 2.12's note
   - Output: a `[Sharing the Request Scope with Darker](/contents/DarkerRequestScope.md)` link in each page's relevant section or *Further Reading*; `python3 tools/linkcheck.py` 0 faults
 
@@ -1298,6 +1298,10 @@ Measured 2026-12-25 at `4bfea3c` against `Paramore.Darker` and `…Extensions.De
 ### Task 4.9
 
 `## Darker Request Scope Options`, `## Darker Pipeline Validation Options` and `## Darker Telemetry Options` were added to `contents/DarkerConfigurationReference.md` (lines 117–167, before *Further Reading*, which gained three links; 55 insertions). They are prose lists under the p5 decision: no table, no marker, no C# block (fences stay 8, so no baseline ordinal moves), no diff line opens with `|`. Each item links its how-to page's step anchor and was either run in p16/p17/p18 or read at the 5.0.0 tag; source-only items say so (`AddDarkerScopeProvider<T>`, `ValidatePipelines`' last-call and `InvalidOperationException` behaviour, the nine rule ids not seen in a run, `InstrumentationOptions` members below `All`). `grep -c '^## '` → **7** (six qualified plus *Further Reading*), not the task's five: ledger row 49. The page's opening sentence and `description:` still cover only `AddDarker`/`AddHandlersFromAssemblies`, as task 3.9 left them.
+
+### Task 4.11
+
+The link `[Sharing the Request Scope with Darker](/contents/DarkerRequestScope.md)` sits in each page's scoped-lifetime section, where task 2.12 left the request-scope story: `EFCoreQueryIntegration.md` after the `ScopeAffinity.AlwaysNew` paragraph of § *Scoped Handler Lifetime for EF Core*, `QueryHandlerDependencies.md` on the closing line of § *Scoped Query Handler Dependencies (EF Core DbContext)*. Each carries one sentence from p17: the default `HandlerLifetime` is Transient, so a handler shares the request's `DbContext` only with Scoped handlers plus `AddDarkerRequestScope()`. No C# block or banner changed, so no baseline row moves; `linkcheck` 0 faults, `pagelint` 0 errors on both.
 
 ## Friction ledger
 
