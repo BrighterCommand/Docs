@@ -528,6 +528,7 @@ await commandProcessor.PostAsync(orderCreated, requestContext: context);
 - [Telemetry](Telemetry.md) - OpenTelemetry integration with Span
 - [Polly Resilience Pipeline](PolicyRetryAndCircuitBreaker.md) - Resilience context integration
 - [Cloud Events Support](CloudEventsSupport.md) - CloudEvents extension properties
+- [Sharing Data Through the Query Context Bag](DarkerAndBrighterPipelines.md#sharing-data-through-the-query-context-bag) - Darker's `IQueryContext.Bag`
 
 ## Context Bag Summary
 

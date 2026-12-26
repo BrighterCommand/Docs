@@ -816,3 +816,4 @@ V9 used custom attribute names. V10 uses OTel standard conventions:
 - [Brighter Request Context](UsingTheContextBag.md)
 - [Outbox Support](/contents/BrighterOutboxSupport.md) - The Outbox Sweeper, whose health metrics are described above
 - [.NET Runtime Metrics](https://learn.microsoft.com/dotnet/core/diagnostics/built-in-metrics-runtime)
+- [Darker Telemetry](/contents/DarkerTelemetry.md) - The spans and metrics Darker emits for queries

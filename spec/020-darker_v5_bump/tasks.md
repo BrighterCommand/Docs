@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (66 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (67 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -434,7 +434,7 @@ two deferred links from Phase 2. **Order:** 4.1 first; 4.2–4.5 independent; pa
   - Output: a short `##` section on `IQueryContext.Bag` in the page where it fits (default `DarkerAndBrighterPipelines.md`), backed by a run with a control (a decorator writes, the handler reads; a handler without the decorator sees nothing); the choice and its reason recorded in § Phase notes
   - Notes: if no existing page fits, **ask the maintainer** rather than creating a sixth page
 
-- [ ] **Task 4.13:** Add the Q4 Further Reading links to the four Brighter pages
+- [x] **Task 4.13:** Add the Q4 Further Reading links to the four Brighter pages
   - Input: `contents/PolicyRetryAndCircuitBreaker.md`, `PolicyFallback.md`, `Telemetry.md`, `UsingTheContextBag.md`; requirements P1 item 11a
   - Output: one link each (→ `QueryPipelinePolicies.md`, `QueryPipelinePolicies.md`, `DarkerTelemetry.md`, the task 4.12 page); `git diff --stat -- contents/PolicyRetryAndCircuitBreaker.md contents/PolicyFallback.md contents/Telemetry.md contents/UsingTheContextBag.md` shows only *Further Reading* hunks and **no banner change** (`grep -m1 '^> \*\*' <each>` still `Applies to **Brighter V10**`); `FeatureSwitches.md` is untouched and the decision (no Darker counterpart; the one ADR 0010 hit is a Brighter comparison) is recorded in § Phase notes
   - Notes: obligation 12
@@ -1310,6 +1310,10 @@ The link `[Sharing the Request Scope with Darker](/contents/DarkerRequestScope.m
 ### Task 4.12
 
 The section went into `contents/DarkerAndBrighterPipelines.md`, the default page, because it compares the two pipelines and the Bag is common to both: `## Sharing Data Through the Query Context Bag`, before *Further Reading*, unique across pages. **Probe p20** (`probe/p20-query-context-bag.md`; p19 was already `p19-read-audit.md`), run against the released 5.0.0 packages: a decorator's write reaches the handler through the same `IQueryContext` (`acme`); **control:** without the decorator the key is absent (`<no tenant>`). Each `ExecuteAsync` without a context gets a new, empty `Dictionary<string, object>`, while a caller-supplied `QueryContext` is shared both ways. An unregistered custom decorator throws `ConfigurationException` at the first query and `[DecoratorResolvable]` at start under `ValidatePipelines()`. **One C# block, BUILT, +1 baseline row** (ordinal 2, the last on the page, so skipped block 1 keeps its ordinal). The task text's claim that `grep Bag` over the Query/Darker pages is empty was out of date: `DarkerCaching.md`, `DarkerConfigurationReference.md` and `DarkerTelemetry.md` mention it now. `blockcheck`: **1036 blocks: 925 BUILT, 82 FAILED, 29 SKIPPED, 0 findings, baseline 925**; `tools/README.md` row 9 moved in this commit.
+
+### Task 4.13
+
+One navigation line each on the four Brighter pages, one hunk each, no banner change (`grep -m1 '^> \*\*'` still `Applies to **Brighter V10**` on all four): `PolicyRetryAndCircuitBreaker.md` and `PolicyFallback.md` → `QueryPipelinePolicies.md`, `Telemetry.md` → `DarkerTelemetry.md`, `UsingTheContextBag.md` → `DarkerAndBrighterPipelines.md#sharing-data-through-the-query-context-bag`, under its closing `## Related Documentation` in that list's relative-link style (ledger row 50). `QueryPipelinePolicies.md` does not document Darker's `[FallbackPolicyAttributeAsync]` (that is in `QueryPipeline.md`), so `PolicyFallback.md`'s descriptor stays generic (*Polly resilience pipelines on Darker query handlers*). `FeatureSwitches.md` is untouched: Darker has no counterpart at 5.0.0, and its one ADR 0010 hit (line 380) is a Brighter comparison. `pagelint` 0 errors, `linkcheck` 0 faults, `symbolcheck` clean.
 
 ## Friction ledger
 
