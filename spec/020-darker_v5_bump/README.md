@@ -98,3 +98,7 @@ Measured 2026-12-26 at Phase 5 (full walk in `tasks.md` § *Acceptance walk and 
 | Tasks | `grep -c '^- \[x\] \*\*Task' tasks.md` | against the totals line (76) |
 
 Open at close, for the maintainer: defect rows 52, 53 and 56 (`tasks.md` § *Defect ledger*).
+
+## Residual Gap
+
+The next spec starts from three acceptance criteria whose literal instruments read non-zero on met intent (AC1's history sentence, AC2's XML comment, `DarkerTelemetry.md`'s stale "not yet released" line for Darker #437) and from `QueryPipeline.md`, still 912 lines against the ~500-line guideline.
