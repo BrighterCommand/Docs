@@ -90,15 +90,15 @@ Measured 2026-12-26 at Phase 5 (full walk in `tasks.md` § *Acceptance walk and 
 
 | What | Command | At close |
 |---|---|---|
-| Pages with a Darker V4 banner | `grep -rlE 'Darker V4' contents/ \| wc -l` | **1**, a history sentence, not a banner (`DarkerBasicConfiguration.md:31`); banners: 0 |
+| Pages with a Darker V4 banner | `grep -rlE 'Darker V4' contents/ \| wc -l` | **0** (was 1 at the walk, a history sentence at `DarkerBasicConfiguration.md:31`, reworded 2026-12-26) |
 | Compile gate | `python3 tools/blockcheck.py --report` | **1036 blocks: 925 BUILT, 82 FAILED, 29 SKIPPED, 0 findings**, baseline 925 |
 | Pages | `python3 tools/pagelint.py` | **0 errors, 88 warnings, 169 pages** |
 | Links / navigation | `linkcheck`, `urlmap --verify` | **179 files, 0 faults**; **168 predicted = 168 published** |
 | Watchlist | `python3 tools/symbolcheck.py` | **0 findings**, 29 entries, 168 pages, 14 silenced; 4 `darker` rows |
 | Tasks | `grep -c '^- \[x\] \*\*Task' tasks.md` | against the totals line (76) |
 
-Open at close, for the maintainer: defect rows 52, 53 and 56 (`tasks.md` § *Defect ledger*).
+Defect rows 52, 53 and 56 were open at the walk and are closed on the maintainer's rulings (`tasks.md` § *Defect ledger*).
 
 ## Residual Gap
 
-The next spec starts from three acceptance criteria whose literal instruments read non-zero on met intent (AC1's history sentence, AC2's XML comment, `DarkerTelemetry.md`'s stale "not yet released" line for Darker #437) and from `QueryPipeline.md`, still 912 lines against the ~500-line guideline.
+The next spec starts from `QueryPipeline.md`, still 912 lines against the ~500-line guideline.
