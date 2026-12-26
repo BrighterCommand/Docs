@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 closed at `37f2ac1`; Phase 5 opened (75 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 closed at `37f2ac1`; Phase 5 opened; all 76 done, accepted 2026-12-26.
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -490,7 +490,7 @@ the closing. **The maintainer approves the walk and writes `.accepted`.**
   - Output: the spec `README.md` status and checklist at "Writing complete / Documentation reviewed", the figures re-measured; `grep -cE '^- \[x\] \*\*Task' spec/020-darker_v5_bump/tasks.md` equals the totals line; `PROMPT.md` (gitignored; saved on disk only) updated for the next session
   - Notes: obligation 13
 
-- [ ] **Task 5.7:** Close: name the residual gap, then ask the maintainer to approve the walk
+- [x] **Task 5.7:** Close: name the residual gap, then ask the maintainer to approve the walk
   - Input: § Acceptance walk, § Friction ledger
   - Output: **one sentence** in `README.md` naming the residual gap the next spec starts from; the maintainer's approval asked for in its own paragraph; on approval `.accepted` written (`ls -a spec/020-darker_v5_bump | grep accepted`); the Phase 5 PR merged with sign-off, head-ref deletion named
   - Notes: the candidate gaps already known: `QueryPipeline.md` over the 500-line guideline (§ Friction ledger), and the permission-file residual from spec 019

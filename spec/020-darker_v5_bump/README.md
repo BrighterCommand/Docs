@@ -1,7 +1,7 @@
 # Spec 020: Darker V5 Bump
 
 **Created:** 2026-12-10
-**Status:** Writing complete / Documentation reviewed — Phase 5 acceptance walk recorded; awaiting the maintainer's approval at task 5.7
+**Status:** Accepted 2026-12-26 (maintainer approved the walk; `.accepted` written)
 
 > **Re-derive this README before executing it.** It was written before anyone looked — check every
 > count and every named gap against the tree, with the command beside the figure.
@@ -68,7 +68,7 @@ V4 second pin and Darker has one pin, in `refs.csproj`.
 - [x] Writing tasks identified
 - [x] Writing complete
 - [x] Documentation reviewed
-- [ ] Spec closed
+- [x] Spec closed
 
 ## Next Steps
 
