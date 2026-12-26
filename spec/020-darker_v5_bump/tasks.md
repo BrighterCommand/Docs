@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (65 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (66 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -429,7 +429,7 @@ two deferred links from Phase 2. **Order:** 4.1 first; 4.2–4.5 independent; pa
   - Input: `contents/EFCoreQueryIntegration.md:121`, `contents/QueryHandlerDependencies.md:52`; task 2.12's note
   - Output: a `[Sharing the Request Scope with Darker](/contents/DarkerRequestScope.md)` link in each page's relevant section or *Further Reading*; `python3 tools/linkcheck.py` 0 faults
 
-- [ ] **Task 4.12:** Decide and write the `IQueryContext.Bag` documentation (Q4 target for `UsingTheContextBag.md`)
+- [x] **Task 4.12:** Decide and write the `IQueryContext.Bag` documentation (Q4 target for `UsingTheContextBag.md`)
   - Input: `grep -rn 'Bag' contents/Query*.md contents/Darker*.md` (empty today); `contents/UsingTheContextBag.md`; `git show 5.0.0:src/Paramore.Darker/IQueryContext.cs`; `contents/DarkerAndBrighterPipelines.md` (70 lines)
   - Output: a short `##` section on `IQueryContext.Bag` in the page where it fits (default `DarkerAndBrighterPipelines.md`), backed by a run with a control (a decorator writes, the handler reads; a handler without the decorator sees nothing); the choice and its reason recorded in § Phase notes
   - Notes: if no existing page fits, **ask the maintainer** rather than creating a sixth page
@@ -1306,6 +1306,10 @@ The link `[Sharing the Request Scope with Darker](/contents/DarkerRequestScope.m
 ### Task 4.14
 
 `grep -n -iE 'request scope|scope affinity|pipeline validation' contents/Glossary.md` matched only line 187, a passing mention inside *Request Validation*, so none of the three terms had an entry. *Request Scope* and *Scope Affinity* were added to § Core Concepts after *Hybrid Cache*, defined from p17 and linking `DarkerRequestScope.md`; *Pipeline Validation* to § Handler & Pipeline after *Request Validation*, defined from p18 and linking `DarkerStartupPipelineValidation.md` and `PipelineValidation.md`. The Glossary is grouped by topic, not alphabetically, so entries went by section. H3s are unique within the page; `pagelint` 0 errors, `linkcheck` 0 faults.
+
+### Task 4.12
+
+The section went into `contents/DarkerAndBrighterPipelines.md`, the default page, because it compares the two pipelines and the Bag is common to both: `## Sharing Data Through the Query Context Bag`, before *Further Reading*, unique across pages. **Probe p20** (`probe/p20-query-context-bag.md`; p19 was already `p19-read-audit.md`), run against the released 5.0.0 packages: a decorator's write reaches the handler through the same `IQueryContext` (`acme`); **control:** without the decorator the key is absent (`<no tenant>`). Each `ExecuteAsync` without a context gets a new, empty `Dictionary<string, object>`, while a caller-supplied `QueryContext` is shared both ways. An unregistered custom decorator throws `ConfigurationException` at the first query and `[DecoratorResolvable]` at start under `ValidatePipelines()`. **One C# block, BUILT, +1 baseline row** (ordinal 2, the last on the page, so skipped block 1 keeps its ordinal). The task text's claim that `grep Bag` over the Query/Darker pages is empty was out of date: `DarkerCaching.md`, `DarkerConfigurationReference.md` and `DarkerTelemetry.md` mention it now. `blockcheck`: **1036 blocks: 925 BUILT, 82 FAILED, 29 SKIPPED, 0 findings, baseline 925**; `tools/README.md` row 9 moved in this commit.
 
 ## Friction ledger
 

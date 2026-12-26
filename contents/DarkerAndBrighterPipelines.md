@@ -63,6 +63,70 @@ Both support custom decorators for application-specific cross-cutting concerns.
 
 When using both Brighter and Darker together in a CQRS architecture, you'll apply similar patterns but with framework-specific decorators. For more information on using both frameworks together, see [CQRS with Brighter and Darker](/contents/CQRSWithBrighterAndDarker.md).
 
+## Sharing Data Through the Query Context Bag
+
+Darker's counterpart to Brighter's [Context Bag](/contents/UsingTheContextBag.md) is `IQueryContext.Bag`, an `IDictionary<string, object>`. Every decorator and the handler in one query's pipeline share the same `IQueryContext`, through their `Context` property, so a decorator can write a value that the handler reads later.
+
+The Bag belongs to one query. When you call `ExecuteAsync` without a context, Darker creates a new `QueryContext` whose Bag is an empty `Dictionary<string, object>`, so nothing a decorator wrote for one query is visible to the next. Brighter's `RequestContext.Bag` is a `ConcurrentDictionary<string, object>`; Darker's default is not.
+
+In this example a decorator stamps a tenant into the Bag, and the handler reads it:
+
+```csharp
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
+using Paramore.Darker;
+using Paramore.Darker.Extensions.DependencyInjection;
+
+// The attribute places the decorator in the handler's pipeline at its step
+public sealed class StampTenantAttributeAsync : QueryHandlerAttributeAsync
+{
+    public StampTenantAttributeAsync(int step) : base(step) { }
+    public override object[] GetAttributeParams() => Array.Empty<object>();
+    public override Type GetDecoratorType() => typeof(StampTenantDecoratorAsync<,>);
+}
+
+// The decorator writes to the Bag, then calls the rest of the pipeline
+public sealed class StampTenantDecoratorAsync<TQuery, TResult> : IQueryHandlerDecoratorAsync<TQuery, TResult>
+    where TQuery : IQuery<TResult>
+{
+    public IQueryContext Context { get; set; }
+    public void InitializeFromAttributeParams(object[] attributeParams) { }
+
+    public Task<TResult> ExecuteAsync(TQuery query,
+        Func<TQuery, CancellationToken, Task<TResult>> next,
+        Func<TQuery, CancellationToken, Task<TResult>> fallback,
+        CancellationToken cancellationToken = default)
+    {
+        Context.Bag["tenant"] = "acme";
+        return next(query, cancellationToken);
+    }
+}
+
+public sealed class GetTenantName : IQuery<string> { }
+
+// The handler reads what the decorator wrote
+public sealed class GetTenantNameHandler : QueryHandlerAsync<GetTenantName, string>
+{
+    [StampTenantAttributeAsync(1)]
+    public override Task<string> ExecuteAsync(GetTenantName query, CancellationToken cancellationToken = default)
+        => Task.FromResult(Context.Bag.TryGetValue("tenant", out var tenant) ? (string)tenant : "<no tenant>");
+}
+
+public static class TenantQueries
+{
+    public static void AddTenantQueries(this IServiceCollection services) =>
+        services.AddDarker()
+            .AddAsyncHandlers(registry => registry.Register<GetTenantName, string, GetTenantNameHandler>())
+            .RegisterDecorator(typeof(StampTenantDecoratorAsync<,>));
+}
+```
+
+Executing `GetTenantName` returns `acme`. Remove the attribute and it returns `<no tenant>`: the key is absent, because only a decorator in the pipeline puts it there. Read with `TryGetValue` rather than the indexer for that reason. A custom decorator must also be registered with `RegisterDecorator`; without it, the first query throws a `ConfigurationException` saying the decorator could not be created, and [startup pipeline validation](/contents/DarkerStartupPipelineValidation.md) reports the same mistake before any query runs.
+
+The caller can share the Bag too. Pass your own `QueryContext` as the second argument, `ExecuteAsync(query, context)`, and the pipeline uses that context: values you put in its Bag beforehand reach the handler, and values the pipeline writes are there when the call returns. [Darker Caching](/contents/DarkerCaching.md) uses this to tag cache entries.
+
 ## Further Reading
 
 - [Query Pipeline and Decorators](/contents/QueryPipeline.md) - Darker's pipeline in full
