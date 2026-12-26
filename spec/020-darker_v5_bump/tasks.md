@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 closed at `37f2ac1`; Phase 5 opened (74 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 closed at `37f2ac1`; Phase 5 opened (75 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -485,7 +485,7 @@ the closing. **The maintainer approves the walk and writes `.accepted`.**
   - Output: § Friction ledger rows numbered from **112**, each a fact (*what got in the way; what it cost; what would have prevented it*), including at minimum the `--fix` permission refusal, the 269.6 s blockcheck against the 12 s measured in scratch, and the `PROMPT.md` premise about `refs-v4`
   - Notes: the next spec inherits these
 
-- [ ] **Task 5.6:** Bring `README.md`, `CLAUDE.md` and `tools/README.md` to the finished state
+- [x] **Task 5.6:** Bring `README.md`, `CLAUDE.md` and `tools/README.md` to the finished state
   - Input: § Acceptance walk; `README.md` checklist
   - Output: the spec `README.md` status and checklist at "Writing complete / Documentation reviewed", the figures re-measured; `grep -cE '^- \[x\] \*\*Task' spec/020-darker_v5_bump/tasks.md` equals the totals line; `PROMPT.md` (gitignored; saved on disk only) updated for the next session
   - Notes: obligation 13
