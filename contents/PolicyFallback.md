@@ -406,3 +406,4 @@ public class ProcessOrderHandler(
 - [Using the Context Bag](UsingTheContextBag.md)
 - [External Bus](ImplementingExternalBus.md)
 - [Polly Fallback Strategy](https://www.pollydocs.org/strategies/fallback.html)
+- [Query Pipeline Policies](/contents/QueryPipelinePolicies.md) - Polly resilience pipelines on Darker query handlers

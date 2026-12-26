@@ -108,7 +108,7 @@ builder.Services.AddDarker(options =>
 .AddHandlersFromAssemblies(typeof(Program).Assembly);
 ```
 
-See [Scoped Handler Lifetime for EF Core](/contents/EFCoreQueryIntegration.md#scoped-handler-lifetime-for-ef-core) for what each setting gives a handler.
+See [Scoped Handler Lifetime for EF Core](/contents/EFCoreQueryIntegration.md#scoped-handler-lifetime-for-ef-core) for what each setting gives a handler. The default `HandlerLifetime` is `Transient`, so without both settings the handler keeps a `DbContext` of its own; [Sharing the Request Scope with Darker](/contents/DarkerRequestScope.md) walks through the setup step by step.
 
 ## Multiple Query Handler Dependencies
 

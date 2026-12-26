@@ -592,3 +592,4 @@ resiliencePipelineRegistry.TryAddBuilder<MyCommand>("MyPipeline",
 - [Brighter Fallback Policy](PolicyFallback.md)
 - [Brighter Request Context](UsingTheContextBag.md)
 - [Building a Handler Pipeline](BuildingAPipeline.md)
+- [Query Pipeline Policies](/contents/QueryPipelinePolicies.md) - Retry and circuit breaker pipelines on Darker query handlers

@@ -142,6 +142,8 @@ builder.Services.AddDarker(options =>
 
 Queries in one request then share one `DbContext`. A `DbContext` does not support concurrent operations, so if you run queries in one request concurrently — for example with `Task.WhenAll` — call `AddDarkerRequestScope(ScopeAffinity.AlwaysNew)` instead, which gives each query its own scope again.
 
+The default `HandlerLifetime` is `Transient`, so a handler shares the request's `DbContext` only once you set it to `Scoped` and call `AddDarkerRequestScope()`: [Sharing the Request Scope with Darker](/contents/DarkerRequestScope.md) walks through the setup step by step.
+
 For more details, see [Darker Configuration Reference](/contents/DarkerConfigurationReference.md#darker-query-processor-lifetime).
 
 ## EF Core Compiled Queries
