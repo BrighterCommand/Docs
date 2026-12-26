@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 closed at `37f2ac1`; Phase 5 opened (71 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 closed at `37f2ac1`; Phase 5 opened (73 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -470,12 +470,12 @@ the closing. **The maintainer approves the walk and writes `.accepted`.**
   - Output: one row each in § Acceptance walk with the command run **at close** and its output: AC1 `grep -rlE 'Darker V4' contents/ tools/ CLAUDE.md | wc -l`; AC2 the pin grep and `blockcheck --report`; AC4 the `awk` row count and `symbolcheck`; AC7 the `planned but not yet shipped` grep; AC8 `linkcheck` and `urlmap`; AC9 the nine gates against § 2; AC10 the five-page loop (prints nothing)
   - Notes: obligation 1 — every figure re-derived, two methods
 
-- [ ] **Task 5.3:** Backwards check — what changed that should not have
+- [x] **Task 5.3:** Backwards check — what changed that should not have
   - Input: `git diff --stat 0860a3c HEAD -- contents tools CLAUDE.md SUMMARY.md .gitbook.yaml`
   - Output: § Acceptance walk `### Backwards check`: every changed path mapped to a task number; any path with no task is listed as a finding with its disposition; `git diff --stat 0860a3c HEAD -- ../Darker` is not applicable and `git -C ../Darker status --short` shows only `?? Darker.sln`
   - Notes: obligation 12. "While I'm here" is how a spec quietly widens
 
-- [ ] **Task 5.4:** Write the defect ledger
+- [x] **Task 5.4:** Write the defect ledger
   - Input: § Defect ledger (seeded rows D1–D13 from `design.md` § 1); every mismatch recorded in Phases 1–4
   - Output: § Defect ledger complete: every defect with a *found by* column that distinguishes the instrument's wins (the pin, `pagelint` 23, `symbolcheck`) from the re-derivation's (D1, D4, D12), and the final state of each
   - Notes: obligation 2
@@ -1411,6 +1411,39 @@ Task 5.2, the instrumented criteria, walked 2026-12-26 at `cb76ed2` plus the tas
 | 9 | the nine gates (below) | linkcheck 179/0 · pagelint 0 errors / 88 warnings / 169 pages, `--plant` 9 of 9 · shape 0 (168, widest 12 of 20, deepest 4 of 4) · redirects 0 (77, 7858 bytes) · `--verify` 168 agree · symbolcheck 29 / 14 silenced / 168 · versioncheck 0 of 18 · optioncheck 0 / 59 / 538 · blockcheck 1036 / 925 BUILT / 82 / 29, baseline 925 | each equals `tools/README.md` rows 1–9 and the Phase 4 close (task 4.15) | **Met: no gate moved since task 4.15 except `--verify` 165 → 168, which was predicted.** `git diff -U0 0860a3c HEAD -- tools/blockcheck/baseline.tsv \| grep '^[+-]' \| grep -vi darker \| grep -v '^[+-][+-]' \| wc -l` is **27**, not 0: all 27 are comment lines and rows for `QueryObjectValidation.md` and `QueryPipelinePolicies.md`, Darker pages whose file names do not contain "darker". None is a Brighter page. The literal grep is a proxy that mis-reads those names (**FINDING F6**, instrument, not a defect). |
 | 10 | the five-page loop | prints nothing | `pagelint` 0 errors on each; all five are in `SUMMARY.md` | **Met.** |
 
+
+### Backwards check
+
+Task 5.3, walked 2026-12-26 against base `0860a3c` (an ancestor of `HEAD`; **94 commits**). `git diff --stat 0860a3c HEAD -- contents tools CLAUDE.md SUMMARY.md .gitbook.yaml` → **49 files, 2819 insertions, 292 deletions**; `--name-status` lists the same 49 (two methods). Each path was mapped by `git log --format=%s 0860a3c..HEAD -- <path>` and the `task N.N` in the commit subjects.
+
+| Paths | Task(s) |
+|---|---|
+| `CLAUDE.md` | 1.5 |
+| `SUMMARY.md` | 3.7, 3.8, 3.10, 4.6, 4.7 (4.8 landed in the same pages' commits) |
+| `contents/DarkerCaching.md`, `DarkerStreamingQueries.md` | 3.7, 3.8 (+ 3.12 Glossary) |
+| `contents/DarkerTelemetry.md`, `DarkerRequestScope.md`, `DarkerStartupPipelineValidation.md` | 4.6, 4.7, 4.8 (`4d2b48f`, subject "tasks 4.8 and 4.10": the plural form is why a per-task grep alone missed it) |
+| Banner and V5 repair, pages `AggregationQueryPatterns`, `BasicConcepts`, `CQRSUseCasesAndPatterns`, `PaginationQueryPatterns`, `ParameterizedQueryPatterns`, `ProjectionQueryPatterns`, `WhyBrighter` | 1.9 |
+| `CQRSWithBrighterAndDarker`, `DarkerAndBrighterPipelines`, `DarkerBasicConfiguration`, `DarkerConfigurationReference`, `EFCoreQueryIntegration`, `Glossary`, `ImplementAQueryHandler`, `QueriesAndQueryObjects`, `QueryHandlerDependencies`, `QueryObjectValidation`, `QueryPatterns`, `QueryPipeline`, `QueryPipelinePolicies`, `QueryResultTypes`, `ShowMeTheCode`, `TestingQueryHandlers` | 1.9 plus the repair, audit and new-feature tasks in their `git log` (1.10–1.18, 2.6a–2.12a, 3.9–3.12, 4.9, 4.11, 4.12, 4.14) |
+| `RequestValidation.md` | 2.11 |
+| `PolicyFallback`, `PolicyRetryAndCircuitBreaker`, `Telemetry`, `UsingTheContextBag` | 4.13 (Further Reading only, no banner change) |
+| `tools/pagelint.py` | 1.4, 1.9, 2.15 |
+| `tools/symbolcheck.py`, `tools/symbolwatch.tsv` | 1.8, 2.13 |
+| `tools/blockcheck/refs/refs.csproj`, `refs-v4/refs-v4.csproj` | 1.6, 1.7, 4.6 |
+| `tools/blockcheck/baseline.tsv` | 2.9, 2.10, 2.12a, 3.7, 3.8, 4.6, 4.7, 4.12 |
+| `tools/README.md` | 1.6, 1.7, 1.19, 2.9, 2.10, 2.12a, 2.13, 3.7, 3.8, 4.1, 4.12, 5.2 |
+
+**Paths with no spec 020 task, and their disposition.** Each is a commit from *outside* the programme that landed on `master` after `0860a3c` and was merged in; none was written by this spec:
+
+| Path | Commit | Disposition |
+|---|---|---|
+| `contents/AzureBlobArchiveProvider.md`, `BrighterOutboxSupport.md`, `FirestoreOutbox.md`, `OutboxArchiver.md`, `OutboxMaxAge.md`, `OutboxNotifications.md` | `def1db0` (PR #229, outbox notifications and max age) | not ours; the programme's base is `327d023`, after it (defect row 23 recorded its 8 blocks). Brighter pages, no Darker content |
+| `AGENTS.md`, `tools/depcheck.py`, `PLAN.md`, `.gitignore` | `46c4bdf`, `139720a`, `df06e64`, `ed24409`, `5d45b67` (spec 019) | not ours; spec 019's tooling, merged before spec 020 opened |
+| `.claude/settings.json` | `4e01c77` | **ours, in scope by ruling**: the maintainer lifted the `pagelint --fix` deny rules (defect row 42, task 3.1); the PR carried it |
+
+**No finding of a change that should not have happened.** No path in `contents/` outside the 23 Darker-adjacent pages and the four Brighter Further Reading pages was touched by this spec.
+
+Siblings: `git diff --stat 0860a3c HEAD -- ../Darker` is not applicable (a different repository). **`git -C ../Darker status --short` printed nothing** and `git -C ../Brighter status --short` printed nothing, read at close. The task's Output expected `?? Darker.sln`, and standing notes expected two local changes; neither is present now. **FINDING F7 (instrument, not a defect):** the expectation in the task text was stale; the sibling is clean, which is the stricter result, and nothing here touched it.
+
 ---
 
 ## Defect ledger — each seeded from `design.md` § 1
@@ -1420,10 +1453,10 @@ column separates what an instrument reported from what re-derivation found.
 
 | # | Said | Measured | Found by | State |
 |---|---|---|---|---|
-| 1 | Re-pin `refs.csproj` alone | `refs-v4.csproj` must mirror the Darker lines or `blockcheck --report` exits "nothing was checked" | the instrument (drift check) | open — task 1.7 |
-| 2 | Phase 1 is tooling and banners only | the pin breaks 43 blocks on 9 pages (BUILT → FAILED, none elsewhere) | the instrument (`--report` diff) | open — tasks 1.10–1.19 |
-| 3 | Only `using Paramore.Darker.AspNetCore` is plainly wrong | four V4 namespaces gone: `AspNetCore` 24 usings, `QueryLogging` 19, `Attributes` 9, `Decorators` 0 | the instrument (first-compile diagnostics) | open — tasks 1.10–1.18 |
-| 4 | Issue #222's list of V5 changes | `IQueryProcessor.ExecuteAsync(query, queryContext = null, ct)`: positional token is `CS1503` (8 diagnostics) | the instrument | open — tasks 1.10–1.18 |
+| 1 | Re-pin `refs.csproj` alone | `refs-v4.csproj` must mirror the Darker lines or `blockcheck --report` exits "nothing was checked" | the instrument (drift check) | closed — task 1.7 mirrors the Darker lines in `refs-v4.csproj`; the drift check passes (`--report` runs, 0 findings at close) |
+| 2 | Phase 1 is tooling and banners only | the pin breaks 43 blocks on 9 pages (BUILT → FAILED, none elsewhere) | the instrument (`--report` diff) | closed — tasks 1.10–1.19 repaired the 43 blocks; at close the baseline is 925 and no block that BUILT at `0860a3c` is FAILED (0 findings) |
+| 3 | Only `using Paramore.Darker.AspNetCore` is plainly wrong | four V4 namespaces gone: `AspNetCore` 24 usings, `QueryLogging` 19, `Attributes` 9, `Decorators` 0 | the instrument (first-compile diagnostics) | closed — tasks 1.10–1.18; at close no FAILED block carries `CS0234` (a gone namespace): `grep -P '^FAILED' report \| grep -c CS0234` → 0 |
+| 4 | Issue #222's list of V5 changes | `IQueryProcessor.ExecuteAsync(query, queryContext = null, ct)`: positional token is `CS1503` (8 diagnostics) | the instrument | closed — tasks 1.10–1.18; at close no FAILED block carries `CS1503`: `grep -P '^FAILED' report \| grep -c CS1503` → 0 (the remaining 82 FAILED are undeclared-type snippets, `CS0246`/`CS0103`, in the baseline of pre-existing failures) |
 | 5 | Q3 conditional on ADR 0015 and the sample | met: `[RetryableQuery]` is `[Obsolete]` at 5.0.0; the sample uses `AddResiliencePipelines` | re-derivation (source read) | **closed by task 2.9**: `QueryPipelinePolicies.md` teaches `[UseResiliencePipelineAttributeAsync]` with `AddDefaultResiliencePipelines()`/`AddResiliencePipelines(registry)` first, and the `[RetryableQuery]`/`AddPolicies` path under a ❌ obsolete section citing both `[Obsolete]` messages (§ Phase notes `### Task 2.9`) |
 | 6 | No dead exception names mentioned | `MissingHandlerException`, `MissingHandlerDecoratorException` dead at 5.0.0 and `origin/master`, once each in `DarkerBasicConfiguration.md:409`, `QueryPipeline.md:718` | the instrument (`--verify-list` probe) | **closed by tasks 2.7, 2.8, 2.13**: both pages repaired; both names are `darker` rows of `tools/symbolwatch.tsv`, `DEAD 0 at 5.0.0, 0 at origin/master` (§ Phase notes `### Task 2.13`) |
 | 7 | Q8 open | nine packages restore with 0 warnings; control `Paramore.Darker.Policies 5.0.0` fails NU1102 | re-derivation (probe P2) | closed — task 1.6 |
@@ -1437,7 +1470,7 @@ column separates what an instrument reported from what re-derivation found.
 | 15 | Design § 4: `QueryPipeline.md` is Explanation, `ShowMeTheCode.md` Tutorial/How-to | both banners say **How-to** | re-derivation (`grep -m1` of each banner) | closed — `design.md` corrected |
 | 16 | Design § 12: "~45 `SCAFFOLD RULE` lines" | 57 in the V5 scratch report, 0 in the unmodified report | re-derivation | closed — `design.md` corrected |
 | 17 | AC9 (approved text, left standing): `git diff -U0 tools/blockcheck/baseline.tsv \| grep '^[+-]' \| grep -vi darker \| wc -l` is 0 | with one changed row it prints 4, because the `---`/`+++` headers match and the baseline's rows carry the page path (`contents/QueryPipeline.md`), so 19 of the 23 Darker pages have no `darker` in the row | the review (ran the instrument with a planted row) | closed — task 1.19 uses a corrected instrument, red-proofed two-way: 0 for a changed Darker-page row, 2 for a changed non-Darker row |
-| 18 | `design.md` § 4: `ShowMeTheCode.md` has 2 C# blocks (`grep -c '^```csharp'`) | 6: four fences are written with a space (` ``` csharp`), which `blockcheck` and `pagelint` read and the strict grep does not; 25 pages use that form (`grep -lE '^``` +csharp' contents/*.md \| wc -l`) | re-derivation (`blockcheck --report` row count of the page, two methods) | open — a count by `grep -c '^```csharp'` undercounts; counts of blocks in this spec use `blockcheck` ordinals |
+| 18 | `design.md` § 4: `ShowMeTheCode.md` has 2 C# blocks (`grep -c '^```csharp'`) | 6: four fences are written with a space (` ``` csharp`), which `blockcheck` and `pagelint` read and the strict grep does not; 25 pages use that form (`grep -lE '^``` +csharp' contents/*.md \| wc -l`) | re-derivation (`blockcheck --report` row count of the page, two methods) | closed — a count by `grep -c '^```csharp'` undercounts; every count in this spec uses `blockcheck` ordinals, and the closing walk (5.2) does the same |
 | 19 | `CLAUDE.md` § *Page banner*: "**Applies to** is required — `Brighter V10`, `Darker V10`, or `Brighter and Darker V10`", and the worked example `CQRSWithBrighterAndDarker.md` → `Applies to **Brighter and Darker V10**` | the closed vocabulary (`grep '^APPLIES_TO' tools/pagelint.py`) holds neither `Darker V10` nor `Brighter and Darker V10`; the page's banner reads `Brighter V10 and Darker V4` (`grep -m1 '^> \*\*' contents/CQRSWithBrighterAndDarker.md`), V5 after task 1.9 | re-derivation (reading the section for task 1.5) | closed — task 1.5 |
 | 20 | `tools/blockcheck/refs/refs.csproj` comment (and `design.md` § 3, task 1.3 of its table): the Darker pin is "what 42 pages of Darker documentation is written against", restoring "alongside Brighter's 67" | **28** pages name Darker (`grep -liE darker contents/*.md \| wc -l` → 28; a Python `re.search('darker', …, re.I)` over `contents/*.md` → 28; `git grep -liE darker 0860a3c -- 'contents/*.md' \| wc -l` → 28 at the last close too); **79** `Paramore.Brighter` references (`grep -cE 'PackageReference Include="Paramore\.Brighter' tools/blockcheck/refs/refs.csproj` → 79, as row 12) | re-derivation (task 1.6) | closed — task 1.6 rewrote the comment |
 | 21 | Task 1.8 Output (approved text, left standing): with the ref list at `4.1.1`, `--verify-list` reports `MissingHandlerException` **`LIVE`** | **`WITHDRAWN`** — `2 at 4.1.1, 0 at origin/master`. `LIVE` needs the name at both refs, and `origin/master` lacks it (`git -C ../Darker grep -lwF MissingHandlerException origin/master -- 'src/*.cs' \| wc -l` → 0; `verdict()` in `tools/symbolcheck.py`). Either non-`DEAD` verdict is the known-absent case: the row fails the gate | the instrument (task 1.8 red-proof) | closed — task 1.8 records `WITHDRAWN` |
@@ -1471,3 +1504,10 @@ column separates what an instrument reported from what re-derivation found.
 | 49 | Task 4.9 Output (approved text, left standing): after its three sections `DarkerConfigurationReference.md` "has five unique qualified `##` headings plus *Further Reading*"; `design.md` § 3, Phase 4: "two Reference sections" | **3** qualified `##` today (`grep -n '^## '` → *Query Processor Lifetime*, *Handler Registration Strategies*, *Caching Options*, then *Further Reading*; Python `re.findall` → 4 `##` lines), so three more make **6** qualified plus *Further Reading* (`grep -c '^## '` → 7). § 8.6 and task 4.9 both name three Phase 4 sections; § 3's "two" (and its Phase 3 "two", where task 3.9 wrote one) predate the split | re-derivation (task 4.1) | closed — § *Phase 4 counts* states the target as 6 + *Further Reading*; task 4.9 reads against it |
 | 50 | Task 4.13 Output (approved text, left standing): the four Brighter pages' diff "shows only *Further Reading* hunks" | `UsingTheContextBag.md` has no *Further Reading*: its navigation heading is `## Related Documentation` (line 524; `grep -nE '^## (Further Reading\|Related Documentation\|See Also\|Next Steps\|References)$'`, and its tail read). The other three have `## Further Reading` (587, 402, 808) | re-derivation (task 4.1) | closed — § *Phase 4 counts* records it; task 4.13's hunk on that page is under *Related Documentation*, which stays unrenamed (obligation 12) |
 | 51 | § *Phase 3 counts*, `SUMMARY.md` § *Darker* row: at `8e33778`, "**5** top-level entries, **14** nested" | **12** nested at `8e33778` (`git show 8e33778:SUMMARY.md`, an `awk` over the section counting indent-1 `* [` → 12; the 14 at `04cce2c` less the 2 Phase 3 entries → 12); **14** is the count after Phase 3 (the same `awk` at `04cce2c` → 14; `python3 tools/urlmap.py \| grep -c '^darker/'` → 19, less 5 top-level). The prediction did not rest on it: Phase 3 asserted width and depth, which were right | re-derivation (task 4.1, two methods) | closed — § *Phase 4 counts* states 14 at the opening and 17 after |
+| 52 | AC1 (approved text): `grep -rlE 'Darker V4' contents/ tools/ CLAUDE.md \| wc -l` is **0** | **1** at close: `contents/DarkerBasicConfiguration.md:31`, "In Darker V4, `AddDarker` came from…", the sentence task 2.7 wrote to introduce the ❌ V4 block (two methods: `grep -rlE … \| wc -l` and `grep -rnE …` naming the line). It is V4 history, not a current claim | the instrument (task 5.2) | **open — maintainer's disposition at 5.7**: reword the sentence (a page change, so a separate small PR) or amend AC1 to "no current Darker V4 claim" |
+| 53 | AC2 (approved text): the pin grep on `refs.csproj` "returns nothing" | one line, `refs.csproj:168`, inside an XML comment naming `Paramore.Darker.Policies.Constants` (a namespace and type, not a package); 0 `PackageReference` lines name the three V4 IDs | the instrument (task 5.2) | **open — maintainer's disposition at 5.7**: reword the comment, or anchor the grep on `PackageReference` |
+| 54 | AC9 (approved text, row 17's corrected form not carried into the criterion): `… \| grep -vi darker \| wc -l` is 0 | **27** at close: 13 comment lines and 14 rows for `QueryObjectValidation.md` and `QueryPipelinePolicies.md`, Darker pages whose paths hold no `darker`; none is a Brighter page (`git diff -U0 0860a3c HEAD -- tools/blockcheck/baseline.tsv`). It is row 17 again, in the criterion's text | the instrument (task 5.2) | closed — the gate is the 0-findings / baseline-925 reading, which holds; the criterion's grep is a proxy that mis-reads Darker pages by name |
+| 55 | Task 5.3 Output: `git -C ../Darker status --short` "shows only `?? Darker.sln`" | prints nothing; `../Brighter` prints nothing | re-derivation (task 5.3) | closed — the sibling is clean; the expectation was stale |
+| 56 | `contents/DarkerTelemetry.md:187`: Darker PR #437 "is not yet released" | merged to Darker `master` 2026-12-26 (`6a412cc`) while still in no tag; the sentence is true but now reads as pending | re-derivation (session record) | **open — maintainer's call** (Phase 5 changes no page): reword the line to say merged on `master`, shipping in the next Darker release, and link the sample path; confirm no tag contains it first (`git ls-remote --tags origin`) |
+
+**Who found what (task 5.4).** Of the 56 rows, **instruments** reported 1, 2, 3, 4, 6, 17, 21, 22, 23, 25, 26, 52–54 (the pin, `--report`, `--verify-list`, `pagelint` 23, `symbolcheck`, `urlmap --verify`); **re-derivation** found 5, 7–16, 18–20, 24, 27–51, 55, 56 (the source reads, the probes, two-method counts at each phase opening). Rows 28–51 were all raised by re-derivation or by a plan's figure failing a probe. **Open at close: 52, 53, 56**, all for the maintainer at 5.7; every other row is closed.
