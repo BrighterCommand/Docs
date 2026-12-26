@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (68 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 closed at `37f2ac1`; Phase 5 opened (69 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -448,7 +448,7 @@ two deferred links from Phase 2. **Order:** 4.1 first; 4.2–4.5 independent; pa
   - Output: the *measured* column filled: `linkcheck` **+3 files** and `pagelint` **+3 pages** against the counts recorded at task 4.1, `urlmap` predicted **+3 paths** over task 4.1's count and `--verify` disagreeing by exactly the pages added in Phases 3 and 4 (5) until publish, `blockcheck` row 9 changed in the same commit, `optioncheck` per probe p5; every difference explained
   - Notes: obligations 6 and 13
 
-- [ ] **Task 4.16:** Open the Phase 4 PR and ask for the merge sign-off
+- [x] **Task 4.16:** Open the Phase 4 PR and ask for the merge sign-off
   - Input: tasks 4.1–4.15
   - Output: a PR with the reconciliation; the sign-off question with the head-ref deletion named; the Phase 4 close in § Phase notes; **after publish**, `python3 tools/urlmap.py --verify` run again and recorded as `agree` at task 4.1's recorded count plus 5
   - Notes: the post-publish `--verify` is the only place the redirect deliverable is seen to be unneeded
@@ -1346,7 +1346,7 @@ Measured 2026-12-26 at `e21197f` (working tree clean; `origin/master` still `761
 
 ### Phase 4 close
 
-**Phase 4 closed.** PR #233 (`spec/020-phase-4-telemetry-request-scope`) merged 2026-12-26 on the maintainer's sign-off, with the head ref deleted at the same time (`git ls-remote --heads origin 'spec/020-phase-4*'` → 0). All eight checks passed on both the push and the pull_request runs. `git log -1 --format=%h master` → **`37f2ac1`**, the Phase 4 close and the base of Phase 5. Phase 5's branch is `spec/020-phase-5-acceptance`. `DarkerTelemetry.md` still names the sample as unreleased: Darker#437 was open at the merge.
+**Phase 4 closed.** PR #233 (`spec/020-phase-4-telemetry-request-scope`) merged 2026-12-26 on the maintainer's sign-off, with the head ref deleted at the same time (`git ls-remote --heads origin 'spec/020-phase-4*'` → 0). All eight checks passed on both the push and the pull_request runs. `git log -1 --format=%h master` → **`37f2ac1`**, the Phase 4 close and the base of Phase 5. Phase 5's branch is `spec/020-phase-5-acceptance`. `DarkerTelemetry.md` still names the sample as unreleased: Darker#437 was open at the merge. Task 4.16 (the PR, #233, and the merge sign-off, given 2026-12-26) is ticked on the Phase 5 branch because the merge it records postdates the Phase 4 branch's last commit.
 
 ## Friction ledger
 
