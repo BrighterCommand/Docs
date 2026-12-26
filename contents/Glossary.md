@@ -86,6 +86,18 @@ The cache that Darker's caching decorator stores query results in. It is the `Hy
 
 See: [Caching Query Results](/contents/DarkerCaching.md)
 
+### Request Scope
+
+The dependency injection scope ASP.NET Core creates for one HTTP request, `HttpContext.RequestServices`. By default Darker resolves each query's handler in a new scope of its own, so the handler's Scoped dependencies, such as an EF Core `DbContext`, are not the instances the endpoint received. With `AddDarkerRequestScope()` from the `Paramore.Darker.Extensions.AspNetCore` package and `HandlerLifetime = ServiceLifetime.Scoped`, the handler resolves from the request's scope and shares them. With the default `Transient` handler lifetime it does not.
+
+See: [Sharing the Request Scope with Darker](/contents/DarkerRequestScope.md)
+
+### Scope Affinity
+
+Whether Darker joins an ambient scope, such as the [request scope](#request-scope), or creates a new scope for each query: the `ScopeAffinity` enum in `Paramore.Darker`, with the values `JoinAmbient` and `AlwaysNew`. It is set once, at registration, by `AddDarkerRequestScope(affinity)` (default `JoinAmbient`) or by `DarkerOptions.DefaultScopeAffinity` (default `AlwaysNew`), and applies to every query the processor runs; there is no per-query affinity. Under `JoinAmbient`, concurrent queries in one request share one `DbContext`, which does not support concurrent operations; `AlwaysNew` gives each query its own.
+
+See: [Sharing the Request Scope with Darker](/contents/DarkerRequestScope.md)
+
 ### Command-Query Separation (CQS)
 
 The principle that a method either changes state or reports it, never both, so a Query never has the
@@ -188,6 +200,12 @@ Not to be confused with **pipeline validation**, which checks pipeline
 *configuration* at startup (see [Pipeline Validation and Diagnostics](/contents/PipelineValidation.md)).
 
 See: [Request Validation](/contents/RequestValidation.md)
+
+### Pipeline Validation
+
+A startup check of handler pipeline *configuration*, so that a misconfigured pipeline stops the host instead of failing on the first request that uses it. In Darker, `ValidatePipelines()` on the builder that `AddDarker()` returns checks every registered handler and its decorators — for example, a decorator attribute whose decorator is not registered, or a handler that is not public — and host start throws one `PipelineValidationException` listing every error. With `ValidatePipelines(throwOnError: false)` the findings are logged at `Error` and the host starts. Brighter's `ValidatePipelines()` does the same for its request handler pipelines.
+
+See: [Darker Startup Pipeline Validation](/contents/DarkerStartupPipelineValidation.md), [Pipeline Validation and Diagnostics](/contents/PipelineValidation.md)
 
 ### Specification
 

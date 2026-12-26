@@ -1,6 +1,6 @@
 # Spec 020: Darker V5 Bump — Tasks
 
-**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (64 of 76 done).
+**Status:** Tasks approved 2026-12-20 — Phase 2 closed at `543abe6`; Phase 3 closed at `7618bd9`; Phase 4 opened (65 of 76 done).
 **Requirements:** approved 2026-12-11 · **Design:** approved 2026-12-13 · **Tasks:** approved 2026-12-20 · **Last close:** spec 019, `0860a3c`
 
 **Five phases, 76 tasks, one pull request per phase.** Phases merge under `tools/README.md`
@@ -439,7 +439,7 @@ two deferred links from Phase 2. **Order:** 4.1 first; 4.2–4.5 independent; pa
   - Output: one link each (→ `QueryPipelinePolicies.md`, `QueryPipelinePolicies.md`, `DarkerTelemetry.md`, the task 4.12 page); `git diff --stat -- contents/PolicyRetryAndCircuitBreaker.md contents/PolicyFallback.md contents/Telemetry.md contents/UsingTheContextBag.md` shows only *Further Reading* hunks and **no banner change** (`grep -m1 '^> \*\*' <each>` still `Applies to **Brighter V10**`); `FeatureSwitches.md` is untouched and the decision (no Darker counterpart; the one ADR 0010 hit is a Brighter comparison) is recorded in § Phase notes
   - Notes: obligation 12
 
-- [ ] **Task 4.14:** Glossary check for terms the three pages introduce
+- [x] **Task 4.14:** Glossary check for terms the three pages introduce
   - Input: `grep -n -iE 'request scope|scope affinity|pipeline validation' contents/Glossary.md`
   - Output: "already defined" lines in § Phase notes or new entries for *Request scope* and *Scope affinity*
 
@@ -1302,6 +1302,10 @@ Measured 2026-12-25 at `4bfea3c` against `Paramore.Darker` and `…Extensions.De
 ### Task 4.11
 
 The link `[Sharing the Request Scope with Darker](/contents/DarkerRequestScope.md)` sits in each page's scoped-lifetime section, where task 2.12 left the request-scope story: `EFCoreQueryIntegration.md` after the `ScopeAffinity.AlwaysNew` paragraph of § *Scoped Handler Lifetime for EF Core*, `QueryHandlerDependencies.md` on the closing line of § *Scoped Query Handler Dependencies (EF Core DbContext)*. Each carries one sentence from p17: the default `HandlerLifetime` is Transient, so a handler shares the request's `DbContext` only with Scoped handlers plus `AddDarkerRequestScope()`. No C# block or banner changed, so no baseline row moves; `linkcheck` 0 faults, `pagelint` 0 errors on both.
+
+### Task 4.14
+
+`grep -n -iE 'request scope|scope affinity|pipeline validation' contents/Glossary.md` matched only line 187, a passing mention inside *Request Validation*, so none of the three terms had an entry. *Request Scope* and *Scope Affinity* were added to § Core Concepts after *Hybrid Cache*, defined from p17 and linking `DarkerRequestScope.md`; *Pipeline Validation* to § Handler & Pipeline after *Request Validation*, defined from p18 and linking `DarkerStartupPipelineValidation.md` and `PipelineValidation.md`. The Glossary is grouped by topic, not alphabetically, so entries went by section. H3s are unique within the page; `pagelint` 0 errors, `linkcheck` 0 faults.
 
 ## Friction ledger
 
